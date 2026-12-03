@@ -90,6 +90,7 @@ export function useLocalNutrition() {
     const draft=ensureDraft(date);if(!draft)return;
     draft.savedEntries=JSON.parse(JSON.stringify(Array.isArray(record?.entries)?record.entries:[]));
     draft.entries=[];
+    draft.photoId=null;
     draft.recognition=null;
     draft.appliedBatches=[];
   }

@@ -154,6 +154,8 @@ export interface AgentComparison {
 export interface MealAgentReadyResponse {
   conditions: MealConditions;
   cost: MealCost;
+  nutritionGap: {gapAvailable:boolean;reason:string;basis:string;metrics:Array<{id:string;name:string;unit:string;target:number|null;recorded:number|null;remaining:number|null;complete:boolean;note:string}>};
+  validation: {status:'ready'|'invalid';valid:boolean;checks:Array<{id:string;label:string;status:'pass'|'warn'|'fail';detail:string}>;errors:string[];warnings:string[];repairInstruction:string;repairCount:number;cost:MealCost|null};
   confirmationId: string;
   contextSummary: {itemCount:number;profileAvailable:boolean;targetsAvailable:boolean};
   status: 'ready';
@@ -178,6 +180,7 @@ export interface MealAgentReadyResponse {
 export interface MealAgentNeedsEvidenceResponse {
   status: 'needs_evidence';
   message: string;
+  diagnostic?: {conflicts:string[];suggestions:Array<{id:string;label:string;candidateCount:number;canFindCandidate:boolean;solvability:string}>};
   trace: AgentToolTrace[];
   dataVersion: string;
   model: string;

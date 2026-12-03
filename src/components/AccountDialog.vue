@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onUnmounted, ref } from 'vue';
 import { accountUser, accountSyncStatus, signInOrRegister, signOut, retryAccountSync, lastAccountSync, lastChatSync, chatSyncStatus, accountConflict, exportSyncBackup } from '../lib/storageScope.js';
-import { PRIVACY_POLICY_ITEMS, PRIVACY_POLICY_VERSION } from '../lib/privacyPolicy.js';
+import { ACCOUNT_STORAGE_NOTE, PRIVACY_POLICY_ITEMS, PRIVACY_POLICY_VERSION } from '../lib/privacyPolicy.js';
+import { mediaSyncStatus } from '../lib/accountMedia.js';
 
 const emit = defineEmits(['close']);
 const mode = ref('login');
@@ -101,15 +102,16 @@ async function logout() {
 </script>
 
 <template>
-  <div class="vb-dialog-overlay vb-account-overlay" @click.self="emit('close')">
+  <div class="vb-dialog-overlay vb-account-overlay">
     <section class="vb-account-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-account-title">
       <header class="vb-account-heading"><div><p class="vb-eyebrow">游客可继续直接使用</p><h2 id="vb-account-title">{{ accountUser ? '账号与数据' : mode==='reset'?'找回密码':'登录' }}</h2></div><button class="vb-icon-button" aria-label="关闭账号面板" @click="emit('close')">×</button></header>
 
       <template v-if="accountUser">
-        <p class="vb-account-email">当前登录：{{ accountUser.email.endsWith('@demo.local') ? '评委测试账号' : accountUser.email }}</p>
-        <p v-if="accountUser.email.endsWith('@demo.local')" class="vb-account-note">这是多人共用的演示账号。请只输入虚构演示资料，不要填写真实身体、健康或饮食数据。</p>
-        <div class="vb-account-status"><strong>{{ syncLabel }}</strong><p>档案、饮食记录、草稿与膳食方案会同步到当前网站服务器账号。文字对话也按账号同步；照片附件文件和分析报告仍保存在原浏览器。</p></div>
+        <p class="vb-account-email">当前登录：{{ accountUser.role==='judge' ? '测试账号' : accountUser.email }}</p>
+        <p v-if="accountUser.role==='judge'" class="vb-account-note">这是多人共用的演示账号。请只输入虚构演示资料，不要填写真实身体、健康或饮食数据。</p>
+        <div class="vb-account-status"><strong>{{ syncLabel }}</strong><p>{{ ACCOUNT_STORAGE_NOTE }}</p></div>
         <p>档案记录上次成功同步：{{ lastAccountSync ? new Date(lastAccountSync).toLocaleString('zh-CN') : '暂无' }}<br />文字对话：{{ ({guest:'游客',syncing:'同步中',pending:'待同步',synced:'已同步',error:'同步失败，可重试'})[chatSyncStatus] }} · {{ lastChatSync ? new Date(lastChatSync).toLocaleString('zh-CN') : '暂无' }}</p>
+        <p>照片同步：{{ mediaSyncStatus==='error'?'失败，本机照片已保留并将自动重试':mediaSyncStatus==='pending'?'正在同步':'已同步' }}</p>
         <button class="vb-button vb-button-soft" :disabled="accountSyncStatus==='syncing'" @click="retryAccountSync()">重新同步</button>
         <div v-if="accountConflict.length" class="vb-agent-error"><p>多设备修改有冲突：{{ accountConflict.join('、') }}。双方原始副本已保留，非冲突内容自动合并。</p><button class="vb-button vb-button-quiet" @click="retryAccountSync('local')">冲突项采用本机</button><button class="vb-button vb-button-quiet" @click="retryAccountSync('remote')">冲突项采用服务器</button><button class="vb-button vb-button-quiet" @click="downloadBackup">下载双方恢复副本</button></div>
         <p v-if="error" class="vb-field-error" role="alert">{{ error }}</p>
@@ -133,7 +135,7 @@ async function logout() {
           <p v-if="error" class="vb-field-error" role="alert">{{ error }}</p>
           <button class="vb-button vb-button-primary vb-account-submit" :disabled="busy">{{ busy ? '请稍候…' : mode === 'login' ? '登录并打开账号空间' : mode==='reset'?'验证并重置密码':'创建邮箱账号' }}</button>
         </form><button v-if="mode==='login'" class="vb-text-button" @click="switchMode('reset')">忘记密码？</button><p v-if="mode==='reset'" class="vb-account-note">若邮箱可用于重置，将收到验证码。成功后旧登录会话失效，请重新登录。</p>
-        <div v-if="isLocalTest" class="vb-account-test"><strong>本地测试账号</strong><span>账号：12345678w　密码：12345678w</span><small>仅 localhost 可用；游客数据和账号数据相互独立。</small></div>
+        <div v-if="isLocalTest" class="vb-account-test"><strong>本地测试账号</strong><small>评委和开发测试账号凭据由项目负责人提供。游客数据和账号数据相互独立。</small></div>
         <p class="vb-account-note">选择关闭即可继续以游客身份使用。首次登录发现游客档案时，可选择复制到账号；原游客数据会保留。</p>
       </template>
     </section>

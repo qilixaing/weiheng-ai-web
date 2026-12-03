@@ -4,8 +4,13 @@ import { FOOD_GROUPS, CORE_GROUPS, GROUP_ICONS } from '../data/catalogue.js';
 import AppIcon from '../components/AppIcon.vue';
 const props = defineProps({ records: Array, habits: Object, flags: Array, embedded: Boolean });
 defineEmits(['navigate', 'toggle-habit']);
-const selectedDate = ref(props.records[0]?.date || '');
-watch(() => props.records, records => { if (!records.some(record => record.date === selectedDate.value)) selectedDate.value = records[0]?.date || ''; });
+const sharedDate = defineModel('date', { type: String });
+const localDate = ref(props.records[0]?.date || '');
+const selectedDate = computed({
+  get: () => sharedDate.value ?? localDate.value,
+  set: date => { if (sharedDate.value === undefined) localDate.value = date; else sharedDate.value = date; },
+});
+watch(() => props.records, records => { if (!records.some(record => record.date === localDate.value)) localDate.value = records[0]?.date || ''; });
 const record = computed(() => props.records.find(item => item.date === selectedDate.value));
 const amount = key => Number(record.value?.foods?.[key]) || 0;
 const missing = computed(() => CORE_GROUPS.filter(group => amount(group.key) <= 0));
@@ -33,6 +38,6 @@ const done = key => (props.habits[selectedDate.value] || []).includes(key);
       <section class="vb-glass vb-suggestion-card"><div class="vb-section-heading"><div><h2>下一餐，做一点小调整</h2><p>选一件适合自己的事就好</p></div><span class="vb-pill">可选建议</span></div><label v-for="idea in suggestions" :key="idea.key" :class="['vb-check-row',{done:done(idea.key)}]"><input type="checkbox" :checked="done(idea.key)" @change="$emit('toggle-habit',selectedDate,idea.key)" /><span><strong>{{ idea.title }}</strong><small>{{ idea.detail }}</small></span></label><p class="vb-section-note">勾选仅记录行动，不会改变上面的食物统计。</p></section>
     </div>
   </template>
-  <section v-else class="vb-glass vb-empty-review"><span class="vb-empty-icon"><AppIcon name="bowl" :size="36" /></span><h2>先从记录一天饮食开始</h2><p>保存后，这里会回顾食物类别，并提供简洁的搭配建议。</p><button class="vb-button vb-button-primary" @click="$emit('navigate','diary')">记录今天的饮食<AppIcon name="arrow" :size="17" /></button></section>
+  <section v-else class="vb-glass vb-empty-review"><span class="vb-empty-icon"><AppIcon name="bowl" :size="36" /></span><h2>{{ selectedDate ? '所选日期还没有饮食记录' : '先从记录一天饮食开始' }}</h2><p>保存这一天的饮食后，可以在这里回顾食物类别和搭配。</p><button class="vb-button vb-button-primary" @click="$emit('navigate','diary')">去记录饮食<AppIcon name="arrow" :size="17" /></button></section>
   <section class="vb-glass vb-supplement-card"><span class="vb-icon-badge"><AppIcon name="shield" :size="23" /></span><div><span class="vb-small-label">补充剂安全提示</span><h2>{{ flags.length ? '你标记了需要谨慎核对的情况' : '先看饮食，再考虑补充剂' }}</h2><p>{{ flags.length ? '用药、特殊生理阶段或健康状况可能影响适用性，请让医生或药师核对。' : '饮食记录不能判断身体是否缺乏营养素，也不会自动生成补充剂剂量。' }}</p></div><button class="vb-text-button" @click="$emit('navigate','about')">查看注意事项<AppIcon name="arrow" :size="17" /></button></section>
 </template>

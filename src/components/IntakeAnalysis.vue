@@ -1,11 +1,13 @@
 <script setup>
 import {ref,computed} from 'vue';
-import {todayDate,recordEntriesWithAiEstimates,calculateIntake,formatNutrient,formatTotal,MEALS,recordVersion} from '../lib/foodNutrition.js';
+import {todayDate,validDate,recordEntriesWithAiEstimates,calculateIntake,formatNutrient,formatTotal,MEALS,recordVersion} from '../lib/foodNutrition.js';
 import {nutrientRows,intakeTrend,interpretation} from '../lib/intakeAnalysis.js';
 import NutrientSummary from './NutrientSummary.vue';
 import DailyIntakeChart from './DailyIntakeChart.vue';
 const props=defineProps({records:{type:Array,default:()=>[]},reports:{type:Array,default:()=>[]},profile:Object,compact:Boolean});
-const date=ref(todayDate()),section=ref('主要营养'),trendMetric=ref('energy');
+const date=defineModel('date',{type:String,default:todayDate});
+const section=ref('主要营养'),trendMetric=ref('energy');
+function changeDate(event){const input=event.target;if(validDate(input.value)&&input.value<=todayDate())date.value=input.value;else input.value=date.value;}
 const selectedRecord=computed(()=>props.records.find(r=>r.date===date.value));
 const report=computed(()=>selectedRecord.value?props.reports.find(item=>item.date===date.value&&item.status==='complete'&&item.recordVersion===recordVersion(selectedRecord.value)):null);
 const pendingReport=computed(()=>selectedRecord.value&&props.reports.some(item=>item.date===date.value&&item.status==='pending'&&item.recordVersion===recordVersion(selectedRecord.value)));
@@ -20,7 +22,7 @@ const mean=computed(()=>completeDays.value.length?completeDays.value.reduce((s,d
 </script>
 <template>
  <section class="vb-glass vb-intake-analysis">
-  <div class="vb-section-heading"><div><p class="vb-eyebrow">实际摄入 · 与身体需求分别展示</p><h2>{{ compact?'已记录的营养摄入':'当日营养摄入' }}</h2></div><label class="vb-date-input">日期<input v-model="date" type="date" :max="todayDate()" aria-label="营养摄入日期" /></label></div>
+  <div class="vb-section-heading"><div><p class="vb-eyebrow">实际摄入 · 与身体需求分别展示</p><h2>{{ compact?'已记录的营养摄入':'当日营养摄入' }}</h2></div><label class="vb-date-input">日期<input :value="date" @change="changeDate" type="date" :max="todayDate()" aria-label="营养摄入日期" /></label></div>
   <p class="vb-data-note">{{ entries.length?`${entries.length}项食物 · ${meals} · ${intake.knownEnergyCount}/${entries.length}项有热量数据${report?'（已合并AI估算）':''}`:'尚未记录；未记录不按摄入为0处理。' }}</p>
   <NutrientSummary v-if="entries.length&&compact" :entries="entries" :estimating="pendingReport" compact chart />
   <template v-if="!compact">

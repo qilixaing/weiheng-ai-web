@@ -250,10 +250,13 @@ export interface AiWebSource {
 export interface AiLocalSource {
   id: string;
   title: string;
+  sourceTitle?: string;
   version: string;
   url: string;
   summary: string;
   kind: string;
+  matchedTerms?: string[];
+  rank?: number;
 }
 
 export interface AiDietChatMessage {

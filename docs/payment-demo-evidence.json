@@ -1,0 +1,33 @@
+{
+  "kind": "演示支付·本地模拟·不真实扣款",
+  "at": "2026-12-01T12:03:32.512Z",
+  "database": "独立临时数据库、临时账号",
+  "before": {
+    "tier": "basic",
+    "balance": 0
+  },
+  "after": {
+    "tier": "standard",
+    "balance": 3000,
+    "ledger": [
+      {
+        "id": 1,
+        "delta": 3000,
+        "reason": "demo_topup",
+        "balanceAfter": 3000,
+        "at": "2026-12-01T12:03:31.551Z"
+      }
+    ]
+  },
+  "network": {
+    "browserOfficialRequests": 0,
+    "serverOfficialAttempts": 0
+  },
+  "production": {
+    "available": false,
+    "mode": "production",
+    "demo": false,
+    "packages": []
+  },
+  "viewport": 375
+}

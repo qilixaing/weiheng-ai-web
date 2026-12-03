@@ -1,0 +1,636 @@
+{
+  "desktop": {
+    "761": [
+      {
+        "tag": "ASIDE",
+        "text": "",
+        "rect": [
+          0,
+          0,
+          195,
+          900
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(22, 55, 43, 0.7)",
+        "padding": "34px 12px 24px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "概览",
+        "rect": [
+          12,
+          156,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(255, 255, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "维衡 AI 助手",
+        "rect": [
+          12,
+          213.39,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "饮食记录",
+        "rect": [
+          12,
+          270.78,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "膳食方案",
+        "rect": [
+          12,
+          328.17,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "营养分析",
+        "rect": [
+          12,
+          385.56,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "食物浏览",
+        "rect": [
+          12,
+          442.95,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "个人档案",
+        "rect": [
+          12,
+          500.34,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "关于",
+        "rect": [
+          12,
+          557.73,
+          170,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 12px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "DIV",
+        "text": "",
+        "rect": [
+          195,
+          0,
+          566,
+          900
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "margin": "0px 0px 0px 195px",
+        "display": "block"
+      },
+      {
+        "tag": "HEADER",
+        "text": "",
+        "rect": [
+          195,
+          0,
+          566,
+          80
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(255, 255, 255, 0.76)",
+        "padding": "0px 22px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "SPAN",
+        "text": "",
+        "rect": [
+          340.66,
+          21.89,
+          101.34,
+          35.19
+        ],
+        "font": "11px",
+        "color": "rgb(93, 113, 100)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "帮助",
+        "rect": [
+          456,
+          19.3,
+          54,
+          40.39
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "8px 12px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "会员",
+        "rect": [
+          524,
+          19.3,
+          54,
+          40.39
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "8px 12px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "登录",
+        "rect": [
+          592,
+          19.3,
+          54,
+          40.39
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "8px 12px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "rect": [
+          660,
+          21.48,
+          33,
+          36
+        ],
+        "font": "14px",
+        "color": "rgb(93, 113, 100)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "1px 6px",
+        "margin": "0px",
+        "display": "grid"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "rect": [
+          707,
+          21.48,
+          32,
+          36
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(214, 235, 218, 0.55)",
+        "padding": "1px 6px",
+        "margin": "0px",
+        "display": "grid"
+      },
+      {
+        "tag": "MAIN",
+        "text": "",
+        "rect": [
+          195,
+          80,
+          566,
+          617.81
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "28px 22px 20px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "DIV",
+        "text": "",
+        "rect": [
+          217,
+          108,
+          522,
+          283.14
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "margin": "0px 0px 26px",
+        "display": "flex"
+      }
+    ],
+    "1280": [
+      {
+        "tag": "ASIDE",
+        "text": "",
+        "rect": [
+          0,
+          0,
+          236,
+          900
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(22, 55, 43, 0.7)",
+        "padding": "34px 20px 24px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "概览",
+        "rect": [
+          20,
+          159,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(255, 255, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "维衡 AI 助手",
+        "rect": [
+          20,
+          216.39,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "饮食记录",
+        "rect": [
+          20,
+          273.78,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "膳食方案",
+        "rect": [
+          20,
+          331.17,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "营养分析",
+        "rect": [
+          20,
+          388.56,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "食物浏览",
+        "rect": [
+          20,
+          445.95,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "个人档案",
+        "rect": [
+          20,
+          503.34,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "关于",
+        "rect": [
+          20,
+          560.73,
+          195,
+          50.39
+        ],
+        "font": "14px",
+        "color": "rgb(242, 247, 243)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "13px 15px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "DIV",
+        "text": "",
+        "rect": [
+          236,
+          0,
+          1044,
+          900
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "margin": "0px 0px 0px 236px",
+        "display": "block"
+      },
+      {
+        "tag": "HEADER",
+        "text": "",
+        "rect": [
+          236,
+          0,
+          1044,
+          80
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(255, 255, 255, 0.76)",
+        "padding": "0px 42px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "SPAN",
+        "text": "",
+        "rect": [
+          789.55,
+          30.69,
+          144.45,
+          17.59
+        ],
+        "font": "11px",
+        "color": "rgb(93, 113, 100)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "margin": "0px",
+        "display": "flex"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "帮助",
+        "rect": [
+          948,
+          19.3,
+          54,
+          40.39
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "8px 12px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "会员",
+        "rect": [
+          1016,
+          19.3,
+          54,
+          40.39
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "8px 12px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "登录",
+        "rect": [
+          1084,
+          19.3,
+          54,
+          40.39
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "8px 12px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "rect": [
+          1152,
+          21.48,
+          36,
+          36
+        ],
+        "font": "14px",
+        "color": "rgb(93, 113, 100)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "1px 6px",
+        "margin": "0px",
+        "display": "grid"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "rect": [
+          1202,
+          21.48,
+          36,
+          36
+        ],
+        "font": "14px",
+        "color": "rgb(52, 122, 93)",
+        "background": "rgba(214, 235, 218, 0.55)",
+        "padding": "1px 6px",
+        "margin": "0px",
+        "display": "grid"
+      },
+      {
+        "tag": "MAIN",
+        "text": "",
+        "rect": [
+          236,
+          80,
+          1044,
+          491.84
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "40px 42px 24px",
+        "margin": "0px",
+        "display": "block"
+      },
+      {
+        "tag": "DIV",
+        "text": "",
+        "rect": [
+          278,
+          120,
+          960,
+          141.17
+        ],
+        "font": "14px",
+        "color": "rgb(36, 61, 50)",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "margin": "0px 0px 26px",
+        "display": "flex"
+      }
+    ]
+  },
+  "hashes": {
+    "src/pages/AboutPage.vue": "d5a3b68cdf421cf767f13afbe610c2937cfd0a09260cc90951671aa15fc545bf",
+    "src/pages/AiDietAssistantPage.vue": "8ae2d4746cc458bfd8350871d26d4ce768babca4033fe28b534f7d4adbcc1c88",
+    "src/pages/AiNutritionAssessmentPage.vue": "572fa123de4c35b15d70373809915c56cf32890999ccc8028289b4ad00d5d11b",
+    "src/pages/AssessmentPage.vue": "503ed44e320ac20c56ede62f46a4b52b6d17ea0b589c5b80968e9227b3fa1d7e",
+    "src/pages/BackendPage.vue": "965c2137324f2bb8e4a74cef11f968aa5cffa05269cd88e32bc94542732cf5b4",
+    "src/pages/DiaryPage.vue": "d4cfb9da29b13dfab7f5b59449aae40ab22dd8d535ab83d65cd8cbd56d42d537",
+    "src/pages/FoodBrowserPage.vue": "9c0cd864052e65a1b6eae3be22967e7032b74f70c895fceb0d1ec9a2e60c6b2d",
+    "src/pages/MealplanPage.vue": "34691eecefa7fca3f427512ceec999306dc5617d0fa812cd5ec471c5b772d01f",
+    "src/pages/MembershipPage.vue": "08e1801a51fe04409af88fee4549d9980e9d8504b4e409fa5f691a092fb7da90",
+    "src/pages/OverviewPage.vue": "ad882feebb18e925a8cf72c058a7bd0c81b729c2f1bad6896d06b69aae4de404",
+    "src/pages/ProfilePage.vue": "2df47b1c8cb51cfce15432686d671b459dd012a038bea8d624698d3e8b249112",
+    "src/pages/ReportsPage.vue": "946a923fee164506f692b8f0a583cafde964a03797c1d94678f2bf0f3bf6d4e5",
+    "src/pages/SafetyPage.vue": "58734975b5327b52ab4dc172dc0d8d13492abccc983f5f550f01413a3739724a",
+    "src/pages/SubmissionGuidePage.vue": "c1920cde69f83c8681fcf3ad8d293de6b2b98774942c6d284f22e1a02a21cbf7",
+    "src/styles/content.css": "c84a117dd5b83af82ff5bd0bdcf0a81c52de3121e83a41a199a432319f87dfe2",
+    "src/styles/campus.css": "4defa8a1dcce65826d4aa89a350c8020bcc8e2897236a72b9e97019dd9fd43d1",
+    "index.html": "779fd097675f4088ae6ada799a43791353531b113c088e97f81af7a50e188261"
+  },
+  "desktopSidebar": "<aside class=\"vb-sidebar\">\n    <button class=\"vb-brand\" aria-label=\"维衡 AI 概览\" @click=\"$emit('navigate','overview')\">\n      <span class=\"vb-brand-logo\"><img src=\"/assets/brand-icon-64.png?v=2\" alt=\"\" /></span>\n      <span><strong>维衡 AI</strong><small>让每一餐，更有把握</small></span>\n    </button>\n    <p class=\"vb-nav-caption\">我的营养工作台</p>\n    <nav ref=\"navRoot\" :class=\"{'has-liquid-highlight':liquidReady}\" aria-label=\"主导航\">\n      <span ref=\"highlight\" class=\"vb-nav-liquid\" aria-hidden=\"true\" />\n      <button v-for=\"[key,label,icon] in menu\" :key=\"key\" :class=\"['vb-nav-button',{ 'is-active': active === key }]\" :aria-current=\"active === key ? 'page' : undefined\" @click=\"$emit('navigate',key)\"><AppIcon :name=\"icon\" /><span>{{ label }}</span><span v-if=\"active === key\" class=\"vb-nav-marker\" /></button>\n    </nav>\n    <div class=\"vb-sidebar-bottom\"><AppIcon name=\"lock\" :size=\"17\" /><span>{{ accountUser ? '账号数据同步' : '游客本地保存' }}<small>{{ accountUser ? '文字聊天、档案与记录按账号保存' : '登录可同步文字聊天、档案与记录' }}</small></span><i /></div>\n  </aside>"
+}

@@ -1,7 +1,8 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import { matchesFamilyPrefix, restaurantFood } from './sr28-restaurant-foods.mjs';
 const root=new URL('../',import.meta.url);
-const bytes=await readFile(new URL('../food-data/raw/ABBREV.txt',root));
+const bytes=await readFile(new URL('docs/food-data/raw/ABBREV.txt',root));
 const original=JSON.parse(await readFile(new URL('src/data/food-reference.json',root),'utf8'));
 const existing=new Set(original.map(x=>x.source.id));
 // Chinese labels denote ingredient families only. Original USDA descriptions
@@ -21,12 +22,14 @@ for(const line of bytes.toString('latin1').split(/\r?\n/).filter(Boolean)){
  const row=line.split('^').map(x=>x.replace(/^~|~$/g,''));if(row.length!==53)throw Error('USDA schema mismatch');
  const desc=row[1];if(existing.has(row[0])||seen.has(desc)||/ALCOHOLIC|INFANT|BABYFOOD|BREAST|FORMULA|SUPPLEMENT|WHISKEY|BEER|WINE|VODKA|ENERGY DRINK/.test(desc))continue;
  // CORN is also the start of CORNED. Do not classify processed beef as maize.
- const rule=desc.startsWith('CORNED BEEF')?glossary.find(([prefix])=>prefix==='BEEF'):glossary.find(([prefix])=>desc.startsWith(prefix));if(!rule||(counts.get(rule[0])||0)>=32)continue;
+ const restaurant=restaurantFood(row[0],desc);
+ const rule=restaurant?['APPLEBEE’S',restaurant.family,restaurant.category,restaurant.group,restaurant.wikipediaArticle]:desc.startsWith('CORNED BEEF')?glossary.find(([prefix])=>prefix==='BEEF'):glossary.find(([prefix])=>matchesFamilyPrefix(prefix,desc));
+ if(!rule||(counts.get(rule[0])||0)>=32)continue;
  const [prefix,family,category,group,article]=rule;
  const nutrients=Object.fromEntries(Object.entries(fields).map(([key,col])=>{const n=row[col].trim()===''?null:Number(row[col]);if(n!==null&&(!Number.isFinite(n)||n<0))throw Error('Bad numeric source');return[key,n];}));
  if(nutrients.energy===null)continue;
  // Whole original description is the preparation/variety authority, not family label.
- records.push({key:'sr28-'+row[0],name:family+' · '+desc,aliases:[desc.toLowerCase()],category,subcategory:'扩展样本 · '+family,group,state:'品种与加工状态见原始描述：'+desc,grams:100,family,wikipediaArticle:article,expanded:true,valueType:'database',verification:'原始NDB ID、描述及成分列经脚本逐项比对；中文仅为类别提示',localization:'中文为食材类别提示，英文为完整原始条目',source:{id:row[0],name:'USDA SR28（2016年5月修订）',url:'https://fdc.nal.usda.gov/download-datasets/',description:desc,version:'SR28-2016-05',license:'Public domain / CC0 1.0',licenseUrl:'https://fdc.nal.usda.gov/api-guide/#licensing'},nutrients});
+ records.push({key:'sr28-'+row[0],name:family+' · '+desc,aliases:[desc.toLowerCase()],category,subcategory:'扩展样本 · '+family,group,state:'品种与加工状态见原始描述：'+desc,grams:100,family,wikipediaArticle:article,expanded:true,valueType:'database',verification:'原始NDB ID、描述及成分列经脚本逐项比对；中文仅为类别提示',localization:'中文为食材类别提示，英文为完整原始条目',source:{id:row[0],name:'USDA SR28（2016年5月修订）',url:'https://fdc.nal.usda.gov/download-datasets/',description:desc,version:'SR28-2016-05',license:'Public domain / CC0 1.0',licenseUrl:'https://fdc.nal.usda.gov/api-guide/#licensing'},nutrients,...(restaurant||{})});
  counts.set(prefix,(counts.get(prefix)||0)+1);seen.add(desc);
 }
 await mkdir(new URL('docs/food-data',root),{recursive:true});

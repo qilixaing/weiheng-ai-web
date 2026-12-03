@@ -1,0 +1,406 @@
+{
+  "results": [
+    {
+      "role": "guest",
+      "width": 761,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 761,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 761,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 761,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 761,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 761,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 761,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 800,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 800,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 800,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 800,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 800,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 800,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 800,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 900,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 900,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 900,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 900,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 900,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 900,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 900,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 950,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 950,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 950,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 950,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 950,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 950,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "guest",
+      "width": 950,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 761,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 761,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 761,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 761,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 761,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 761,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 761,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 800,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 800,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 800,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 800,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 800,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 800,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 800,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 900,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 900,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 900,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 900,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 900,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 900,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 900,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 950,
+      "path": "/",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 950,
+      "path": "/diary",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 950,
+      "path": "/plan",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 950,
+      "path": "/analysis",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 950,
+      "path": "/foods",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 950,
+      "path": "/profile",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "role": "judge",
+      "width": 950,
+      "path": "/about",
+      "singleLine": true,
+      "noHorizontalScroll": true
+    }
+  ],
+  "protectedWidths": [
+    375,
+    430,
+    760,
+    951,
+    1180,
+    1280
+  ],
+  "unchanged": true,
+  "data": "isolated test accounts; no real user data or model calls"
+}

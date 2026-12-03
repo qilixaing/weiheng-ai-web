@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>维衡 AI · 国赛提交打印稿</title>
+<style>
+@page{size:A4;margin:14mm 17mm 14mm}
+:root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#1c2634;background:#edf0f5;font-size:12pt;line-height:1.65}
+*{box-sizing:border-box}
+body{margin:0}
+main{margin:0 auto;max-width:210mm}
+.sheet{padding:12mm 16mm;margin:8mm 0;background:white;border:1px solid #dbe1ea}
+h1{font-size:24pt;line-height:1.27;margin:0 0 5mm;color:#132f49}
+h2{font-size:15pt;margin:6mm 0 2mm;color:#173b59}
+p,ol,ul,dl{margin:3mm 0}
+ol,ul{padding-left:7mm}
+dt{font-weight:700}
+dd{margin:0 0 3mm}
+a{color:#174d77;text-decoration:underline;text-underline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:11pt}
+td,th{border:1px solid #b8c5d3;padding:2.5mm;text-align:left}
+th{background:#eef2f8}
+.eyebrow{font-size:10pt;color:#4f6377;margin:0 0 4mm}
+.lede{font-size:15pt}
+.links{display:grid;grid-template-columns:1fr 1fr;column-gap:12mm}
+.figure-slot{display:grid;place-items:center;min-height:52mm;margin:6mm 0;border:1px dashed #7890a7;background:#f4f7fa;padding:6mm;text-align:center;color:#42576b;break-inside:avoid}
+footer{margin-top:8mm;padding-top:2mm;border-top:1px solid #c3ced9;color:#516273;font-size:9pt}
+h1,h2{break-after:avoid}
+table,footer{break-inside:avoid}
+@media print{html,body{background:white}.sheet{margin:0;border:0;padding:0;break-after:page}.sheet:last-child{break-after:auto}a{color:#174d77}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<section class="sheet">
+<header><p class="eyebrow">本地证据汇编</p><h1>维衡 AI · 国赛提交说明</h1></header>
+<p class="lede">从可追溯食物数据出发，连接日常记录、照片识别核对与下一餐约束规划。</p>
+<h2>作品流程</h2><ol><li>查看食物来源、加工状态和计量口径。</li><li>从授权实拍照片获得候选，人工核对身份和份量。</li><li>使用预算、回避条件与备选食物约束下一餐。</li><li>在后台核对固定回归、真实调用记录和部署自检。</li></ol><h2>六维核对入口</h2><ul class="links"><li><a href="#ai">AI 技术深度 35%</a></li><li><a href="#ab">创新性 25%</a></li><li><a href="#judge">前端工程 10%</a></li><li><a href="#trial">实用性 10%</a></li><li><a href="#photo">用户体验 10%</a></li><li><a href="#scope">社会价值与商业 10%</a></li></ul><p><a href="SCORING_EVIDENCE.md">评分证据索引</a> · <a href="SUBMISSION_OVERVIEW.md">提交总览</a> · <a href="VIDEO_SCRIPT.md">6 分钟录制脚本</a></p>
+<footer>维衡 AI · 1 / 8</footer>
+</section>
+<section class="sheet" id="ai">
+<header><p class="eyebrow">AI 技术深度 35%</p><h1>问答引用与独立评估</h1></header>
+<p>知识片段附有可展开的本地参考信息。系统把数据库计算与模型自然语言解释分开，保留缺失信息和适用范围。</p><dl><dt>固定检索回归</dt><dd>40 道开发者编写问题，知识库 61 条证据。Hit@1 和负样本拒检率在该固定题集均为 100%。</dd><dt>边界</dt><dd>固定题集检索、mock 测试和真实模型调用分别披露，不用检索结果推断临床或真实用户效果。</dd></dl><div class="figure-slot">真实截图位 · 智能问答引用展开，待插入本机录屏画面</div><p><a href="RAG_EVALUATION.md">RAG 回归报告</a> · <a href="AB_EVALUATION.md">真实模型同题对照</a></p>
+<footer>维衡 AI · 2 / 8</footer>
+</section>
+<section class="sheet" id="photo">
+<header><p class="eyebrow">用户体验 10%</p><h1>照片确认与改选</h1></header>
+<p>照片结果包含候选目录项、模型自评置信度和可见的状态依据。低置信或状态冲突时要求改选，可用现有食物检索。只有逐项完成身份确认与克数核对，结果才能加入饮食记录。</p><p>改造前的 5 张实拍均返回非空候选，候选返回率 100%（5/5）。新版确认门槛与状态校验使用独立的 mock 回归测试。样本大小不足以估计准确率，估重也没有称重真值。</p><div class="figure-slot">真实截图位 · 照片待确认及改选食物，待插入实际界面</div><p><a href="PHOTO_EVALUATION.md">照片真实调用、来源与许可报告</a></p>
+<footer>维衡 AI · 3 / 8</footer>
+</section>
+<section class="sheet" id="agent">
+<header><p class="eyebrow">AI 技术深度 35% · 实用性 10%</p><h1>膳食 Agent 的强约束</h1></header>
+<p>模型检索已登记的目录条目。程序验证克数、回避项和可核算的预算，模型输出停留在待确认方案。</p><ul><li>初始真实运行 5/5 生成有效方案。</li><li>强约束加测 3/3 符合本次预期。唯一候选预算冲突、回避项冲突均未提交可确认方案。另一场景保留克数上限并说明目标未达到。</li><li>加测观察到 1 次真实修复触发，最终未形成可提交方案。真实上游重试未观察到。</li></ul><div class="figure-slot">真实截图位 · 决策卡与 Agent 运行明细，待插入实际界面</div><p><a href="AGENT_EVALUATION.md">Agent 原始运行编号与报告</a></p>
+<footer>维衡 AI · 4 / 8</footer>
+</section>
+<section class="sheet" id="ab">
+<header><p class="eyebrow">创新性 25%</p><h1>同题对照实验</h1></header>
+<p>使用同一真实模型和题目。A 组接收空证据，B 组接收实际检索片段。执行次序交替。</p><table><thead><tr><th>组别</th><th>有效回答</th><th>关键词命中</th><th>引用预期证据</th></tr></thead><tbody><tr><td>无检索证据</td><td>6/6</td><td>5/6</td><td>0/5</td></tr><tr><td>有检索证据</td><td>6/6</td><td>5/6</td><td>5/5</td></tr></tbody></table><p>预设关键词可误报、漏报。引用指标受提供的证据影响，结果不支持对总体回答质量作结论。</p><div class="figure-slot">真实截图位 · 评估中心真实配对数据，待插入实际界面</div><p><a href="AB_EVALUATION.md">实验报告</a> · <a href="ab-evaluation.json">逐题数据</a></p>
+<footer>维衡 AI · 5 / 8</footer>
+</section>
+<section class="sheet" id="judge">
+<header><p class="eyebrow">前端工程 10%</p><h1>评委后台与部署复核</h1></header>
+<p>仪表盘汇总报告与运行记录。系统页一键自检包含模型配置、MCP、RAG、A/B、Agent、照片证据、评委开关和备份。</p><p>本地评委验收的 13 项均通过，包含登录、后台页面、管理接口和本次实际登录审计。正式站点的域名、HTTPS、评委账号和备份恢复需要上线后核对。</p><div class="figure-slot">真实截图位 · 后台质量卡与系统一键自检，待插入实际界面</div><p><a href="JUDGE_VERIFY.md">评委真实登录报告</a> · <a href="DEPLOY_CHECKLIST.md">部署清单</a> · <a href="ACCEPTANCE_REPORT.md">验收清单</a></p>
+<footer>维衡 AI · 6 / 8</footer>
+</section>
+<section class="sheet" id="trial">
+<header><p class="eyebrow">实用性 10% · 用户体验 10%</p><h1>参与试用与可用性边界</h1></header>
+<p>成年参与者自行阅读说明并勾选同意，本浏览器生成匿名编号。任务包含三天饮食记录、一次照片识别、一次膳食方案和一条反馈。</p><p>完成后参与者导出本人 CSV，自行交给负责人。导出不包含饮食明细、照片、聊天、身体档案或账号，系统不自动汇总上传。</p><p><strong>试用未开展。</strong> 尚无经同意的有效真人试用行，无法提供完成率、满意度或真实效率提升。</p><div class="figure-slot">真实截图位 · 试用知情同意与任务入口，待插入实际界面</div><p><a href="TRIAL_REPORT.md">真实试用汇总</a> · <a href="TRIAL_PROTOCOL.md">操作说明</a></p>
+<footer>维衡 AI · 7 / 8</footer>
+</section>
+<section class="sheet" id="scope">
+<header><p class="eyebrow">社会价值与商业 10%</p><h1>数据来源、隐私和商业验证</h1></header>
+<p>维衡 AI 让日常饮食查证、记录与规划更容易复核。来源和缺失值均可检查，建议不用于临床诊断。</p><p>照片识别是按需联网功能。试用资料在本人浏览器内导出，正式评委账号经单独配置与审计。会员与积分逻辑已经实现，真实支付与收入仍需生产环境验证。</p><h2>提交前核对</h2><ul><li>完成真人试用招募并核对自愿同意。</li><li>线上域名、HTTPS、评委登录、备份和自检均实际复核。</li><li>录屏剪辑，插入本稿标注的真实截图。</li><li>打印 PDF 后核对实际页数、分页与链接。</li></ul><p><a href="SCORING_EVIDENCE.md">完整评分索引</a> · <a href="BACKEND_MEMBERSHIP.md">会员与支付说明</a></p>
+<footer>维衡 AI · 8 / 8</footer>
+</section>
+</main>
+</body>
+</html>
+

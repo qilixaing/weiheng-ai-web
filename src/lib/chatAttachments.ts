@@ -2,6 +2,7 @@ import { scopedKey } from './storageScope.js';
 import type { ChatAttachment } from '../types/nutrition';
 import { isAppResetting } from './appDataReset.js';
 import { chatFileKind, MAX_CHAT_IMAGE_LENGTH, validateAttachmentText } from './chatAttachmentRules.js';
+import { fetchAccountImage, deleteAccountImage } from './accountMedia.js';
 
 let connection: Promise<IDBDatabase> | undefined;
 function database(): Promise<IDBDatabase> {
@@ -33,8 +34,8 @@ async function transaction<T>(mode: IDBTransactionMode, action: (store: IDBObjec
 }
 
 export const saveChatAttachment = (attachment: ChatAttachment) => transaction('readwrite', (store) => store.put(attachment));
-export const loadChatAttachment = (id: string): Promise<ChatAttachment | undefined> => transaction('readonly', (store) => store.get(id));
-export const deleteChatAttachment = (id: string) => transaction('readwrite', (store) => store.delete(id));
+export async function loadChatAttachment(id: string): Promise<ChatAttachment | undefined> { const local=await transaction<ChatAttachment | undefined>('readonly', (store) => store.get(id)); if(local)return local; const remote=await fetchAccountImage('chat-image',id) as ChatAttachment | null; if(remote){await transaction('readwrite',(store)=>store.put(remote));return remote;} return undefined; }
+export async function deleteChatAttachment(id: string) { const result=await transaction('readwrite', (store) => store.delete(id)); await deleteAccountImage('chat-image',id); return result; }
 
 function blobDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

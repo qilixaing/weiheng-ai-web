@@ -1,18 +1,24 @@
 import { sendStaticFile } from './server/static-files.mjs';
+import {loadSecurityHeaders} from './server/security-headers.mjs';
 import { createServer } from 'node:http';
 import { ImageCaptcha } from './server/image-captcha.mjs';
 import { mergeChat } from './src/lib/chatSyncMerge.js';
 import { randomBytes } from 'node:crypto';
 import { randomInt } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GROUPS, FOOD_ITEMS } from './foods.js';
 import { AuthStore, clearSessionCookie, sessionCookie, tokenFromRequest, validateAppData } from './auth-store.mjs';
 import { sendRegistrationCode, smtpIsConfigured } from './server/email-service.mjs';
 import { handleAiApi, deepseekConfig } from './server/ai-api.mjs';
+import { handleMcp } from './server/mcp-server.mjs';
 import { FOOD_DATA_VERSION, ALL_FOODS, PHOTO_FOODS, REFERENCE_FOODS } from './src/data/catalogue.js';
 import { PRIVACY_POLICY_VERSION } from './src/lib/privacyPolicy.js';
+import { MembershipService, MEMBER_TIERS, guestIdentity } from './server/membership.mjs';
+import { createMediaStore } from './server/media-store.mjs';
+import { createAdminApi } from './server/admin-api.mjs';
+import { createAdminTelemetry } from './server/admin-telemetry.mjs';
+import { createWechatPay, WECHAT_NOTIFY_PATH } from './server/wechat-pay.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 try { process.loadEnvFile(join(root, '.env')); } catch { /* Environment variables may be set in the shell instead. */ }
@@ -23,14 +29,22 @@ const localTestPassword = String(process.env.WEIHENG_LOCAL_TEST_PASSWORD || '');
 const localTestEnabled = process.env.WEIHENG_ENABLE_LOCAL_TEST_ACCOUNT === '1' && process.env.NODE_ENV !== 'production' && !!localTestEmail && !!localTestPassword;
 const judgeEmail = String(process.env.WEIHENG_JUDGE_EMAIL || '').trim().toLowerCase();
 const judgePassword = String(process.env.WEIHENG_JUDGE_PASSWORD || '');
+const judgeAlias=String(process.env.WEIHENG_JUDGE_LOGIN_ALIAS||'').trim().toLowerCase();
+const localOnlyJudge=process.env.WEIHENG_JUDGE_LOCAL_ONLY==='1';
+const legacyDemoAlias='12345678w';
+const reservedDemoNames=new Set([judgeAlias,judgeEmail,localTestEmail,legacyDemoAlias].filter(Boolean));
 const judgeAccountEnabled = process.env.WEIHENG_ENABLE_JUDGE_ACCOUNT === '1' && !!judgeEmail && !!judgePassword;
-const demoAccountEmail = judgeAccountEnabled ? judgeEmail : localTestEmail;
-const demoAccountPassword = judgeAccountEnabled ? judgePassword : localTestPassword;
-const demoAccountEnabled = judgeAccountEnabled || localTestEnabled;
+const judgeDemoEmails = new Set([...(process.env.JUDGE_ACCOUNTS || '').split(','), ...(judgeAccountEnabled ? [judgeEmail] : [])].map(value => value.trim().toLowerCase()).filter(Boolean));
+const judgeEmails = [...new Set([...judgeDemoEmails, ...(localTestEnabled ? [localTestEmail] : [])])];
 const port = Number(process.env.PORT || 4173);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.webp':'image/webp', '.webmanifest': 'application/manifest+json; charset=utf-8' };
-const auth = new AuthStore(root, process.env.VITABALANCE_DATA_DIR || join(root, 'data'));
-if (demoAccountEnabled) auth.ensureLocalTestAccount(demoAccountEmail, demoAccountPassword);
+const dataDirectory = process.env.VITABALANCE_DATA_DIR || join(root, 'data');
+const auth = new AuthStore(root, dataDirectory, { judgeEmails });
+const membership = new MembershipService(auth.db);
+const wechatPay = createWechatPay({db:auth.db,membership});
+const media = createMediaStore(auth.db);
+if(localTestEnabled)auth.ensureLocalTestAccount(localTestEmail,localTestPassword);
+if(judgeAccountEnabled)auth.ensureLocalTestAccount(judgeEmail,judgePassword);
 const groups = Object.fromEntries(GROUPS.map(g=>[g.key,[g.name,g.unit]]));
 const json = (res,status,value) => { res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value)); };
 const captcha=new ImageCaptcha();
@@ -38,11 +52,39 @@ auth.db.exec('CREATE TABLE IF NOT EXISTS chat_data (user_id TEXT PRIMARY KEY REF
 const readChat=auth.db.prepare('SELECT payload FROM chat_data WHERE user_id=?');
 const writeChat=auth.db.prepare('INSERT INTO chat_data(user_id,payload) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET payload=excluded.payload');
 function chatFor(id){return JSON.parse(readChat.get(id)?.payload||'{"threads":[],"deleted":{}}');}
+const syncListeners = new Map();
+function publishSync(userId, type, req) {
+  const clients = syncListeners.get(userId);
+  if (!clients) return;
+  const event = `data: ${JSON.stringify({ type, origin: String(req.headers['x-sync-client'] || '').slice(0, 80) })}\n\n`;
+  for (const res of clients) if (!res.destroyed) res.write(event);
+}
 const captchaToken=req=>String(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('vb_captcha='))?.slice(11)||'';
 const authAttempts = new Map();
 const publicAiAttempts = new Map();
 const foodSearchAttempts = new Map();
 const foodSearchCache = new Map();
+const telemetry=createAdminTelemetry(auth.db);
+function resolveUser(req) {
+  if (!Object.hasOwn(req,'accountUser'))req.accountUser=auth.userForToken(tokenFromRequest(req));
+  return req.accountUser;
+}
+function resolveAdmin(req) {
+  const user=resolveUser(req);
+  // The development test credential is restricted to direct local requests.
+  if(user?.email===localTestEmail && localTestEnabled && (!isLoopbackRequest(req)||req.headers['x-forwarded-for']))return {...user,role:'user'};
+  if(user?.email===judgeEmail&&localOnlyJudge&&(!isLoopbackRequest(req)||req.headers['x-forwarded-for']))return {...user,role:'user'};
+  return user;
+}
+function judgeDemoUser(req) {
+  const user=resolveAdmin(req);
+  return user?.role==='judge'&&!user.disabled&&judgeDemoEmails.has(user.email)?user:null;
+}
+function judgeDemoStatus(req,now=Date.now()) {
+  const user=judgeDemoUser(req);
+  return user?membership.judgeDemoStatus(user.id,now):null;
+}
+const admin=createAdminApi({auth,membership,root,dataDirectory,json,readJson,originAllowed,resolveUser:resolveAdmin,judgeAccountEnabled,smtpIsConfigured});
 
 function originAllowed(req) {
   const origin = req.headers.origin;
@@ -84,16 +126,140 @@ function foodSearchRateLimited(req) {
   recent.push(now);foodSearchAttempts.set(ip,recent);return false;
 }
 
-async function readJson(req,maxBytes=12000) {
+async function readBody(req,maxBytes=12000) {
   const chunks=[];let size=0;
   for await(const chunk of req){size+=chunk.length;if(size>maxBytes)throw new Error('请求过大');chunks.push(chunk);}
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  return Buffer.concat(chunks).toString('utf8');
 }
+async function readJson(req,maxBytes){return JSON.parse(await readBody(req,maxBytes));}
 
+const securityHeaders=loadSecurityHeaders(root,process.env);
 createServer(async(req,res)=>{
-  const requestUrl=new URL(req.url,`http://${req.headers.host||'localhost'}`),pathname=decodeURIComponent(requestUrl.pathname);
-  if(pathname==='/api/app/version'&&req.method==='GET')return json(res,200,{app:'维衡 AI',foodDataVersion:FOOD_DATA_VERSION,foodCount:ALL_FOODS.length,photoFoodCount:PHOTO_FOODS.length,originalReferenceCount:REFERENCE_FOODS.length,photoMode:'fixed-local'});
+  for(const [name,value] of Object.entries(securityHeaders))res.setHeader(name,value);
+  const requestUrl=new URL(req.url,`http://${req.headers.host||'localhost'}`);
+  let pathname;try{pathname=decodeURIComponent(requestUrl.pathname);}catch{return json(res,400,{error:'路径格式不正确。'});}
+  if(pathname===WECHAT_NOTIFY_PATH&&req.method==='POST'){
+    if(!wechatPay.status().available)return json(res,503,{code:'FAIL',message:'微信收款未启用。'});
+    try{wechatPay.notify(req.headers,await readBody(req,32000));res.writeHead(204,{'Cache-Control':'no-store'});res.end();return;}
+    catch{return json(res,400,{code:'FAIL',message:'支付通知校验或处理失败。'});}
+  }
+  if(pathname==='/backend'||pathname.startsWith('/backend/')){
+    const user=resolveAdmin(req);
+    if(user?.role!=='judge'||user.disabled)return json(res,404,{error:'页面不存在。'});
+    if(!['GET','HEAD'].includes(req.method))return json(res,405,{error:'Method not allowed'});
+    if(!/^\/backend(?:\/users\/[a-z0-9-]+)?\/?$/i.test(pathname))return json(res,404,{error:'页面不存在。'});
+    res.setHeader('Cache-Control','no-store');
+    try{return await sendStaticFile(req,res,join(root,'index.html'),types['.html']);}catch{return json(res,404,{error:'页面不存在。'});}
+  }
+  if(await admin.handle(req,res,requestUrl))return;
+  const canChangeSession=['/api/auth/login','/api/auth/register','/api/auth/logout'].includes(pathname);
+  if((pathname.startsWith('/api/')||pathname==='/mcp')&&!canChangeSession&&resolveUser(req)?.disabled)return json(res,403,{error:'账号已禁用。'});
   if(pathname.startsWith('/api/')&&['POST','PUT','DELETE'].includes(req.method)&&!originAllowed(req))return json(res,403,{error:'请求来源校验失败，请刷新页面后重试。'});
+  if(pathname==='/api/membership'&&req.method==='GET'){
+    const user=resolveUser(req);
+    const guestActor=user?null:guestIdentity(req,res);
+    const ledgerLimit=requestUrl.searchParams.get('history')==='1'?50:10;
+    return json(res,200,{...membership.snapshot(user,guestActor,Date.now(),{ledgerLimit}),judgeDemo:judgeDemoStatus(req),tiers:MEMBER_TIERS,role:user?.role||'guest'});
+  }
+  if(pathname==='/api/membership/recharge'&&req.method==='GET'){
+    return json(res,200,wechatPay.status());
+  }
+  if(pathname==='/api/membership/recharge'&&req.method==='POST'){
+    const user=resolveUser(req);if(!user)return json(res,401,{error:'请登录后再开通会员。'});
+    const input=await readJson(req,1024).catch(()=>null);
+    if(!input||Object.keys(input).length!==1||typeof input.packageId!=='string')return json(res,400,{error:'请选择服务端提供的会员档位。'});
+    try{return json(res,200,await wechatPay.create(user.id,input.packageId));}
+    catch(error){
+      if(error.message==='PAYMENT_DISABLED')return json(res,503,{error:'当前未开放微信收款。'});
+      if(error.message==='INVALID_PACKAGE')return json(res,400,{error:'会员档位不存在。'});
+      if(error.message==='RATE_LIMIT')return json(res,429,{error:'请求较频繁，请稍后再试。'});
+      return json(res,502,{error:'暂时无法生成微信付款码，请稍后重试。'});
+    }
+  }
+  if(/^\/api\/membership\/recharge\/[a-f0-9]{32}\/simulate$/.test(pathname)&&req.method==='POST'){
+    if(!wechatPay.status().demo)return json(res,403,{error:'本地演示支付未启用。'});
+    const user=resolveUser(req);if(!user)return json(res,401,{error:'请先登录。'});
+    const input=await readJson(req,1024).catch(()=>null);
+    if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length)return json(res,400,{error:'演示回调无需填写金额。'});
+    try{return json(res,200,wechatPay.confirmDemo(user.id,pathname.split('/')[4]));}
+    catch{return json(res,409,{error:'演示支付·本地模拟·不真实扣款：订单不可确认或已经处理。'});}
+  }
+  if(pathname.startsWith('/api/membership/recharge/')&&req.method==='GET'){
+    const user=resolveUser(req);if(!user)return json(res,401,{error:'请先登录。'});
+    try{
+      const order=await wechatPay.check(user.id,pathname.slice('/api/membership/recharge/'.length));
+      return order?json(res,200,order):json(res,404,{error:'未找到该会员订单。'});
+    }catch{return json(res,503,{error:'暂时无法查询支付状态，请稍后重试。'});}
+  }
+  if(pathname==='/api/membership/claim'&&req.method==='POST'){
+    if(Number(req.headers['content-length'])>0||req.headers['transfer-encoding']){
+      const input=await readJson(req,1024).catch(()=>null);
+      if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length)return json(res,400,{error:'领取请求无需积分数或其他参数。'});
+    }
+    const user=resolveUser(req), guestActor=user?null:guestIdentity(req,res),now=Date.now();
+    const result=membership.claimDaily(user?.id||guestActor,now);
+    return json(res,200,{...membership.snapshot(user,guestActor,now,{grant:false,ledgerLimit:50}),...result,judgeDemo:judgeDemoStatus(req,now),tiers:MEMBER_TIERS,role:user?.role||'guest'});
+  }
+  if(pathname==='/api/membership/judge-demo'&&req.method==='POST'){
+    const user=judgeDemoUser(req);
+    if(!user)return json(res,403,{error:'仅白名单中的评委账号可领取演示积分。'});
+    if(Number(req.headers['content-length'])>0||req.headers['transfer-encoding']){
+      const input=await readJson(req,1024).catch(()=>null);
+      if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length)return json(res,400,{error:'演示积分由服务端确定，无需填写参数。'});
+    }
+    const now=Date.now(),result=membership.claimJudgeDemo(user.id,now);
+    return json(res,200,{...membership.snapshot(user,null,now,{grant:false,ledgerLimit:50}),...result,
+      judgeDemo:judgeDemoStatus(req,now),tiers:MEMBER_TIERS,role:user.role});
+  }
+  if(pathname==='/api/membership/demo-tier'&&req.method==='POST'){
+    if(!originAllowed(req))return json(res,403,{error:'请求来源校验失败。'});
+    const user=resolveAdmin(req);
+    if(user?.role!=='judge'||user.disabled)return json(res,403,{error:'仅评委演示账号可切换体验档位。'});
+    try{
+      const input=await readJson(req,1024);
+      if(!input||Object.keys(input).length!==1||!membership.setTier(user.id,input.tier,{operator:user.id,action:'user-tier-demo'}))return json(res,400,{error:'无效的会员档位。'});
+      return json(res,200,{...membership.snapshot(user,null,Date.now(),{ledgerLimit:50}),judgeDemo:judgeDemoStatus(req),tiers:MEMBER_TIERS,role:user.role});
+    }
+    catch{return json(res,400,{error:'会员档位切换失败。'});}
+  }
+  function reserveCredits(kind) {
+    const user=resolveUser(req),guestActor=user?null:guestIdentity(req,res);
+    const reservation=membership.reserve(user,guestActor,kind);
+    if(!reservation.ok){
+      json(res,429,{code:reservation.code,balance:reservation.balance,cost:reservation.cost,claimable:reservation.claimable,error:'积分不足，请前往会员页领取积分或查看权益。'});
+      return false;
+    }
+    const refund=()=>{
+      try{reservation.refund();}catch{console.warn('维衡 AI 积分退款写入失败。');}
+    };
+    res.once('finish',()=>{if(res.statusCode>=400||req.aiStreamFailed||req.aiNoResult)refund();});
+    res.once('close',()=>{if(!res.writableFinished)refund();});
+    return true;
+  }
+  if(req.method==='POST'&&['/api/recognize-food','/api/analyze','/api/agent/meal-plan'].includes(pathname)){
+    const config=deepseekConfig();
+    telemetry.watch(req,res,{userId:resolveUser(req)?.id,kind:pathname.slice(5),model:pathname==='/api/recognize-food'?config.visionModel:config.textModel});
+    if(!reserveCredits(pathname==='/api/recognize-food'?'photo':pathname==='/api/analyze'?'chat':'plan'))return;
+  }
+  if(pathname.startsWith('/api/ai/')&&req.method==='POST'){
+    const route=pathname.slice('/api/ai/'.length);
+    const costs={ask:'chat',chat:'chat',recognize:'photo','meal-plan':'plan','analyze-day':'chat','photo-food-estimate':'photo','food-estimate':'chat','food-estimates-batch':'chat'};
+    const kind=Object.hasOwn(costs,route)?costs[route]:null;
+    if(['ask','chat','recognize','meal-plan','analyze-day','photo-food-estimate','food-estimate','food-estimates-batch'].includes(route)){
+      const userId=resolveUser(req)?.id,config=deepseekConfig();
+      telemetry.watch(req,res,{userId,kind:route,model:route==='recognize'?config.visionModel:config.textModel});
+      req.onAgentRun=result=>{
+        const runId=telemetry.agent(userId,result);
+        if(runId&&!res.headersSent)res.setHeader('X-Agent-Run-Id',String(runId));
+      };
+      if(route==='recognize'&&req.headers['x-photo-evidence']==='1'&&resolveAdmin(req)?.role==='judge'){
+        req.onPhotoEvidence=result=>telemetry.photo(result);
+      }
+    }
+    if(kind&&!reserveCredits(kind))return;
+  }
+  if(pathname==='/api/app/version'&&req.method==='GET')return json(res,200,{app:'维衡 AI',foodDataVersion:FOOD_DATA_VERSION,foodCount:ALL_FOODS.length,photoFoodCount:PHOTO_FOODS.length,originalReferenceCount:REFERENCE_FOODS.length,photoMode:'fixed-local'});
+  if(await handleMcp(req,res,requestUrl))return;
   if(await handleAiApi(req,res,requestUrl))return;
   if(pathname==='/api/food-search'&&req.method==='GET'){
     const query=String(requestUrl.searchParams.get('q')||'').trim().slice(0,80);
@@ -118,7 +284,39 @@ createServer(async(req,res)=>{
   }
   if(pathname==='/api/auth/me'&&req.method==='GET'){
     const user=auth.userForToken(tokenFromRequest(req));
-    return json(res,200,{authenticated:!!user,user:user?{id:user.id,email:user.email}:null});
+    return json(res,200,{authenticated:!!user,user:user?{id:user.id,email:user.email,role:user.role,memberTier:membership.tierFor(user.id)}:null});
+  }
+  if(pathname==='/api/sync/events'&&req.method==='GET'){
+    const token=tokenFromRequest(req),user=auth.userForToken(token);if(!user)return json(res,401,{error:'请先登录。'});
+    res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store','X-Accel-Buffering':'no'});
+    res.write(': connected\n\n');
+    if(!syncListeners.has(user.id))syncListeners.set(user.id,new Set());
+    const listeners=syncListeners.get(user.id);listeners.add(res);
+    const heartbeat=setInterval(()=>{const viewer=auth.userForToken(token);if(!viewer||viewer.disabled)res.end();else if(!res.destroyed)res.write(': keepalive\n\n');},25000);
+    res.on('close',()=>{clearInterval(heartbeat);listeners.delete(res);if(!listeners.size)syncListeners.delete(user.id);});
+    return;
+  }
+  if(pathname==='/api/media'){
+    const user=auth.userForToken(tokenFromRequest(req));if(!user)return json(res,401,{error:'请先登录。'});
+    if(req.headers['x-sync-user']&&req.headers['x-sync-user']!==user.id)return json(res,409,{error:'登录身份已改变。'});
+    const kind=requestUrl.searchParams.get('kind'),id=requestUrl.searchParams.get('id');
+    if(req.method==='GET'){
+      const value=media.get(user.id,kind,id);
+      return value?json(res,200,{value}):json(res,404,{error:'照片未找到。'});
+    }
+    if(req.method==='PUT'){
+      try{const input=await readJson(req,950_000);if(input.expectedUserId!==user.id)return json(res,409,{error:'登录身份已改变。'});
+        const result=media.put(user.id,input);
+        if(!result)return json(res,400,{error:'照片格式或大小不符合要求。'});
+        if(result.changed)publishSync(user.id,'media',req);
+        return json(res,200,{ok:true});
+      }catch{return json(res,400,{error:'照片同步失败。'});}
+    }
+    if(req.method==='DELETE'){
+      if(!media.remove(user.id,kind,id))return json(res,400,{error:'照片标识无效。'});
+      publishSync(user.id,'media',req);return json(res,200,{ok:true});
+    }
+    return json(res,405,{error:'Method not allowed'});
   }
   if(pathname==='/api/auth/captcha'&&req.method==='GET'){
     if(authRateLimited(req))return json(res,429,{error:'请稍后刷新图形验证码。'});
@@ -132,7 +330,7 @@ createServer(async(req,res)=>{
     if(req.method==='PUT'){
       try{const incoming=await readJson(req,2*1024*1024);if(incoming.expectedUserId&&incoming.expectedUserId!==user.id)return json(res,409,{error:'登录身份已改变，请刷新后重试。'});if(!Array.isArray(incoming?.threads))return json(res,400,{error:'对话格式不正确。'});
         const state=mergeChat(chatFor(user.id),incoming),payload=JSON.stringify(state);if(Buffer.byteLength(payload)>2*1024*1024)return json(res,413,{error:'对话过多，请先导出或清理旧对话。'});
-        writeChat.run(user.id,payload);return json(res,200,{userId:user.id,state});
+        writeChat.run(user.id,payload);publishSync(user.id,'chat',req);return json(res,200,{userId:user.id,state});
       }catch{return json(res,400,{error:'聊天同步失败，请稍后重试。'});}
     }
     return json(res,405,{error:'Method not allowed'});
@@ -143,7 +341,7 @@ createServer(async(req,res)=>{
       const input=await readJson(req,2048),email=String(input.email||'').trim().toLowerCase();
       if(!captcha.verify(String(input.captchaId||''),input.captchaAnswer,captchaToken(req)))return json(res,400,{error:'图形验证码错误或过期，请刷新后重新输入。'});
       if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json(res,400,{error:'请输入有效邮箱地址。'});
-      if(email==='12345678w'||(demoAccountEnabled&&email===demoAccountEmail))return json(res,400,{error:'该地址不能用于注册，请填写你自己的邮箱。'});
+      if(reservedDemoNames.has(email))return json(res,400,{error:'该地址不能用于注册，请填写你自己的邮箱。'});
       const reset=input.purpose==='reset';
       const codeKey=(reset?'reset:':'')+email;
       const eligible=reset?auth.emailExists(email):!auth.emailExists(email);
@@ -167,7 +365,7 @@ createServer(async(req,res)=>{
     try{
       const input=await readJson(req,2048),email=String(input.email||'').trim().toLowerCase(),password=String(input.password||'');
       if(email.length>254||!/^\S+@\S+\.\S+$/.test(email)||password.length<10||password.length>128)return json(res,400,{error:'请核对邮箱，密码需10至128位。'});
-      if(email===demoAccountEmail||email.endsWith('@demo.local')||!auth.resetPassword(email,String(input.verificationCode||''),password))return json(res,400,{error:'验证码无效、过期或无法重置，请重新获取。'});
+      if(reservedDemoNames.has(email)||email.endsWith('@demo.local')||!auth.resetPassword(email,String(input.verificationCode||''),password))return json(res,400,{error:'验证码无效、过期或无法重置，请重新获取。'});
       return json(res,200,{ok:true});
     }catch{return json(res,400,{error:'暂时无法重置，请重试。'});}
   }
@@ -175,14 +373,16 @@ createServer(async(req,res)=>{
     if(authRateLimited(req))return json(res,429,{error:'尝试次数过多，请稍后再试。'});
     try{
       const input=await readJson(req,2048),submittedEmail=String(input.email||'').trim().toLowerCase(),password=String(input.password||'');
-      const created=pathname.endsWith('/register'),localTestRequest=localTestEnabled&&isLoopbackRequest(req),judgeRequest=judgeAccountEnabled;
-      const demoAliasRequest=localTestRequest||judgeRequest;
-      if(created&&(submittedEmail==='12345678w'||(demoAccountEnabled&&submittedEmail===demoAccountEmail)))return json(res,400,{error:'测试账号仅用于登录，不能通过注册覆盖。'});
-      const email=(demoAliasRequest&&submittedEmail==='12345678w')?demoAccountEmail:submittedEmail;
+      const created=pathname.endsWith('/register');
+      const isLocal=isLoopbackRequest(req)&&!req.headers['x-forwarded-for'];
+      const localTestRequest=localTestEnabled&&isLocal,judgeRequest=judgeAccountEnabled&&(!localOnlyJudge||isLocal);
+      if(created&&reservedDemoNames.has(submittedEmail))return json(res,400,{error:'测试账号仅用于登录，不能通过注册覆盖。'});
+      const email=submittedEmail===judgeAlias&&judgeAlias?(judgeRequest?judgeEmail:''):
+        submittedEmail===legacyDemoAlias?(localTestRequest?localTestEmail:judgeRequest&&!judgeAlias?judgeEmail:''):submittedEmail;
+      if(!email||email===judgeEmail&&!judgeRequest||email===localTestEmail&&!localTestRequest)return json(res,401,{error:'邮箱或密码不正确。'});
       if(email.length>254||!/^\S+@\S+\.\S+$/.test(email))return json(res,400,{error:'请输入有效邮箱地址。'});
       if(created&&(password.length<10||password.length>128))return json(res,400,{error:'注册密码长度需为 10 至 128 个字符。'});
       if(!created&&(!password||password.length>128))return json(res,400,{error:'请输入有效密码。'});
-      if(demoAccountEnabled&&email===demoAccountEmail&&!demoAliasRequest)return json(res,401,{error:'邮箱或密码不正确。'});
       if(input.acceptTerms!==true||input.privacyPolicyVersion!==PRIVACY_POLICY_VERSION)return json(res,400,{error:'请先阅读并勾选同意隐私政策。'});
       if(created){
         const codeStatus=auth.verifyRegistrationCode(email,String(input.verificationCode||'').trim());
@@ -191,11 +391,13 @@ createServer(async(req,res)=>{
         if(codeStatus!=='valid')return json(res,400,{error:'邮箱验证码不正确。'});
       }
       const result=created?auth.register(email,password,input.privacyPolicyVersion):auth.login(email,password,input.privacyPolicyVersion);
+      if(result?.disabled)return json(res,403,{error:'账号已禁用。'});
       if(result?.error)return json(res,409,{error:result.error});
       if(!result)return json(res,401,{error:'邮箱或密码不正确。'});
+      if(!created&&result.user.role==='judge')admin.audit(result.user.id,'judge-login',null,'账号身份验证成功');
       const secure=(process.env.NODE_ENV==='production'||String(req.headers['x-forwarded-proto']||'').includes('https'))?'; Secure':'';
       res.setHeader('Set-Cookie',sessionCookie(result.token)+secure);
-      return json(res,created?201:200,{user:result.user,created});
+      return json(res,created?201:200,{user:{id:result.user.id,email:result.user.email,role:result.user.role,memberTier:membership.tierFor(result.user.id)},created});
     }catch(error){return json(res,error?.message==='请求过大'?413:500,{error:error?.message==='请求过大'?'请求过大，请重试。':'账号处理失败，请稍后再试。'});}
   }
   if(pathname==='/api/auth/logout'&&req.method==='POST'){
@@ -215,10 +417,10 @@ createServer(async(req,res)=>{
         const current=auth.dataFor(user.id).localState;
         const rawBase=req._syncBase;
         if(current!==null&&current!==payload.localState&&rawBase!==current)return json(res,409,{error:'其他设备已更新，请合并后重试。'});
-        auth.saveData(user.id,payload);return json(res,200,{ok:true,updatedAt:new Date().toISOString()});
+        auth.saveData(user.id,payload);publishSync(user.id,'data',req);return json(res,200,{ok:true,updatedAt:new Date().toISOString()});
       }catch(error){return json(res,error?.message==='请求过大'?413:400,{error:error?.message==='请求过大'?'数据过大，无法同步。':'数据格式不正确。'});}
     }
-    if(pathname==='/api/data'&&req.method==='DELETE'){const old=chatFor(user.id),deleted={...old.deleted};for(const t of old.threads||[])deleted[t.id]=Date.now();writeChat.run(user.id,JSON.stringify({threads:[],deleted,clearedAt:Date.now()}));auth.clearData(user.id);return json(res,200,{ok:true});}
+    if(pathname==='/api/data'&&req.method==='DELETE'){const old=chatFor(user.id),deleted={...old.deleted};for(const t of old.threads||[])deleted[t.id]=Date.now();writeChat.run(user.id,JSON.stringify({threads:[],deleted,clearedAt:Date.now()}));auth.clearData(user.id);media.clear(user.id);publishSync(user.id,'data',req);publishSync(user.id,'chat',req);return json(res,200,{ok:true});}
     return json(res,405,{error:'Method not allowed'});
   }
   if(req.method==='POST'&&['/api/analyze','/api/recognize-food','/api/agent/meal-plan'].includes(pathname)&&publicAiRateLimited(req,pathname==='/api/recognize-food'?6:12))return json(res,429,{error:'请求太频繁，请稍后再试。'});
@@ -301,8 +503,11 @@ createServer(async(req,res)=>{
     }catch(error){return json(res,500,{error:error?.name==='TimeoutError'?'分析等待超时，请稍后重试。':'分析请求失败，请检查网络与记录后重试。'});}
   }
   if(req.method!=='GET'&&req.method!=='HEAD')return json(res,405,{error:'Method not allowed'});
-  if(pathname==='/data'||pathname.startsWith('/data/')){res.writeHead(404).end('Not found');return;}
-  const relative=normalize(pathname==='/'?'index.html':pathname.slice(1));
+  // Treat both path separators alike before checking private directories. This
+  // also protects Windows deployments from encoded backslash bypasses.
+  const publicPath=pathname.replaceAll('\\','/');
+  if(publicPath.split('/').some(part=>part.startsWith('.')||['data','node_modules','src','scripts','tests','server'].includes(part))||/\.(?:sqlite(?:-wal|-shm)?|db|csv|pem|key|log)$/i.test(publicPath)||/\/docs\/(?:trial-submission-review\.json|membership-page-baseline\.json)$/i.test(publicPath)){res.writeHead(404).end('Not found');return;}
+  const relative=normalize(pathname==='/'||/^\/(?:chat|diary|plan|analysis|foods|profile|about|membership)\/?$/.test(pathname)?'index.html':pathname.slice(1));
   if(relative.startsWith('..')||relative.startsWith('.')){res.writeHead(403).end('Forbidden');return;}
   if(relative.startsWith('server')||relative.startsWith('tests')||relative.startsWith('auth-store')||relative.startsWith('package')){res.writeHead(404).end('Not found');return;}
   try{await sendStaticFile(req,res,join(root,relative),types[extname(relative)]||'application/octet-stream');}
@@ -311,4 +516,9 @@ createServer(async(req,res)=>{
   console.log(`VitaBalance is running on port ${port}`);
   console.log(`网站首页：http://localhost:${port}`);
   console.log(`登录/注册：http://localhost:${port}/?login=1`);
+  if(wechatPay.status().available){
+    const reconcile=()=>void wechatPay.reconcile().catch(()=>console.warn('微信会员订单补查暂时失败。'));
+    reconcile();
+    setInterval(reconcile,30000).unref();
+  }
 });

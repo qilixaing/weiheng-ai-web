@@ -1,35 +1,57 @@
-import {DIET_PRINCIPLES, REFERENCE_TERMS, REFERENCES} from '../data/referenceRegistry.js';
+import { REFERENCES } from '../data/referenceRegistry.js';
+import { KNOWLEDGE_EVIDENCE } from '../data/knowledgeEvidence.js';
 
-const byId=Object.fromEntries(REFERENCES.map(reference=>[reference.id,reference]));
+const byId = new Map(REFERENCES.map(reference => [reference.id, reference]));
+const normalized = value => String(value || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+const tokens = value => {
+  const text = String(value || '').toLowerCase();
+  const latin = text.match(/[a-z][a-z0-9-]*/g) || [];
+  const chinese = text.match(/[\p{Script=Han}]+/gu) || [];
+  return [...latin, ...chinese.flatMap(word => word.length < 2 ? [word] : [...word].slice(0, -1).map((char, i) => char + word[i + 1]))];
+};
+const corpus = KNOWLEDGE_EVIDENCE.map(passage => {
+  const words = tokens([passage.title, ...passage.terms, passage.summary].join(' '));
+  const frequencies = new Map();
+  for (const word of words) frequencies.set(word, (frequencies.get(word) || 0) + 1);
+  return { passage, words, frequencies };
+});
+const averageLength = corpus.reduce((sum, item) => sum + item.words.length, 0) / corpus.length;
+const documentFrequency = new Map();
+for (const item of corpus) for (const word of item.frequencies.keys()) documentFrequency.set(word, (documentFrequency.get(word) || 0) + 1);
 
-// These are short, locally reviewed summaries of the linked public references,
-// not copied pages or model-generated facts. Food composition stays in catalogue.js.
-const passages=[
-  {
-    id:'diet-principles',referenceId:'guidelines-2022',
-    terms:['膳食指南','膳食搭配','营养搭配','合理搭配','均衡饮食','健康饮食','饮食建议','下一餐','一周食谱','食物多样','蔬果','全谷'],
-    summary:'公开八条膳食准则的本地整理：'+DIET_PRINCIPLES.join('；')+'。这些是一般搭配原则，不是个体治疗处方。',
-  },
-  {
-    id:'reference-terms',referenceId:'dri-2023',
-    terms:['营养参考值','参考摄入量','参考值','膳食营养素','推荐摄入量','平均需要量','适宜摄入量','可耐受最高摄入量','ear','rni','ul'],
-    summary:'参考量术语的本地整理：'+REFERENCE_TERMS.map(([code,name,note])=>`${code}（${name}）：${note}`).join('；'),
-  },
-  {
-    id:'resting-energy',referenceId:'mifflin',
-    terms:['基础代谢','静息能量','mifflin','bmr','能量需求','热量需求','活动系数'],
-    summary:'Mifflin–St Jeor 用于预测静息能量，结果是公式估算，不是身体检测；原研究对象为19—78岁。每日能量需求还涉及活动水平，不能将该论文说成直接测得个人需求。',
-  },
-];
-
-export function retrieveNutritionKnowledge(question,{limit=3}={}){
-  const query=String(question||'').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'').slice(0,600);
-  if(!query)return[];
-  return passages.map(passage=>{
-    const hits=passage.terms.filter(term=>query.includes(term.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'')));
-    return{passage,hits,score:hits.reduce((sum,term)=>sum+Math.min(term.length,6),0)};
-  }).filter(row=>row.hits.length).sort((a,b)=>b.score-a.score||a.passage.id.localeCompare(b.passage.id)).slice(0,Math.max(0,Math.min(3,limit))).map(({passage})=>{
-    const source=byId[passage.referenceId];
-    return{id:passage.id,title:source.title,version:source.version,url:source.url,summary:passage.summary,kind:'本地整理摘要'};
-  });
+/** Bounded local BM25 retrieval with exact terminology boosts and a rejection floor. */
+export function retrieveNutritionKnowledge(question, { limit = 3 } = {}) {
+  const query = normalized(question).slice(0, 600);
+  const queryWords = [...new Set(tokens(String(question || '').slice(0, 600)))];
+  if (!query || !queryWords.length) return [];
+  const scores = corpus.map(({ passage, words, frequencies }) => {
+    const matchedTerms = passage.terms.filter(term => {
+      const key = normalized(term);
+      if (key === 'ai' && !/摄入|营养|参考|膳食|rni|ear|ul/.test(query)) return false;
+      return key.length > 1 && query.includes(key);
+    });
+    if (!matchedTerms.length) return null;
+    let bm25 = 0;
+    for (const word of queryWords) {
+      const frequency = frequencies.get(word) || 0;
+      if (!frequency) continue;
+      const df = documentFrequency.get(word) || 0;
+      const idf = Math.log(1 + (corpus.length - df + 0.5) / (df + 0.5));
+      bm25 += idf * frequency * 2.2 / (frequency + 1.2 * (0.25 + 0.75 * words.length / averageLength));
+    }
+    const phraseScore = matchedTerms.reduce((sum, term) => sum + 4 + Math.min(normalized(term).length, 8) * 0.5, 0) + Math.max(0, matchedTerms.length - 1) * 10;
+    return { passage, matchedTerms, score: bm25 + phraseScore };
+  }).filter(Boolean).filter(item => item.score >= 5.5).sort((a, b) => b.score - a.score || a.passage.id.localeCompare(b.passage.id));
+  const sourceCounts = new Map();
+  const results = [];
+  for (const item of scores) {
+    if (results.length >= Math.max(0, Math.min(5, Number(limit) || 0))) break;
+    const count = sourceCounts.get(item.passage.referenceId) || 0;
+    if (count >= 2) continue;
+    const source = byId.get(item.passage.referenceId);
+    if (!source) continue;
+    sourceCounts.set(source.id, count + 1);
+    results.push({ id: item.passage.id, title: item.passage.title, sourceTitle: source.title, version: source.version, url: source.url, summary: item.passage.summary, scope: item.passage.scope, matchedTerms: item.matchedTerms, rank: results.length + 1, kind: '本地整理摘要' });
+  }
+  return results;
 }

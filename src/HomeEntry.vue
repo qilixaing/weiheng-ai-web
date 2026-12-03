@@ -9,8 +9,8 @@ import {useThemeTransition} from './composables/useThemeTransition.js';
 import {preloadAppAssets} from './lib/preloadApp.js';
 
 const fullApp=shallowRef(null),identityReady=ref(false),preview=ref({}),recordCount=ref(0);
-const initialPage=ref('overview'),initialEditor=ref(false),accountOpen=ref(false),theme=ref('light');
-const titles={overview:'概览',dietAssistant:'维衡 AI 助手',diary:'饮食记录',mealplan:'膳食方案',assessment:'营养分析',food:'食物浏览',profile:'个人档案',about:'关于'};
+const initialPage=ref(/^\/backend(?:\/|$)/.test(window.location.pathname)?'backend':/^\/membership\/?$/.test(window.location.pathname)?'membership':'overview'),initialEditor=ref(false),accountOpen=ref(false),theme=ref('light');
+const titles={overview:'概览',dietAssistant:'维衡 AI 助手',diary:'饮食记录',mealplan:'膳食方案',assessment:'营养分析',food:'食物浏览',profile:'个人档案',about:'关于',backend:'后端管理',membership:'会员'};
 const error=ref(''),busy=ref(false),pendingAction=ref(false),pendingLogin=ref(false);
 const {toggleTheme}=useThemeTransition(theme);
 watch(theme,value=>{if(identityReady.value){try{appStorage.setItem('weiheng.theme.v1',value);}catch{}}});
@@ -54,7 +54,7 @@ onBeforeUnmount(()=>{disposed=true;attempt++;});
  <div v-else class="vb-app" :data-theme="theme">
   <AppSidebar :active="initialPage" @navigate="navigate" />
   <div class="vb-main">
-   <header class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{titles[initialPage]}}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{status}}</span><button class="vb-account-trigger" @click="login">{{accountUser?'账号':'登录'}}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
+   <header class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{titles[initialPage]}}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{status}}</span><button class="vb-account-trigger vb-topbar-account" @click="login">{{accountUser?'账号':'登录'}}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
    <main class="vb-content">
     <p v-if="error" class="vb-inline-note" role="status">{{error}}<button class="vb-text-button" @click="loadFeatures">重试</button></p>
     <OverviewPage v-if="initialPage==='overview'" :profile="preview" :records="[]" :record-count="recordCount" defer-intake @navigate="navigate" @edit="edit" />

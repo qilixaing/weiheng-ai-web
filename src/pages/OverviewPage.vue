@@ -27,6 +27,7 @@ const macroLabels = [
 ];
 const microLabels = [['vitamins','维生素','leaf'],['minerals','矿物质','drop']];
 defineEmits(['edit', 'navigate']);
+const needsFirstSteps=computed(()=>Boolean(missingProfileFields.value)||Number(props.recordCount??props.records?.length??0)===0);
 const round = value => new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 const grams = value => typeof value === 'string' ? value : new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 const profileValue = (value, unit) => value === undefined || value === null || value === '' ? '未填写' : `${unit === 'kg' ? round(value) : value} ${unit}`;
@@ -171,7 +172,17 @@ function toggleEnergyDemo() {
 const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
 </script>
 <template>
-  <div class="vb-page-title"><div><p class="vb-eyebrow">{{ date }}</p><h1>你的营养工作台</h1><p>记录饮食，计算能量与营养素摄入，理解依据，再安排下一餐。面向全年龄段，按适用条件分析。</p></div><div class="vb-page-actions"><button class="vb-button vb-button-primary" @click="$emit('navigate','diary')"><AppIcon name="plus" :size="17" />记录饮食</button><button class="vb-button vb-button-soft" @click="$emit('navigate','assessment')">查看营养分析</button><button class="vb-button vb-button-quiet" @click="$emit('navigate','mealplan')">安排下一餐</button></div></div>
+  <div class="vb-page-title"><div><p class="vb-eyebrow">{{ date }}</p><h1>你的营养工作台</h1><p>维衡 AI：每个数字有来源、每条 AI 建议需你确认的营养管理工具</p><div class="vb-overview-highlights" aria-label="产品亮点"><a class="vb-pill" href="/about#reference-title" @click.prevent="$emit('navigate','about','reference-title')">3,395 条目 · 2,227 条核验来源</a><a class="vb-pill" href="/about#about-project-heading" @click.prevent="$emit('navigate','about','about-project-heading')">AI 回答逐条引用</a><a class="vb-pill" href="/about#about-safety-heading" @click.prevent="$emit('navigate','about','about-safety-heading')">照片识别先确认再出数</a></div></div><div class="vb-page-actions"><button class="vb-button vb-button-primary" @click="$emit('navigate','diary')"><AppIcon name="plus" :size="17" />记录饮食</button><button class="vb-button vb-button-soft" @click="$emit('navigate','assessment')">查看营养分析</button><button class="vb-button vb-button-quiet" @click="$emit('navigate','mealplan')">安排下一餐</button></div></div>
+  <section v-if="needsFirstSteps" class="vb-glass vb-first-steps" aria-labelledby="vb-first-steps-heading">
+    <h2 id="vb-first-steps-heading">从这一餐开始</h2>
+    <p>补档案 30 秒 → 记一餐 → 看分析</p>
+    <div class="vb-first-steps-actions">
+      <div><strong>1 · 补档案 30 秒</strong><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','profile')">补充档案</button></div>
+      <div><strong>2 · 记一餐</strong><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','diary')">记录饮食</button></div>
+      <div><strong>3 · 看分析</strong><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','assessment')">查看分析</button></div>
+    </div>
+  </section>
+  <template v-else>
   <section class="vb-glass vb-profile-strip vb-overview-profile-strip" aria-label="你的身体档案">
     <span class="vb-profile-symbol" aria-hidden="true">{{ profile.sex === 'male' ? '♂' : profile.sex === 'female' ? '♀' : '·' }}</span>
     <div class="vb-profile-title"><strong>你的身体档案</strong><small>{{ profile.sex === 'male' ? '男性' : profile.sex === 'female' ? '女性' : '性别未填写' }} · {{ getAgeBand(profile.age) }}</small></div>
@@ -249,4 +260,10 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
   <section v-if="!nutrition" class="vb-glass vb-plan-context"><div><h2>计算状态</h2><p>{{ calculationNotice }} 你仍可记录饮食、浏览食物和安排下一餐。</p></div><button class="vb-button vb-button-quiet" @click="$emit('edit')">补充身体档案</button></section>
   <section class="vb-glass vb-record-prompt"><span class="vb-icon-badge"><AppIcon name="list" /></span><div><h3>把记录，放进今天的生活</h3><p>{{ recordCount ? `已记录 ${recordCount} 天饮食，继续发现适合自己的搭配。` : '从记下一顿饭开始，回顾食物的多样性。' }}</p></div><button class="vb-text-button" @click="$emit('navigate','assessment')">查看饮食回顾<AppIcon name="arrow" :size="17" /></button></section>
   <SourcesNote v-if="nutrition" />
+  </template>
 </template>
+<style scoped>
+.vb-overview-highlights{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vb-overview-highlights a{text-decoration:none}.vb-overview-highlights a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.vb-first-steps{padding:28px}.vb-first-steps>p{color:var(--vb-muted);margin:8px 0 20px}.vb-first-steps-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.vb-first-steps-actions>div{display:grid;gap:12px;justify-items:start}
+@media(max-width:600px){.vb-first-steps{padding:20px}.vb-first-steps-actions{grid-template-columns:1fr}.vb-first-steps-actions>div{grid-template-columns:1fr auto;align-items:center;width:100%}.vb-overview-highlights .vb-pill{white-space:normal}}
+</style>

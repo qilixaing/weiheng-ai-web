@@ -32,7 +32,7 @@
   },
   "count": 2081,
   "distinctIds": 2081,
-  "selection": "Explicit ingredient-family prefix glossary; max32/source family; exact English descriptions retained. Not Chinese canteen recipes.",
+  "selection": "Explicit ingredient-family prefix glossary; max32/source family; exact English descriptions retained. Five identified Applebee’s samples are restaurant foods. Not Chinese canteen recipes.",
   "families": {
     "BUTTER": 13,
     "CHEESE": 32,
@@ -64,7 +64,7 @@
     "MACARONI": 11,
     "CEREAL": 32,
     "RICE": 32,
-    "APPLE": 32,
+    "APPLE": 27,
     "APRICOT": 18,
     "AVOCADO": 2,
     "BANANA": 2,
@@ -201,6 +201,7 @@
     "SPAGHETTI": 8,
     "PIZZA": 25,
     "TEA": 2,
-    "SALAD DRESSING": 1
+    "SALAD DRESSING": 1,
+    "APPLEBEE’S": 5
   }
 }

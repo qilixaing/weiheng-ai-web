@@ -1,8 +1,15 @@
 import {timeoutSignal, anySignal} from './browserSignals.js';
+import {handleCreditFailure,refreshCredits} from './creditClient.js';
+function updateCredits(payload){
+ if(typeof window==='undefined')return;
+ if(payload)handleCreditFailure(payload);
+ void refreshCredits().catch(()=>{});
+}
 export async function aiRequest(path,body){
  const timeout=path==='recognize'?150000:90000;
  let response;try{response=await fetch('/api/ai/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:timeoutSignal(timeout)});}catch(cause){throw new Error(cause?.name==='TimeoutError'?'AI 请求等待超时，可以重试；已保存的记录不受影响。':'无法连接 AI 服务，请检查后端是否启动及网络连接。');}
  let payload;try{payload=await response.json();}catch{throw new Error('后端没有返回有效数据，请使用 npm start 或启动带代理的开发服务。');}
+ if(body!==undefined&&path!=='meal-recalculate')updateCredits(payload);
  if(!response.ok){const error=new Error(payload.error||'AI 服务暂时不可用。');error.code=payload.code;throw error;}return payload;
 }
 
@@ -16,7 +23,7 @@ export async function aiRequest(path,body){
 export async function aiStream(path,body,onEvent,abortSignal){
  const timedSignal=timeoutSignal(path==='chat'?400000:90000),signal=abortSignal?anySignal([abortSignal,timedSignal]):timedSignal;
  let response;try{response=await fetch('/api/ai/'+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'text/event-stream'},body:JSON.stringify({.../** @type {Record<string, unknown>} */ (body),stream:true}),signal});}catch(cause){throw new Error(cause?.name==='TimeoutError'?'AI 请求等待超时，可以重试；已保存的记录不受影响。':'无法连接 AI 服务，请检查后端是否启动及网络连接。');}
- if(!response.ok){let payload;try{payload=await response.json();}catch{throw new Error('后端没有返回有效数据，请使用 npm start 或启动带代理的开发服务。');}const error=new Error(payload.error||'AI 服务暂时不可用。');error.code=payload.code;throw error;}
+ if(!response.ok){let payload;try{payload=await response.json();}catch{throw new Error('后端没有返回有效数据，请使用 npm start 或启动带代理的开发服务。');}updateCredits(payload);const error=new Error(payload.error||'AI 服务暂时不可用。');error.code=payload.code;throw error;}
  if(!response.body)throw new Error('浏览器没有提供流式读取能力，请更新浏览器后重试。');
  const reader=response.body.getReader(),decoder=new TextDecoder();let pending='',completed=false,result=null;
  const consume=(block)=>{
@@ -33,7 +40,7 @@ export async function aiStream(path,body,onEvent,abortSignal){
   pending+=decoder.decode();if(pending.trim()&&!completed)consume(pending);
   if(!completed||!result)throw new Error('AI 流式连接提前结束，请重试。');
   return result;
- }finally{reader.releaseLock();}
+ }finally{reader.releaseLock();updateCredits();}
 }
 
 export async function mealPlanStream(body,onProgress){

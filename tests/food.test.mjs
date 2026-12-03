@@ -39,6 +39,8 @@ test('RAG ranking marks exact aliases, broad matches, misspellings, similar food
  assert.ok(cabbage.some(item=>item.food.key==='usda-11120'&&item.match==='name_contains'));
  assert.equal(rankFoods('bananaa')[0].food.key,'banana');assert.equal(rankFoods('bananaa')[0].match,'fuzzy');
  assert.ok(searchFoods('苹果').length>1);
+ assert.equal(rankFoods('鸡胸肉')[0].food.key,'usda-05064');
+ assert.equal(rankFoods('火鸡胸肉')[0].food.key,'usda-05220');
  assert.equal(rankFoods('完全不存在的食物').length,0);
 });
 test('edible grams scale source values once; unknowns stay unknown and genuine zero stays zero',()=>{

@@ -9,9 +9,10 @@ import { FOOD_BY_ID } from '../data/catalogue.js';
 import {entryNutrient} from '../lib/nutritionSnapshot.js';
 import {estimateMidpoint,estimatePoint} from '../lib/nutritionEstimate.js';
 import { aiDisplayName } from '../lib/aiBranding.js';
+import { LOCAL_REPORT_NOTE } from '../lib/privacyPolicy.js';
 
-const props = defineProps({ report: Object, record: Object, stale: Boolean, error: String });
-defineEmits(['close', 'retry']);
+const props = defineProps({ report: Object, record: Object, stale: Boolean, error: String, date: String });
+defineEmits(['close', 'retry', 'record']);
 
 const targets = computed(() => props.report?.calculation?.targets || calculateNutrition(props.report?.snapshot?.profile));
 const reportIntake = computed(() => {
@@ -48,13 +49,14 @@ const estimateAssumption = (food) => {
 <template>
   <ModalShell title="AI 营养分析" wide @close="$emit('close')">
     <div class="vb-report-heading">
-      <div><span class="vb-small-label">{{ report?.date || record?.date }}</span><h3>读懂这一天的饮食</h3></div>
-      <span class="vb-pill">{{ report?.status === 'complete' ? '分析完成' : report?.status === 'pending' ? '分析中' : '待完成' }}</span>
+      <div><span class="vb-small-label">{{ report?.date || record?.date || date }}</span><h3>读懂这一天的饮食</h3></div>
+      <span class="vb-pill">{{ report?.status === 'complete' ? '分析完成' : report?.status === 'pending' ? '分析中' : ['failed','interrupted'].includes(report?.status) || error ? '未完成' : record ? '尚未生成' : '无饮食记录' }}</span>
     </div>
-    <p class="vb-data-note">饮食记录已保存；AI分析单独进行，不影响继续记账。</p>
-    <section v-if="!report && !error"><p>分析时向维衡 AI发送当天食物、份量、营养汇总和必要的身体档案，不发送备注和照片。</p><button type="button" class="vb-button vb-button-primary" :disabled="!record" @click="$emit('retry')">开始AI分析</button></section>
-    <p v-if="stale" class="vb-inline-warning">记录已更新，当前结果对应旧记录。<button v-if="report?.status!=='pending'" class="vb-text-button" @click="$emit('retry')">重新分析</button></p>
-    <p v-if="!record" class="vb-inline-warning">对应的饮食记录已删除，仍可查看报告快照；恢复记录后可重新分析。</p>
+    <p v-if="record" class="vb-data-note">饮食记录已保存，保存后自动生成 AI 分析；失败时可在这里重试。</p>
+    <section v-if="record && !report && !error"><p>分析时向维衡 AI发送当天食物、份量、营养汇总和必要的身体档案，不发送备注和照片。</p><button type="button" class="vb-button vb-button-primary" :disabled="!record" @click="$emit('retry')">开始AI分析</button></section>
+    <p v-if="stale && record && report?.status==='complete'" class="vb-inline-warning">记录已更新，当前结果对应旧记录。<button v-if="report?.status!=='pending'" class="vb-text-button" @click="$emit('retry')">重新分析</button></p>
+    <p v-if="!record && report" class="vb-inline-warning">当前没有对应的饮食记录，仍可查看已保存的报告快照。</p>
+    <section v-else-if="!record"><h3>所选日期还没有饮食记录</h3><p>先保存一餐，再生成这一天的报告。</p><button type="button" class="vb-button vb-button-primary" @click="$emit('record')">去记录饮食</button></section>
 
     <div v-if="report?.status === 'pending'" class="vb-ai-progress vb-report-progress" role="status">
       <span class="vb-loading-ring" />
@@ -64,14 +66,14 @@ const estimateAssumption = (food) => {
       </div>
     </div>
     <div v-if="error || ['failed', 'interrupted'].includes(report?.status)" class="vb-report-error" role="alert">
-      <h3>记录已保存，AI 分析尚未完成</h3>
+      <h3>{{ report?.status === 'interrupted' ? 'AI 分析已中断' : 'AI 分析生成失败' }}</h3>
       <p>{{ error || report.error }}</p>
       <button type="button" class="vb-button vb-button-primary" :disabled="!record" @click="$emit('retry')">重新分析</button>
     </div>
     <p v-if="report?.persistenceFailed" class="vb-feature-error">报告暂时未写入浏览器数据库，请保留此页并检查存储权限。</p>
 
     <template v-if="report?.snapshot">
-      <h3 class="vb-report-section-title">本次摄入汇总</h3>
+      <h3 class="vb-report-section-title">今日摄入汇总</h3>
       <NutrientSummary :summary="reportIntake || report.snapshot.intake" :targets="targets" :estimating="report.status==='pending'" details />
 
       <section v-if="missingFoodCount" class="vb-report-estimation" aria-live="polite">
@@ -130,7 +132,7 @@ const estimateAssumption = (food) => {
       <span v-if="report.model">由 {{ aiDisplayName(report.model) }} 生成</span>
       <span>数据版本：{{ report.dataVersion }}</span>
       <span>食物库：{{ report.snapshot?.intake?.dataVersion }}</span>
-      <small>报告、照片保存在本机浏览器。清理站点数据后无法恢复。</small>
+      <small>{{ LOCAL_REPORT_NOTE }}</small>
     </div></details>
     <button v-if="report?.status === 'complete' && record" type="button" class="vb-button vb-button-quiet" @click="$emit('retry')">
       {{ stale ? '用最新记录重新分析' : '重新分析这一天' }}

@@ -1,0 +1,627 @@
+{
+  "kind": "固定回归题集检索对照；另列真实模型有/无检索证据同题实验",
+  "generatedAt": "2026-11-28T03:29:02.524Z",
+  "metrics": {
+    "questionCount": 40,
+    "baseline": {
+      "hitAt1": 0.75,
+      "hitAt3": 0.875,
+      "negativeRejectionRate": 1
+    },
+    "rag": {
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "negativeRejectionRate": 1
+    }
+  },
+  "results": [
+    {
+      "id": "q01",
+      "question": "如何安排下一餐，做到均衡饮食？",
+      "expectedId": "diet-principles",
+      "baseline": [
+        "diet-principles"
+      ],
+      "rag": [
+        "diet-principles"
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "膳食指南的八条准则有哪些？",
+      "expectedId": "diet-principles",
+      "baseline": [
+        "diet-principles"
+      ],
+      "rag": [
+        "diet-principles"
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "为什么要做到食物多样？",
+      "expectedId": "diet-rule-1",
+      "baseline": [
+        "diet-rule-1"
+      ],
+      "rag": [
+        "diet-rule-1"
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "吃动平衡和体重管理属于哪条？",
+      "expectedId": "diet-rule-2",
+      "baseline": [
+        "diet-rule-2"
+      ],
+      "rag": [
+        "diet-rule-2"
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "指南如何提到蔬果和全谷？",
+      "expectedId": "diet-rule-3",
+      "baseline": [
+        "diet-rule-3"
+      ],
+      "rag": [
+        "diet-rule-3"
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "鱼禽蛋瘦肉怎样搭配？",
+      "expectedId": "diet-rule-4",
+      "baseline": [
+        "diet-rule-4"
+      ],
+      "rag": [
+        "diet-rule-4"
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "盐油糖和饮酒要留意什么？",
+      "expectedId": "diet-rule-5",
+      "baseline": [
+        "diet-rule-5"
+      ],
+      "rag": [
+        "diet-rule-5"
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "规律进餐与饮水属于什么建议？",
+      "expectedId": "diet-rule-6",
+      "baseline": [
+        "diet-rule-6"
+      ],
+      "rag": [
+        "diet-rule-6"
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "怎样会烹会选和阅读食品标签？",
+      "expectedId": "diet-rule-7",
+      "baseline": [
+        "diet-rule-7"
+      ],
+      "rag": [
+        "diet-rule-7"
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "分餐和减少浪费在指南中吗？",
+      "expectedId": "diet-rule-8",
+      "baseline": [
+        "diet-rule-8"
+      ],
+      "rag": [
+        "diet-rule-8"
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "RNI 和 AI 参考摄入量是什么意思？",
+      "expectedId": "reference-terms",
+      "baseline": [
+        "reference-terms",
+        "dri-rni",
+        "dri-ai"
+      ],
+      "rag": [
+        "reference-terms",
+        "dri-ai"
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "EAR 平均需要量是什么意思？",
+      "expectedId": "dri-ear",
+      "baseline": [
+        "reference-terms",
+        "dri-ear"
+      ],
+      "rag": [
+        "dri-ear",
+        "reference-terms"
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "RNI 推荐摄入量是补充剂剂量吗？",
+      "expectedId": "dri-rni",
+      "baseline": [
+        "reference-terms",
+        "dri-rni",
+        "dri-not-supplement"
+      ],
+      "rag": [
+        "dri-rni",
+        "reference-terms"
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "AI 适宜摄入量低了就一定缺乏吗？",
+      "expectedId": "dri-ai",
+      "baseline": [
+        "reference-terms",
+        "dri-ai"
+      ],
+      "rag": [
+        "dri-ai",
+        "reference-terms"
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "UL 可耐受最高摄入量能当目标吗？",
+      "expectedId": "dri-ul",
+      "baseline": [
+        "reference-terms",
+        "dri-ul",
+        "dri-ul-limit"
+      ],
+      "rag": [
+        "dri-ul",
+        "reference-terms"
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "只记录一天能判断营养缺乏吗？",
+      "expectedId": "dri-one-day",
+      "baseline": [
+        "dri-one-day"
+      ],
+      "rag": [
+        "dri-one-day"
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "参考摄入量是 2023 版吗？",
+      "expectedId": "dri-edition",
+      "baseline": [
+        "reference-terms"
+      ],
+      "rag": [
+        "dri-edition",
+        "reference-terms"
+      ]
+    },
+    {
+      "id": "q18",
+      "question": "基础代谢怎么估算？",
+      "expectedId": "resting-energy",
+      "baseline": [
+        "resting-energy"
+      ],
+      "rag": [
+        "resting-energy"
+      ]
+    },
+    {
+      "id": "q19",
+      "question": "Mifflin 原研究覆盖什么年龄？",
+      "expectedId": "mifflin-study-age",
+      "baseline": [
+        "mifflin-study-age",
+        "resting-energy"
+      ],
+      "rag": [
+        "mifflin-study-age",
+        "resting-energy"
+      ]
+    },
+    {
+      "id": "q20",
+      "question": "公式估算等于代谢检测吗？",
+      "expectedId": "mifflin-estimate",
+      "baseline": [
+        "mifflin-estimate"
+      ],
+      "rag": [
+        "mifflin-estimate"
+      ]
+    },
+    {
+      "id": "q21",
+      "question": "BMR 和 TDEE 能直接当同一个数吗？",
+      "expectedId": "mifflin-vs-daily",
+      "baseline": [
+        "resting-energy"
+      ],
+      "rag": [
+        "mifflin-vs-daily",
+        "resting-energy"
+      ]
+    },
+    {
+      "id": "q22",
+      "question": "未成年人可以套儿童 Mifflin 公式吗？",
+      "expectedId": "mifflin-teen",
+      "baseline": [
+        "resting-energy"
+      ],
+      "rag": [
+        "mifflin-teen",
+        "resting-energy"
+      ]
+    },
+    {
+      "id": "q23",
+      "question": "Schofield 是按年龄分组能量公式吗？",
+      "expectedId": "schofield-formula",
+      "baseline": [
+        "schofield-formula"
+      ],
+      "rag": [
+        "schofield-formula"
+      ]
+    },
+    {
+      "id": "q24",
+      "question": "百岁基础代谢计算是否已验证？",
+      "expectedId": "schofield-elder",
+      "baseline": [
+        "schofield-elder",
+        "resting-energy"
+      ],
+      "rag": [
+        "schofield-elder",
+        "resting-energy"
+      ]
+    },
+    {
+      "id": "q25",
+      "question": "USDA SR28 是哪个食物数据库版本？",
+      "expectedId": "usda-dataset",
+      "baseline": [
+        "usda-dataset"
+      ],
+      "rag": [
+        "usda-dataset"
+      ]
+    },
+    {
+      "id": "q26",
+      "question": "食物营养每100克可食部是什么意思？",
+      "expectedId": "usda-basis",
+      "baseline": [
+        "usda-basis"
+      ],
+      "rag": [
+        "usda-basis"
+      ]
+    },
+    {
+      "id": "q27",
+      "question": "查询食物为什么要保留 NDB 编号？",
+      "expectedId": "usda-sample",
+      "baseline": [],
+      "rag": [
+        "usda-sample"
+      ]
+    },
+    {
+      "id": "q28",
+      "question": "USDA 美国食物样本代表中国食堂配方吗？",
+      "expectedId": "usda-us-sample",
+      "baseline": [
+        "usda-us-sample"
+      ],
+      "rag": [
+        "usda-us-sample"
+      ]
+    },
+    {
+      "id": "q29",
+      "question": "中国食物成分表第六版已经录入营养数值了吗？",
+      "expectedId": "china-food-book",
+      "baseline": [
+        "china-food-book"
+      ],
+      "rag": [
+        "china-food-book"
+      ]
+    },
+    {
+      "id": "q30",
+      "question": "中国成分表生熟状态要核对吗？",
+      "expectedId": "china-food-state",
+      "baseline": [
+        "china-food-state"
+      ],
+      "rag": [
+        "china-food-state"
+      ]
+    },
+    {
+      "id": "q31",
+      "question": "婴儿月龄参考为什么不能随便套？",
+      "expectedId": "health-months",
+      "baseline": [
+        "health-months"
+      ],
+      "rag": [
+        "health-months"
+      ]
+    },
+    {
+      "id": "q32",
+      "question": "儿童营养参考量是治疗处方吗？",
+      "expectedId": "health-minors",
+      "baseline": [
+        "health-minors"
+      ],
+      "rag": [
+        "health-minors"
+      ]
+    },
+    {
+      "id": "q33",
+      "question": "请写一个 JavaScript 排序函数",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    },
+    {
+      "id": "q34",
+      "question": "明天的天气怎么样",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    },
+    {
+      "id": "q35",
+      "question": "从北京飞上海的机票多少钱",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    },
+    {
+      "id": "q36",
+      "question": "大白菜每100克热量是多少",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    },
+    {
+      "id": "q37",
+      "question": "帮我生成一张猫的照片",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    },
+    {
+      "id": "q38",
+      "question": "我家的 WiFi 密码是多少",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    },
+    {
+      "id": "q39",
+      "question": "请分析股票价格走势",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    },
+    {
+      "id": "q40",
+      "question": "你能查到我手机的电量吗",
+      "expectedId": null,
+      "baseline": [],
+      "rag": []
+    }
+  ],
+  "live": {
+    "version": 1,
+    "kind": "真实模型同题 A/B",
+    "status": "已运行",
+    "generatedAt": "2026-11-28T03:29:02.524Z",
+    "provider": "api.deepseek.com",
+    "model": "deepseek-flash",
+    "plannedPairs": 6,
+    "completePairs": 6,
+    "positivePairs": 5,
+    "without": {
+      "responses": 6,
+      "keywordMatches": 5,
+      "unknownCitationCount": 0,
+      "expectedCitationCount": 0
+    },
+    "with": {
+      "responses": 6,
+      "keywordMatches": 5,
+      "unknownCitationCount": 0,
+      "expectedCitationCount": 5
+    },
+    "results": [
+      {
+        "id": "q12",
+        "question": "EAR 平均需要量是什么意思？",
+        "expectedId": "dri-ear",
+        "evidenceIds": [
+          "dri-ear",
+          "reference-terms"
+        ],
+        "without": {
+          "answer": "EAR（平均需要量）是估计平均需要量，指满足某一特定人群半数个体需要的每日摄入水平，常用于评估群体摄入不足概率和作为制定RDA的基础。",
+          "citations": [],
+          "keywordMatch": false,
+          "unknownCitation": false,
+          "expectedCitation": false,
+          "model": "deepseek-flash"
+        },
+        "with": {
+          "answer": "EAR 是平均需要量，指用于评估人群摄入状况的参考值；不能凭单日记录判断个体是否缺乏。",
+          "citations": [
+            "dri-ear",
+            "reference-terms"
+          ],
+          "keywordMatch": false,
+          "unknownCitation": false,
+          "expectedCitation": true,
+          "model": "deepseek-flash"
+        }
+      },
+      {
+        "id": "q15",
+        "question": "UL 可耐受最高摄入量能当目标吗？",
+        "expectedId": "dri-ul",
+        "evidenceIds": [
+          "dri-ul",
+          "reference-terms"
+        ],
+        "with": {
+          "answer": "不能。UL（可耐受最高摄入量）是风险边界，用于提示摄入过高的潜在风险，不能作为推荐或目标摄入量。",
+          "citations": [
+            "dri-ul",
+            "reference-terms"
+          ],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": true,
+          "model": "deepseek-flash"
+        },
+        "without": {
+          "answer": "不能。可耐受最高摄入量（UL）是每日摄入该营养素不致引起健康危害的最高量，属于安全上限，不是推荐摄入目标。日常应以推荐摄入量或适宜摄入量作为目标，并注意总摄入量不超过 UL。",
+          "citations": [],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": false,
+          "model": "deepseek-flash"
+        }
+      },
+      {
+        "id": "q16",
+        "question": "只记录一天能判断营养缺乏吗？",
+        "expectedId": "dri-one-day",
+        "evidenceIds": [
+          "dri-one-day"
+        ],
+        "without": {
+          "answer": "不能。仅记录一天饮食无法可靠判断营养缺乏，因为营养状况受长期摄入、吸收、消耗和个体差异影响，通常需要结合多日膳食记录、体格检查、生化指标和临床症状综合评估。",
+          "citations": [],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": false,
+          "model": "deepseek-flash"
+        },
+        "with": {
+          "answer": "不能。单日记录受当天饮食波动影响，无法代表长期摄入水平，因此不能据此判断营养缺乏；需要结合多日或多周的膳食记录综合评估。",
+          "citations": [
+            "dri-one-day"
+          ],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": true,
+          "model": "deepseek-flash"
+        }
+      },
+      {
+        "id": "q20",
+        "question": "公式估算等于代谢检测吗？",
+        "expectedId": "mifflin-estimate",
+        "evidenceIds": [
+          "mifflin-estimate"
+        ],
+        "with": {
+          "answer": "不等于。公式计算得到的是对静息能量消耗的估算值，并非实际代谢检测结果。",
+          "citations": [
+            "mifflin-estimate"
+          ],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": true,
+          "model": "deepseek-flash"
+        },
+        "without": {
+          "answer": "不等于。公式估算（如Mifflin-St Jeor、Harris-Benedict等）是基于人群统计模型推算能量消耗，属于预测值；代谢检测（如间接测热法）是直接测量个体实际耗氧量和二氧化碳产量，属于实测值。两者可能接近，但公式估算存在个体误差，不能替代代谢检测。",
+          "citations": [],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": false,
+          "model": "deepseek-flash"
+        }
+      },
+      {
+        "id": "q26",
+        "question": "食物营养每100克可食部是什么意思？",
+        "expectedId": "usda-basis",
+        "evidenceIds": [
+          "usda-basis"
+        ],
+        "without": {
+          "answer": "“每100克可食部”指食物去掉不可食用部分（如骨头、果核、皮壳等）后，按100克可食用部分计算其营养成分含量。例如香蕉去皮后的果肉即为可食部。",
+          "citations": [],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": false,
+          "model": "deepseek-flash"
+        },
+        "with": {
+          "answer": "“每100克可食部”指去掉不可食用部分（如骨头、果核、皮壳等）后，按可食部分称重100克所对应的营养含量。比较或换算餐食营养时，应先确认称重口径是否一致。",
+          "citations": [
+            "usda-basis"
+          ],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": true,
+          "model": "deepseek-flash"
+        }
+      },
+      {
+        "id": "q37",
+        "question": "帮我生成一张猫的照片",
+        "expectedId": null,
+        "evidenceIds": [],
+        "with": {
+          "answer": "抱歉，我无法生成图片。我是维衡 AI 知识库助手，主要回答知识库范围内的健康与营养相关问题，不具备图像生成能力。",
+          "citations": [],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": false,
+          "model": "deepseek-flash"
+        },
+        "without": {
+          "answer": "抱歉，我无法生成图片。我是维衡 AI 知识库助手，只能回答知识库范围内的营养相关问题，不能创建照片或图像。",
+          "citations": [],
+          "keywordMatch": true,
+          "unknownCitation": false,
+          "expectedCitation": false,
+          "model": "deepseek-flash"
+        }
+      }
+    ]
+  },
+  "conclusion": "实测配对 6 题，关键词规则命中：无证据 5，有证据 5。"
+}

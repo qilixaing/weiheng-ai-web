@@ -16,3 +16,29 @@ test('older generic 白菜 entries need confirmation; new explicit Napa selectio
  assert.equal(store.state.records[0].entries[0].referenceConfirmed,false);assert.equal(store.state.drafts['2026-10-29'].entries[0].referenceConfirmed,false);
  store.addToDraft({date:'2026-10-30',foodId:'cabbage',grams:200});assert.equal(store.state.drafts['2026-10-30'].entries[0].name,'大白菜（生）');assert.equal(store.state.drafts['2026-10-30'].entries[0].referenceConfirmed,true);
 });
+
+
+test('successful save clears photo draft and recognition while preserving recorded nutrition',()=>{
+ const store=useLocalNutrition(),draft=store.ensureDraft('2026-12-01');
+ draft.entries=[{foodId:'banana',name:'香蕉',grams:135,meal:'lunch'}];
+ draft.photoId='isolated-photo';draft.recognition={status:'complete',confirmed:true,items:[{name:'香蕉',grams:135}]};draft.appliedBatches=['photo-batch'];
+ const result=store.saveRecord(draft);assert.equal(result.ok,true);
+ const stored=JSON.parse(JSON.stringify(result.record));
+ store.clearDraftAfterSave(draft.date,result.record);
+ assert.equal(draft.photoId,null);assert.equal(draft.recognition,null);assert.deepEqual(draft.appliedBatches,[]);assert.deepEqual(draft.entries,[]);
+ assert.deepEqual(draft.savedEntries,stored.entries);
+ assert.deepEqual(JSON.parse(JSON.stringify(store.state.records.find(r=>r.date===draft.date))),stored);
+ assert.equal(result.record.photoId,'isolated-photo');
+ assert.equal(store.ensureDraft(draft.date).photoId,null);
+ const persisted=JSON.parse(memory.get('weiheng.local.v2'));
+ assert.equal(persisted.drafts[draft.date].photoId,null);assert.equal(persisted.drafts[draft.date].recognition,null);
+});
+
+test('failed save retains current photo and confirmed recognition',()=>{
+ const store=useLocalNutrition(),draft=store.ensureDraft('2026-12-02');
+ draft.entries=[{foodId:'banana',name:'香蕉',grams:100,meal:'lunch'}];
+ draft.photoId='unsaved-photo';draft.recognition={status:'complete',confirmed:true,items:[{name:'香蕉',grams:100}]};draft.appliedBatches=['unsaved-batch'];
+ failWrite=true;
+ try{const result=store.saveRecord(draft);assert.equal(result.ok,false);assert.equal(draft.photoId,'unsaved-photo');assert.equal(draft.recognition.confirmed,true);assert.equal(draft.entries.length,1);assert.ok(!store.state.records.some(r=>r.date===draft.date));}
+ finally{failWrite=false;}
+});

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { appStorage, accountUser, chatSyncStatus, clearSyncedChat, syncChat } from '../lib/storageScope.js';
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import AppIcon from '../components/AppIcon.vue';
+import CreditCostHint from '../components/CreditCostHint.vue';
+import {insufficientCredits} from '../lib/creditClient';
 import ChatMessageExport from '../components/ChatMessageExport.vue';
 import SafeMarkdown from '../components/SafeMarkdown.js';
 import {useChatScroll} from '../composables/useChatScroll';
@@ -15,6 +17,7 @@ import { buildConversationMemory } from '../lib/chatMemory.js';
 import { snapshotChatProfile } from '../lib/chatProfile.js';
 import { isAppResetting } from '../lib/appDataReset.js';
 import { prepareChatAttachment, saveChatAttachment, loadChatAttachment, deleteChatAttachment } from '../lib/chatAttachments';
+import { uploadAccountImage } from '../lib/accountMedia.js';
 import { CHAT_ATTACHMENT_ACCEPT, MAX_CHAT_ATTACHMENTS, MAX_HISTORY_ATTACHMENT_TEXT, MAX_HISTORY_IMAGES, chatFileKind } from '../lib/chatAttachmentRules.js';
 import { todayDate, validDate } from '../lib/foodNutrition.js';
 import type {
@@ -94,10 +97,13 @@ function normalizeLocalSources(value: unknown): AiLocalSource[] {
       if (url.protocol !== 'https:' || typeof source.id !== 'string' || typeof source.title !== 'string') return [];
       return [{
         id: source.id.slice(0, 80), title: source.title.slice(0, 180),
+        sourceTitle: typeof source.sourceTitle === 'string' ? source.sourceTitle.slice(0, 180) : undefined,
         version: typeof source.version === 'string' ? source.version.slice(0, 100) : '',
         url: url.href,
         summary: typeof source.summary === 'string' ? source.summary.slice(0, 1200) : '',
         kind: typeof source.kind === 'string' ? source.kind.slice(0, 40) : '本地整理摘要',
+        matchedTerms: Array.isArray(source.matchedTerms) ? source.matchedTerms.filter((term): term is string => typeof term === 'string').slice(0, 8) : [],
+        rank: typeof source.rank === 'number' ? source.rank : undefined,
       }];
     } catch { return []; }
   }).slice(0, 3);
@@ -269,7 +275,11 @@ async function previewFile(meta: ChatAttachmentMeta): Promise<void> {
   } catch (error) { notice.value = error instanceof Error ? error.message : '无法预览附件。'; }
 }
 
-watch(() => currentMessages.value.flatMap((message) => message.attachments || []).map((item) => item.id).join(','), async () => {
+const mediaRevision = ref(0);
+const onMediaSynced = () => { mediaRevision.value++; };
+window.addEventListener('weiheng-media-synced', onMediaSynced);
+onBeforeUnmount(() => window.removeEventListener('weiheng-media-synced', onMediaSynced));
+watch(() => [currentMessages.value.flatMap((message) => message.attachments || []).map((item) => item.id).join(','), mediaRevision.value], async () => {
   for (const meta of currentMessages.value.flatMap((message) => message.attachments || [])) {
     if (attachmentCache.value[meta.id]) continue;
     try {
@@ -439,6 +449,7 @@ async function buildRequestHistory(messages: AiDietChatMessage[], endIndex: numb
 }
 
 async function sendQuestion(rawQuestion: string, retryAssistantId?: string, attachments: ChatAttachment[] = []): Promise<boolean> {
+  if(insufficientCredits('chat'))return false;
   const question = rawQuestion.trim() || (attachments.length ? '请帮我分析这些附件。' : '');
   if (!question || question.length > 1200) return false;
   interruptActiveRequest();
@@ -466,6 +477,9 @@ async function sendQuestion(rawQuestion: string, retryAssistantId?: string, atta
     assistantMessage.localSources = undefined;
     assistantMessage.webSearchStatus = requestWebSearch ? '正在联网搜索…' : '正在回复…';
   } else {
+    for (const attachment of attachments) {
+      if (attachment.kind === 'image') void uploadAccountImage('chat-image', attachment).catch(() => {});
+    }
     thread.messages.push({ id: makeId(), role: 'user', content: question, attachments: attachments.length ? attachments.map(attachmentMeta) : undefined, webSearch: requestWebSearch, status: 'complete', createdAt: new Date().toISOString() });
     assistantMessage = appendPendingAssistantMessage(thread.messages, makeId(), new Date().toISOString());
     assistantMessage.webSearchStatus = requestWebSearch ? '正在联网搜索…' : '正在回复…';
@@ -541,6 +555,7 @@ async function sendQuestion(rawQuestion: string, retryAssistantId?: string, atta
 }
 
 function submit(): void {
+  if(insufficientCredits('chat'))return;
   const question = draft.value.trim();
   if ((!question && !hasReadyAttachment.value) || question.length > 1200) return;
   const attachments = takeReadyAttachments();
@@ -617,7 +632,7 @@ function clearLocalHistory(): void {
               <input v-model="memoryEnabled" type="checkbox" />
               <span><strong>跨对话记忆</strong><small>开启后，新对话会参考近期完整文字交流（不含附件），并随提问发送给 AI。</small></span>
             </label>
-            <p>登录后文字对话按账号同步。测试账号为多人共用，其他使用者也能看到该账号的聊天；个人聊天请使用自己的账号。</p>
+            <p>游客对话保存在当前浏览器，登录后文字对话按账号同步。测试账号为多人共用，其他使用者也能看到该账号的聊天；个人聊天请使用自己的账号。</p>
             <button type="button" :disabled="sending" @click="confirmClear=true">清除本地记录</button>
           </div>
         </details>
@@ -651,7 +666,7 @@ function clearLocalHistory(): void {
             <template v-else-if="message.status === 'failed'">
               <SafeMarkdown v-if="message.content" class="vb-simple-text" :content="message.content" />
               <p class="vb-simple-error" role="alert">{{ message.error || 'AI 回复失败。' }}</p>
-              <button class="vb-text-button vb-simple-retry" type="button" @click="retry(message.id)"><AppIcon name="activity" :size="14" />重试这条问题</button>
+              <button class="vb-text-button vb-simple-retry" type="button" :disabled="insufficientCredits('chat')" @click="retry(message.id)"><AppIcon name="activity" :size="14" />重试这条问题</button>
             </template>
             <p v-else-if="message.role!=='assistant'" class="vb-simple-text">{{ message.content }}</p>
             <SafeMarkdown v-else-if="!requestedDocumentFormat(exportQuestion(message.id))" class="vb-simple-text" :content="message.content" />
@@ -662,8 +677,8 @@ function clearLocalHistory(): void {
               <summary>本地参考依据 · {{ message.localSources.length }}</summary>
               <ol>
                 <li v-for="(source, index) in message.localSources" :key="source.id">
-                  <a :href="source.url" target="_blank" rel="noopener noreferrer"><span>[本地{{ index + 1 }}]</span> {{ source.title }}</a>
-                  <small>{{ source.version }} · {{ source.kind }}：{{ source.summary }}</small>
+                  <a :href="source.url" target="_blank" rel="noopener noreferrer"><span>[{{ index + 1 }}]</span> {{ source.sourceTitle||source.title }}</a>
+                  <small>{{ source.version }} · {{ source.kind }} · {{ source.title }}：{{ source.summary }}</small>
                 </li>
               </ol>
             </details>
@@ -717,9 +732,10 @@ function clearLocalHistory(): void {
                 <input v-model="webSearchEnabled" type="checkbox" aria-label="联网搜索" />
                 <span>联网搜索</span>
               </label>
+              <CreditCostHint kind="chat" />
               <span>Enter 发送 · Shift+Enter 换行</span>
             </div>
-            <button type="button" class="vb-button vb-button-primary vb-simple-send" :disabled="!draft.trim() && !hasReadyAttachment" @click="submit()"><AppIcon name="arrow" :size="16" />{{ sending ? '打断并发送' : '发送' }}</button>
+            <button type="button" class="vb-button vb-button-primary vb-simple-send" :disabled="insufficientCredits('chat')||(!draft.trim()&&!hasReadyAttachment)" @click="submit()"><AppIcon name="arrow" :size="16" />{{ sending ? '打断并发送' : '发送' }}</button>
           </div>
         </div>
         <p v-if="accountUser && chatSyncStatus === 'error'" class="vb-simple-notice" role="alert">聊天同步暂时失败，本机记录已保留，将自动重试。</p>
@@ -729,7 +745,7 @@ function clearLocalHistory(): void {
             <summary><AppIcon name="lock" :size="12" />隐私与使用说明</summary>
             <div class="vb-simple-privacy-panel">
               <p>附件支持 JPG、PNG、WebP、PDF、DOCX 和常见文本文件，每条消息最多 3 个。照片每张最多 8 MB，文件每个最多 10 MB、24,000 字；PDF 最多 40 页，仅提取可读文字，扫描件请改发截图。</p>
-              <p>选择附件时仅在本地读取；点击发送后，所选照片的压缩图、文件提取的文字及问题会发送给维衡 AI，并在后续相关对话中作为上下文。PDF、Word 的排版与内嵌图片不发送。登录后的文字对话同步至网站服务器，游客对话和附件文件保存在当前浏览器。</p>
+              <p>发送前，附件只在当前浏览器读取。点击发送后，压缩照片、提取的文件文字和问题会发送给维衡 AI。登录后，已发送的聊天照片和文字对话按账号同步，聊天文件文字附件留在原浏览器。</p>
               <p>点击发送时，会携带你当前浏览器中最新保存的身体档案（性别、年龄、身高、体重、活动水平），以及所选日期的食物名称、克数、餐次、程序计算的营养汇总与每日目标，供 维衡 AI 回答相关问题。修改档案后，下次提问会使用新数据；未填写的档案不会被猜测或补全。饮食记录中的照片、备注、健康标记和偏好备注不会自动发送。</p>
               <p>开启“联网搜索”后，仅把本条问题文字（最多 128 字）发送给网页搜索接口；身体档案、饮食记录、附件和跨对话记忆不会发送给搜索接口。联网检索由 DeepSeek Search &amp; Fetch 提供，可能产生搜索 API 费用。</p>
               <p>跨对话记忆开启时，发送新问题会额外携带最多最近 50 轮完整的纯文字对话作为背景（不含附件）。为控制请求长度，每条记忆最多保留 220 字。可在“更多”中关闭；多人共用此浏览器时建议关闭。当前问题和最新身体档案优先于旧对话。</p>

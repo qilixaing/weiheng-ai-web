@@ -1,0 +1,171 @@
+{
+  "widths": [
+    {
+      "width": 375,
+      "overflow": false,
+      "barHeight": 64,
+      "radius": 28,
+      "glass": "blur(24px) saturate(1.75)",
+      "barTop": 828,
+      "mainBottom": 828,
+      "titleBottom": 149.78125,
+      "tabs": [
+        {
+          "label": "概览",
+          "width": 67.390625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "维衡 AI 助手",
+          "width": 67.40625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "饮食记录",
+          "width": 67.390625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "营养分析",
+          "width": 67.40625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "更多",
+          "width": 67.40625,
+          "height": 54,
+          "font": 11
+        }
+      ],
+      "topButtons": [
+        {
+          "label": "登录",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "切换至深色模式",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "barHeight": 64,
+      "radius": 28,
+      "glass": "blur(24px) saturate(1.75)",
+      "barTop": 828,
+      "mainBottom": 828,
+      "titleBottom": 149.78125,
+      "tabs": [
+        {
+          "label": "概览",
+          "width": 70.390625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "维衡 AI 助手",
+          "width": 70.40625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "饮食记录",
+          "width": 70.390625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "营养分析",
+          "width": 70.40625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "更多",
+          "width": 70.40625,
+          "height": 54,
+          "font": 11
+        }
+      ],
+      "topButtons": [
+        {
+          "label": "登录",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "切换至深色模式",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "barHeight": 64,
+      "radius": 28,
+      "glass": "blur(24px) saturate(1.75)",
+      "barTop": 828,
+      "mainBottom": 828,
+      "titleBottom": 149.78125,
+      "tabs": [
+        {
+          "label": "概览",
+          "width": 78.390625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "维衡 AI 助手",
+          "width": 78.40625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "饮食记录",
+          "width": 78.390625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "营养分析",
+          "width": 78.40625,
+          "height": 54,
+          "font": 11
+        },
+        {
+          "label": "更多",
+          "width": 78.40625,
+          "height": 54,
+          "font": 11
+        }
+      ],
+      "topButtons": [
+        {
+          "label": "登录",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "切换至深色模式",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "desktop": "761px and 1280px layout, typography and colors identical to pre-change capture",
+  "pageContents": "all old page/style/index hashes unchanged",
+  "drawer": "Escape, close button, navigation, help and breakpoint resize passed",
+  "roles": "guest excludes backend, authenticated judge includes backend",
+  "data": "temporary isolated server and browser; no real user data or model calls"
+}

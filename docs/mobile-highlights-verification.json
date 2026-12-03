@@ -1,0 +1,135 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "overflow": false,
+      "groupWidth": 288,
+      "groupScrollWidth": 288,
+      "links": [
+        {
+          "text": "3,395 条目 · 2,227 条核验来源",
+          "top": 211.375,
+          "right": 132,
+          "font": "8px",
+          "href": "/about#reference-title",
+          "clipped": false
+        },
+        {
+          "text": "AI 回答逐条引用",
+          "top": 211.375,
+          "right": 203.90625,
+          "font": "8px",
+          "href": "/about#about-project-heading",
+          "clipped": false
+        },
+        {
+          "text": "照片识别先确认再出数",
+          "top": 211.375,
+          "right": 297.90625,
+          "font": "8px",
+          "href": "/about#about-safety-heading",
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "groupWidth": 343,
+      "groupScrollWidth": 343,
+      "links": [
+        {
+          "text": "3,395 条目 · 2,227 条核验来源",
+          "top": 211.375,
+          "right": 145.25,
+          "font": "9px",
+          "href": "/about#reference-title",
+          "clipped": false
+        },
+        {
+          "text": "AI 回答逐条引用",
+          "top": 211.375,
+          "right": 224.390625,
+          "font": "9px",
+          "href": "/about#about-project-heading",
+          "clipped": false
+        },
+        {
+          "text": "照片识别先确认再出数",
+          "top": 211.375,
+          "right": 328.390625,
+          "font": "9px",
+          "href": "/about#about-safety-heading",
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "groupWidth": 358,
+      "groupScrollWidth": 358,
+      "links": [
+        {
+          "text": "3,395 条目 · 2,227 条核验来源",
+          "top": 211.375,
+          "right": 149.875,
+          "font": "9.36px",
+          "href": "/about#reference-title",
+          "clipped": false
+        },
+        {
+          "text": "AI 回答逐条引用",
+          "top": 211.375,
+          "right": 231.5625,
+          "font": "9.36px",
+          "href": "/about#about-project-heading",
+          "clipped": false
+        },
+        {
+          "text": "照片识别先确认再出数",
+          "top": 211.375,
+          "right": 339.0625,
+          "font": "9.36px",
+          "href": "/about#about-safety-heading",
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "groupWidth": 398,
+      "groupScrollWidth": 398,
+      "links": [
+        {
+          "text": "3,395 条目 · 2,227 条核验来源",
+          "top": 211.375,
+          "right": 158.5,
+          "font": "10px",
+          "href": "/about#reference-title",
+          "clipped": false
+        },
+        {
+          "text": "AI 回答逐条引用",
+          "top": 211.375,
+          "right": 244.890625,
+          "font": "10px",
+          "href": "/about#about-project-heading",
+          "clipped": false
+        },
+        {
+          "text": "照片识别先确认再出数",
+          "top": 211.375,
+          "right": 358.890625,
+          "font": "10px",
+          "href": "/about#about-safety-heading",
+          "clipped": false
+        }
+      ]
+    }
+  ],
+  "desktopUnchanged": true,
+  "linksWork": true,
+  "data": "isolated browser; no model calls"
+}

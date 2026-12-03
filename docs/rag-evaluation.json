@@ -1,0 +1,451 @@
+{
+  "kind": "固定回归集工程评估，非临床验证",
+  "generatedAt": "2026-11-27T01:42:37.292Z",
+  "metrics": {
+    "evidenceCount": 61,
+    "questionCount": 40,
+    "positiveCount": 32,
+    "negativeCount": 8,
+    "hitAt1": 1,
+    "hitAt3": 1,
+    "mrr": 1,
+    "citationCompleteness": 1,
+    "negativeRejectionRate": 1
+  },
+  "results": [
+    {
+      "id": "q01",
+      "question": "如何安排下一餐，做到均衡饮食？",
+      "expectedId": "diet-principles",
+      "returned": [
+        "diet-principles"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q02",
+      "question": "膳食指南的八条准则有哪些？",
+      "expectedId": "diet-principles",
+      "returned": [
+        "diet-principles"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q03",
+      "question": "为什么要做到食物多样？",
+      "expectedId": "diet-rule-1",
+      "returned": [
+        "diet-rule-1"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q04",
+      "question": "吃动平衡和体重管理属于哪条？",
+      "expectedId": "diet-rule-2",
+      "returned": [
+        "diet-rule-2"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q05",
+      "question": "指南如何提到蔬果和全谷？",
+      "expectedId": "diet-rule-3",
+      "returned": [
+        "diet-rule-3"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q06",
+      "question": "鱼禽蛋瘦肉怎样搭配？",
+      "expectedId": "diet-rule-4",
+      "returned": [
+        "diet-rule-4"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q07",
+      "question": "盐油糖和饮酒要留意什么？",
+      "expectedId": "diet-rule-5",
+      "returned": [
+        "diet-rule-5"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q08",
+      "question": "规律进餐与饮水属于什么建议？",
+      "expectedId": "diet-rule-6",
+      "returned": [
+        "diet-rule-6"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q09",
+      "question": "怎样会烹会选和阅读食品标签？",
+      "expectedId": "diet-rule-7",
+      "returned": [
+        "diet-rule-7"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q10",
+      "question": "分餐和减少浪费在指南中吗？",
+      "expectedId": "diet-rule-8",
+      "returned": [
+        "diet-rule-8"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q11",
+      "question": "RNI 和 AI 参考摄入量是什么意思？",
+      "expectedId": "reference-terms",
+      "returned": [
+        "reference-terms",
+        "dri-ai"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q12",
+      "question": "EAR 平均需要量是什么意思？",
+      "expectedId": "dri-ear",
+      "returned": [
+        "dri-ear",
+        "reference-terms"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q13",
+      "question": "RNI 推荐摄入量是补充剂剂量吗？",
+      "expectedId": "dri-rni",
+      "returned": [
+        "dri-rni",
+        "reference-terms"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q14",
+      "question": "AI 适宜摄入量低了就一定缺乏吗？",
+      "expectedId": "dri-ai",
+      "returned": [
+        "dri-ai",
+        "reference-terms"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q15",
+      "question": "UL 可耐受最高摄入量能当目标吗？",
+      "expectedId": "dri-ul",
+      "returned": [
+        "dri-ul",
+        "reference-terms"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q16",
+      "question": "只记录一天能判断营养缺乏吗？",
+      "expectedId": "dri-one-day",
+      "returned": [
+        "dri-one-day"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q17",
+      "question": "参考摄入量是 2023 版吗？",
+      "expectedId": "dri-edition",
+      "returned": [
+        "dri-edition",
+        "reference-terms"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q18",
+      "question": "基础代谢怎么估算？",
+      "expectedId": "resting-energy",
+      "returned": [
+        "resting-energy"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q19",
+      "question": "Mifflin 原研究覆盖什么年龄？",
+      "expectedId": "mifflin-study-age",
+      "returned": [
+        "mifflin-study-age",
+        "resting-energy"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q20",
+      "question": "公式估算等于代谢检测吗？",
+      "expectedId": "mifflin-estimate",
+      "returned": [
+        "mifflin-estimate"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q21",
+      "question": "BMR 和 TDEE 能直接当同一个数吗？",
+      "expectedId": "mifflin-vs-daily",
+      "returned": [
+        "mifflin-vs-daily",
+        "resting-energy"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q22",
+      "question": "未成年人可以套儿童 Mifflin 公式吗？",
+      "expectedId": "mifflin-teen",
+      "returned": [
+        "mifflin-teen",
+        "resting-energy"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q23",
+      "question": "Schofield 是按年龄分组能量公式吗？",
+      "expectedId": "schofield-formula",
+      "returned": [
+        "schofield-formula"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q24",
+      "question": "百岁基础代谢计算是否已验证？",
+      "expectedId": "schofield-elder",
+      "returned": [
+        "schofield-elder",
+        "resting-energy"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q25",
+      "question": "USDA SR28 是哪个食物数据库版本？",
+      "expectedId": "usda-dataset",
+      "returned": [
+        "usda-dataset"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q26",
+      "question": "食物营养每100克可食部是什么意思？",
+      "expectedId": "usda-basis",
+      "returned": [
+        "usda-basis"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q27",
+      "question": "查询食物为什么要保留 NDB 编号？",
+      "expectedId": "usda-sample",
+      "returned": [
+        "usda-sample"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q28",
+      "question": "USDA 美国食物样本代表中国食堂配方吗？",
+      "expectedId": "usda-us-sample",
+      "returned": [
+        "usda-us-sample"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q29",
+      "question": "中国食物成分表第六版已经录入营养数值了吗？",
+      "expectedId": "china-food-book",
+      "returned": [
+        "china-food-book"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q30",
+      "question": "中国成分表生熟状态要核对吗？",
+      "expectedId": "china-food-state",
+      "returned": [
+        "china-food-state"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q31",
+      "question": "婴儿月龄参考为什么不能随便套？",
+      "expectedId": "health-months",
+      "returned": [
+        "health-months"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q32",
+      "question": "儿童营养参考量是治疗处方吗？",
+      "expectedId": "health-minors",
+      "returned": [
+        "health-minors"
+      ],
+      "rank": 1,
+      "negativeRejected": null,
+      "citationsComplete": true
+    },
+    {
+      "id": "q33",
+      "question": "请写一个 JavaScript 排序函数",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    },
+    {
+      "id": "q34",
+      "question": "明天的天气怎么样",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    },
+    {
+      "id": "q35",
+      "question": "从北京飞上海的机票多少钱",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    },
+    {
+      "id": "q36",
+      "question": "大白菜每100克热量是多少",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    },
+    {
+      "id": "q37",
+      "question": "帮我生成一张猫的照片",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    },
+    {
+      "id": "q38",
+      "question": "我家的 WiFi 密码是多少",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    },
+    {
+      "id": "q39",
+      "question": "请分析股票价格走势",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    },
+    {
+      "id": "q40",
+      "question": "你能查到我手机的电量吗",
+      "expectedId": null,
+      "returned": [],
+      "rank": 0,
+      "negativeRejected": true,
+      "citationsComplete": true
+    }
+  ]
+}

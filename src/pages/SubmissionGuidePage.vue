@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+import ModalShell from '../components/ModalShell.vue';
+import { ACCOUNT_STORAGE_NOTE, GUEST_STORAGE_NOTE } from '../lib/privacyPolicy.js';
 import AppIcon from '../components/AppIcon.vue';
 import { ALL_FOODS } from '../data/catalogue.js';
 
@@ -6,6 +9,8 @@ type WorkspacePage = 'food' | 'mealplan' | 'diary' | 'assessment' | 'about';
 
 defineProps<{ embedded?: boolean }>();
 defineEmits<{ navigate: [page: WorkspacePage] }>();
+
+const sampleOpen = ref(false);
 
 const audit = {
   foodCount: ALL_FOODS.length,
@@ -72,12 +77,12 @@ const path = [
     </section>
 
     <section class="vb-glass vb-submission-panel">
-      <h2>AI 请求经过服务端，记录保存在当前浏览器</h2>
+      <h2>AI 请求与数据保存</h2>
       <ol class="vb-submission-flow">
         <li><strong>Vue 3 页面</strong><span>食物浏览、Agent、饮食记录与报告共用同一领域数据。</span></li>
         <li><strong>Node.js API</strong><span>集中管理模型配置、白名单工具、结构校验与错误状态。</span></li>
         <li><strong>维衡 AI</strong><span>仅在调用相应 AI 功能时接收该功能所需的请求内容。</span></li>
-        <li><strong>本地存储</strong><span>饮食记录、草稿和报告保存在当前浏览器；照片只在用户选图并发起识别时上传。</span></li>
+        <li><strong>保存与同步</strong><span>{{ GUEST_STORAGE_NOTE }}{{ ACCOUNT_STORAGE_NOTE }}</span></li>
       </ol>
       <p class="vb-inline-note"><AppIcon name="info" :size="16" />AI 建议用于一般饮食管理，不替代医疗诊断或个体化临床建议。</p>
     </section>
@@ -87,8 +92,16 @@ const path = [
     <div><h2>数据依据和验证入口</h2><p>覆盖率来自仓库内可重复执行的数据审计；接口模拟检查与真实模型调用分开记录，未执行真实调用时不会记作通过。</p></div>
     <div class="vb-submission-evidence-actions">
       <button class="vb-button vb-button-quiet" @click="$emit('navigate', 'food')"><AppIcon name="apple" :size="16" />核对食物来源</button>
-      <button class="vb-button vb-button-quiet" @click="$emit('navigate', 'assessment')"><AppIcon name="report" :size="16" />查看报告样例</button>
+      <button class="vb-button vb-button-quiet" @click="sampleOpen = true"><AppIcon name="report" :size="16" />查看报告样例</button>
     </div>
   </section>
 
+  <ModalShell v-if="sampleOpen" title="AI 营养报告样例" @close="sampleOpen = false">
+    <p class="vb-data-note">静态演示 · 展示报告结构。此样例未调用 AI，也不读取个人档案或记录。</p>
+    <h3>饮食日期</h3><p>实际报告显示所分析的饮食日期，生成时间单独标注。</p>
+    <h3>摄入概况</h3><p>按已确认食物与克数汇总热量和营养素。缺失数据显示为未知，AI 估算单独标注。</p>
+    <h3>目标对照</h3><p>适用档案齐全时才显示参考目标，判断范围限于当天已记录的部分。</p>
+    <h3>饮食搭配与下一餐</h3><p>说明已记录的食物类别，提供一般性搭配参考。</p>
+    <button type="button" class="vb-button vb-button-soft" @click="sampleOpen = false">关闭样例</button>
+  </ModalShell>
 </template>

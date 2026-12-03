@@ -1,0 +1,58 @@
+{
+  "routes": [
+    {
+      "path": "/chat",
+      "refresh": "passed"
+    },
+    {
+      "path": "/diary",
+      "refresh": "passed"
+    },
+    {
+      "path": "/plan",
+      "refresh": "passed"
+    },
+    {
+      "path": "/analysis",
+      "refresh": "passed"
+    },
+    {
+      "path": "/foods",
+      "refresh": "passed"
+    },
+    {
+      "path": "/profile",
+      "refresh": "passed"
+    },
+    {
+      "path": "/about",
+      "refresh": "passed"
+    }
+  ],
+  "history": "passed",
+  "anchors": "passed",
+  "emptyStates": [
+    {
+      "profilePresent": false,
+      "recordsPresent": false,
+      "empty": true
+    },
+    {
+      "profilePresent": true,
+      "recordsPresent": false,
+      "empty": true
+    },
+    {
+      "profilePresent": false,
+      "recordsPresent": true,
+      "empty": true
+    },
+    {
+      "profilePresent": true,
+      "recordsPresent": true,
+      "empty": false
+    }
+  ],
+  "csp": "no violations",
+  "data": "isolated synthetic state only; no real user data or model calls"
+}
