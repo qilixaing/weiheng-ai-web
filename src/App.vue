@@ -23,6 +23,7 @@ import AccountDialog from './components/AccountDialog.vue';
 import ModalShell from './components/ModalShell.vue';
 import { accountUser, accountSyncStatus, currentActor, appStorage } from './lib/storageScope.js';
 import {useThemeTransition} from './composables/useThemeTransition.js';
+import {useStickyTopbar} from './composables/useStickyTopbar.js';
 import {refreshCredits} from './lib/creditClient';
 
 const BackendPage=defineAsyncComponent(()=>import('./pages/BackendPage.vue'));
@@ -36,6 +37,8 @@ const launch=defineProps({
 const effectiveProfile=computed(()=>state.flags.includes('孕期或哺乳期')?{...state.profile,physiologicalStage:'special'}:(state.profile||{}));
 const routePaths={overview:'/',dietAssistant:'/chat',diary:'/diary',mealplan:'/plan',assessment:'/analysis',food:'/foods',profile:'/profile',about:'/about',membership:'/membership',backend:'/backend'};
 const active=ref(location.pathname==='/'?(launch.initialPage??pageFromLocation()):pageFromLocation()),wizardOpen=ref(launch.initialEditor),accountOpen=ref(false),helpOpen=ref(false),toast=ref(null),content=ref(null),detailFood=ref(null),diaryDate=ref(todayDate()),saving=ref(false);
+const topbar=ref(null),mainShell=ref(null);
+useStickyTopbar(topbar,mainShell,active);
 const undoStack=ref([]),hasUndo=computed(()=>undoStack.value.length>0);
 const helpTips=computed(()=>({overview:['查看已记录摄入与能量需求。','未记录日期不会按零摄入计算。'],diary:['选择照片后核对食物与克数。','保存记录后才会计入当天汇总。'],food:['搜索具体品种并核对生熟状态。','营养数据按每100克可食部展示。'],mealplan:['方案只是待确认建议。','核对份量与价格后再加入草稿。'],dietAssistant:['提问前可选择是否联网。','照片识别与 AI 估算都需要核对。'],assessment:['比较前先确认记录覆盖范围。'],profile:['在这里调整自动分析和照片识别。'],about:['查看数据依据、安全与隐私说明。']})[active.value]||[]);
 function pushUndo({label,restore}){undoStack.value=[...undoStack.value.slice(-9),{label,restore}];clearTimeout(toastTimer);toast.value={message:label+'，可撤销',undo:undoLast};toastTimer=setTimeout(()=>toast.value=null,7000);}
@@ -53,7 +56,7 @@ function pageFromLocation(){
  return Object.entries(routePaths).find(([,path])=>path===location.pathname.replace(/\/$/,'')||path===location.pathname)?.[0]||'overview';
 }
 function focusRoute(){
- nextTick(()=>{content.value?.focus({preventScroll:true});let anchor='';try{anchor=decodeURIComponent(location.hash.slice(1));}catch{}if(anchor)document.getElementById(anchor)?.scrollIntoView({block:'start'});else window.scrollTo({top:0,behavior:'auto'});});
+ nextTick(()=>{content.value?.focus({preventScroll:true});let anchor='';try{anchor=decodeURIComponent(location.hash.slice(1));}catch{}if(anchor)document.getElementById(anchor)?.scrollIntoView({block:'start'});else{content.value?.closest?.('.vb-main')?.scrollTo?.({top:0,behavior:'auto'});window.scrollTo({top:0,behavior:'auto'});}});
 }
 function navigate(page,anchor=''){
  if(!Object.hasOwn(routePaths,page)||page==='backend'&&accountUser.value?.role!=='judge')return;
@@ -93,7 +96,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
  <div class="vb-app" :class="{'is-diary':active==='diary','is-chat':active==='dietAssistant','is-admin':active==='backend'}" :data-theme="theme">
   <div :inert="accountOpen||wizardOpen||detailFood||reportDate||helpOpen||undefined">
    <AppSidebar v-if="active!=='backend'" :active="active" @navigate="navigate" @help="helpOpen=true" />
-   <div class="vb-main"><header v-if="active!=='backend'" class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{ titles[active] }}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{ storageLabel }}</span><button class="vb-account-trigger" aria-label="使用帮助" @click="helpOpen=true">帮助</button><button class="vb-account-trigger" @click="navigate('membership')">会员</button><button v-if="accountUser?.role==='judge'" class="vb-account-trigger" @click="navigate('backend')">后端管理</button><button class="vb-account-trigger vb-topbar-account" @click="openAccount">{{ accountUser ? '账号' : '登录' }}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
+   <div ref="mainShell" class="vb-main"><header v-if="active!=='backend'" ref="topbar" class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{ titles[active] }}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{ storageLabel }}</span><button class="vb-account-trigger vb-topbar-help" aria-label="使用帮助" @click="helpOpen=true">帮助</button><button class="vb-account-trigger vb-topbar-membership" @click="navigate('membership')">会员</button><button v-if="accountUser?.role==='judge'" class="vb-account-trigger" @click="navigate('backend')">后端管理</button><button class="vb-account-trigger vb-topbar-account" @click="openAccount">{{ accountUser ? '账号' : '登录' }}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
     <main ref="content" class="vb-content" tabindex="-1"><p v-if="storageError||reportStorageError" class="vb-storage-error" role="alert">{{ storageError||reportStorageError }}</p><template v-if="true">
      <!-- Keep the chat page mounted while navigating so an in-flight SSE request survives route changes. -->
      <AiDietAssistantPage v-show="active==='dietAssistant'" :active="active==='dietAssistant'" :records="state.records" :targets="nutrition" :profile="effectiveProfile" :initial-date="diaryDate" />

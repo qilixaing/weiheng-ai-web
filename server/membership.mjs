@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { CREDIT_COSTS, DAILY_CREDITS, JUDGE_DEMO_CREDITS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
+import { CREDIT_COSTS, DAILY_CREDITS, GUEST_PHOTO_TRIALS, JUDGE_DEMO_CREDITS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
 export { MEMBER_TIERS };
 
 export const dayInBeijing = (now = Date.now()) => new Date(now + 8 * 3600000).toISOString().slice(0,10);
@@ -31,6 +31,8 @@ export class MembershipService {
     this.db=db;
     db.exec(`
       CREATE TABLE IF NOT EXISTS member_usage (actor TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(actor,day,kind));
+      CREATE TABLE IF NOT EXISTS guest_photo_uses(ref TEXT PRIMARY KEY,actor TEXT NOT NULL,at TEXT NOT NULL,refunded INTEGER NOT NULL DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS guest_photo_uses_actor ON guest_photo_uses(actor,refunded);
       CREATE TABLE IF NOT EXISTS credit_accounts (actor TEXT PRIMARY KEY,balance INTEGER NOT NULL DEFAULT 0 CHECK(balance>=0),updated_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS credit_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT,actor TEXT NOT NULL,delta INTEGER NOT NULL,reason TEXT NOT NULL,ref TEXT,balance_after INTEGER NOT NULL CHECK(balance_after>=0),at TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS credit_ledger_actor_id ON credit_ledger(actor,id DESC);
@@ -133,6 +135,7 @@ export class MembershipService {
       membershipEndsAt:this.activeTerm.get(actor,at,at)?.endsAt??null,
       spending:Object.fromEntries(['chat','photo','plan'].map(kind=>[kind,spendingRows.find(row=>row.reason===kind)?.total||0])),
       ledger:this.readLedger.all(actor,ledgerLimit),guest:!user,demo:true,
+      guestPhotos:user?null:this.guestPhotoStatus(actor),
     };
   }
   judgeDemoStatus(actor,now=Date.now()) {
@@ -157,17 +160,29 @@ export class MembershipService {
       return {ok:true,balance};
     });
   }
-  reserve(user,guestActor,kind,now=Date.now()){
+  guestPhotoStatus(actor){
+    const used=this.db.prepare('SELECT COUNT(*) n FROM guest_photo_uses WHERE actor=? AND refunded=0').get(actor).n;
+    return {limit:GUEST_PHOTO_TRIALS,used,remaining:Math.max(0,GUEST_PHOTO_TRIALS-used)};
+  }
+  reserve(user,guestActor,kind,now=Date.now(),{guestPhotoTrial=false}={}){
     if(!Object.hasOwn(CREDIT_COSTS,kind))throw Error('未知积分消耗项。');
     const actor=user?.id||guestActor,day=dayInBeijing(now),cost=CREDIT_COSTS[kind],ref=randomUUID();
     return this.transact(()=>{
       const tier=this.tierFor(actor,now);
       this.grantMonth(actor,tier,now);
       const balance=this.balanceFor(actor);
+      if(guestPhotoTrial&&kind==='photo'&&!user&&String(actor).startsWith('guest:')&&this.guestPhotoStatus(actor).remaining>0){
+        this.db.prepare('INSERT INTO guest_photo_uses(ref,actor,at) VALUES(?,?,?)').run(ref,actor,new Date(now).toISOString());
+        this.increment.run(actor,day,kind);
+        return {ok:true,balance,cost:0,free:true,ref,refund:()=>this.transact(()=>{
+          if(!this.db.prepare('UPDATE guest_photo_uses SET refunded=1 WHERE ref=? AND actor=? AND refunded=0').run(ref,actor).changes)return false;
+          this.decrement.run(actor,day,kind);return true;
+        })};
+      }
       if(balance<cost)return {ok:false,balance,cost,code:'CREDITS_EXHAUSTED',claimable:this.claimable(actor,tier,now)};
       const after=this.changeBalance(actor,-cost,kind,ref,now);
       this.increment.run(actor,day,kind);
-      return {ok:true,balance:after,cost,refund:(at=Date.now())=>this.transact(()=>{
+      return {ok:true,balance:after,cost,ref,refund:(at=Date.now())=>this.transact(()=>{
         if(this.getRefund.get(actor,ref))return false;
         this.changeBalance(actor,cost,'refund',ref,at);
         this.decrement.run(actor,day,kind);

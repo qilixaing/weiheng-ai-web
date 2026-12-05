@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { accountUser, accountSyncStatus, signInOrRegister, signOut, retryAccountSync, lastAccountSync, lastChatSync, chatSyncStatus, accountConflict, exportSyncBackup } from '../lib/storageScope.js';
 import { ACCOUNT_STORAGE_NOTE, PRIVACY_POLICY_ITEMS, PRIVACY_POLICY_VERSION } from '../lib/privacyPolicy.js';
 import { mediaSyncStatus } from '../lib/accountMedia.js';
@@ -11,6 +11,7 @@ const password = ref('');
 const verificationCode = ref('');
 const localDebugCode = ref('');
 const captchaImage=ref(''),captchaId=ref(''),captchaAnswer=ref('');
+const captchaPassed=ref(false);
 async function refreshCaptcha(){try{const r=await fetch('/api/auth/captcha',{cache:'no-store'});const v=await r.json();if(!r.ok)throw Error(v.error);captchaImage.value=v.image;captchaId.value=v.captchaId;captchaAnswer.value='';}catch(e){error.value=e.message||'图形验证码加载失败';}}
 const cooldown = ref(0);
 const sendingCode = ref(false);
@@ -21,11 +22,20 @@ const error = ref('');
 const busy = ref(false);
 const isLocalTest = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const syncLabel = computed(() => ({ guest: '游客数据只保存在本机', syncing: '正在读取账号数据…', pending: '正在同步账号数据…', synced: '账号数据已同步', error: '同步暂时失败，本机副本仍保留' }[accountSyncStatus.value] || '账号数据'));
+watch(()=>email.value.trim().toLowerCase(),()=>{
+  const wasPassed=captchaPassed.value;
+  captchaPassed.value=false;
+  captchaAnswer.value='';
+  verificationCode.value='';
+  localDebugCode.value='';
+  if(wasPassed&&mode.value!=='login')void refreshCaptcha();
+});
 
 function switchMode(next) {
   mode.value = next;
   acceptTerms.value = false;
   privacyPolicyOpen.value = false;
+  captchaPassed.value = false;
   if(next!=='login')void refreshCaptcha();
   error.value = '';
   verificationCode.value = '';
@@ -43,13 +53,17 @@ function startCooldown(seconds = 60) {
 }
 async function requestCode() {
   if (sendingCode.value || cooldown.value) return;
-  const normalizedEmail = email.value.trim();
+  const normalizedEmail = email.value.trim().toLowerCase();
+  const requestedMode=mode.value;
   if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
     error.value = '请先填写有效邮箱地址。';
     return;
   }
   error.value = '';
   localDebugCode.value = '';
+  // Successful challenges are consumed by the server. A resend must obtain a
+  // fresh visible challenge instead of reusing the hidden, already used one.
+  if(captchaPassed.value){captchaPassed.value=false;await refreshCaptcha();return;}
   if(!/^[23456789A-H]{4}$/i.test(captchaAnswer.value.trim())){error.value='请输入图片中的4位验证码。';return;}
   sendingCode.value = true;
   try {
@@ -61,13 +75,16 @@ async function requestCode() {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || '验证码发送失败，请稍后重试。');
+    if(email.value.trim().toLowerCase()!==normalizedEmail||mode.value!==requestedMode)return;
+    captchaPassed.value=true;
+    captchaAnswer.value='';
     if (typeof result.localDebugCode === 'string') localDebugCode.value = result.localDebugCode;
     startCooldown(Number(result.resendAfterSeconds) || 60);
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : '验证码发送失败，请稍后重试。';
+    if(email.value.trim().toLowerCase()===normalizedEmail&&mode.value===requestedMode)error.value = cause instanceof Error ? cause.message : '验证码发送失败，请稍后重试。';
   } finally {
     sendingCode.value = false;
-    void refreshCaptcha();
+    if(!captchaPassed.value&&mode.value===requestedMode)void refreshCaptcha();
   }
 }
 async function submit() {
@@ -123,7 +140,7 @@ async function logout() {
         <form class="vb-account-form" @submit.prevent="submit">
           <label>{{ mode === 'login' ? '邮箱或测试账号' : '邮箱' }}<input v-model="email" :type="mode === 'login' ? 'text' : 'email'" :autocomplete="mode === 'login' ? 'username' : 'email'" :placeholder="mode === 'login' ? 'name@example.com' : 'name@example.com'" required /></label>
           <label>密码<input v-model="password" type="password" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" :minlength="mode !== 'login' ? 10 : undefined" maxlength="128" :placeholder="mode !== 'login' ? '至少 10 位' : '请输入密码'" required /></label>
-          <label v-if="mode !== 'login'">图形验证码<div class="vb-code-row"><input v-model="captchaAnswer" autocomplete="off" maxlength="4" placeholder="4位图形验证码" /><button type="button" class="vb-button vb-button-quiet" @click="refreshCaptcha" aria-label="刷新图形验证码"><img v-if="captchaImage" :src="captchaImage" alt="图形验证码，点击刷新" style="width:150px;height:49px;max-width:none" /><span v-else>点击加载图片</span></button></div><small>看不清可点击图片刷新。验证通过后才能发送邮箱验证码。</small></label>
+          <label v-if="mode !== 'login' && !captchaPassed">图形验证码<div class="vb-code-row"><input v-model="captchaAnswer" autocomplete="off" maxlength="4" placeholder="4位图形验证码" /><button type="button" class="vb-button vb-button-quiet" @click="refreshCaptcha" aria-label="刷新图形验证码"><img v-if="captchaImage" :src="captchaImage" alt="图形验证码，点击刷新" style="width:150px;height:49px;max-width:none" /><span v-else>点击加载图片</span></button></div><small>看不清可点击图片刷新。验证通过后才能发送邮箱验证码。</small></label>
           <label v-if="mode !== 'login'">邮箱验证码<div class="vb-code-row"><input v-model="verificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 位验证码" required /><button class="vb-button vb-button-quiet" type="button" :disabled="sendingCode || cooldown > 0" @click="requestCode">{{ sendingCode ? '发送中…' : cooldown ? `${cooldown} 秒后重发` : '获取验证码' }}</button></div></label>
           <p v-if="localDebugCode" class="vb-local-code" role="status">本地调试验证码：<strong>{{ localDebugCode }}</strong>（仅 localhost 调试使用，线上不会显示）</p>
           <label v-if="mode === 'login' || mode === 'register'" class="vb-account-consent"><input v-model="acceptTerms" type="checkbox" required /><span>我已阅读并同意 <button type="button" class="vb-account-policy-toggle" :aria-expanded="privacyPolicyOpen" aria-controls="vb-account-privacy-content" @click.stop.prevent="privacyPolicyOpen = !privacyPolicyOpen">隐私政策</button></span></label>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聊天玻璃布局验收 · 非真实对话</title><style>body{margin:0;background:linear-gradient(115deg,#e1f0e9,#ecf5ff)}.fixture .vb-app{grid-template-columns:minmax(0,1fr)}.fixture-note{position:fixed;top:0;right:0;z-index:100;background:#244d3e;color:white;font:11px/1.5 system-ui;padding:2px 8px;pointer-events:none}</style><body class="fixture"><div class="fixture-note">本地排版样例 · 非真实对话</div><div id="app"></div><script type="module">
+import {createApp,h} from 'vue';
+import Assistant from '/src/pages/AiDietAssistantPage.vue';
+import {appStorage} from '/src/lib/storageScope.js';
+import '/src/styles/content.css';import '/src/styles/campus.css';import '/src/styles/liquid-cards.css';import '/src/styles/theme-palette.css';import '/src/styles/chat-glass.css';
+const date='2026-12-06';
+const content=Array.from({length:32},(_,i)=>'### 玻璃透视排版样例 '+(i+1)+'\n\n这是本地界面验收的示例文字，用于观察真实聊天内容滚动到顶栏和输入区域背后时的模糊透视效果。它不是 AI 营养建议，也不是真实聊天记录。\n\n连续滚动时，文字应隐约透过玻璃，上方按钮和底部输入框保持清晰、可操作。').join('\n\n');
+appStorage.setItem('weiheng.ai-diet-chat.v1',JSON.stringify({threads:[{id:'glass-layout-fixture',date,createdAt:date+'T10:00:00Z',messages:[{id:'fixture-question',role:'user',status:'complete',content:'本地界面排版验收样例',createdAt:date+'T10:00:00Z'},{id:'fixture-answer',role:'assistant',status:'complete',content,createdAt:date+'T10:00:01Z'}]}],activeByDate:{[date]:'glass-layout-fixture'},memoryEnabled:false,webSearchEnabled:false}));
+createApp({render:()=>h('div',{class:'vb-app is-chat','data-theme':'light'},[h('main',{class:'vb-main'},[h('div',{class:'vb-content'},[h(Assistant,{records:[],targets:null,profile:null})])])])}).mount('#app');
+</script></body></html>

@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {overviewDashboard} from '../src/lib/overviewDashboard.js';
+import {OVERVIEW_EXAMPLE_PROFILE} from '../src/lib/overviewPreview.js';
+import {calculateNutrition} from '../src/lib/nutrition.js';
+import {calculateIntake,recordEntriesWithAiEstimates} from '../src/lib/foodNutrition.js';
+
+test('empty overview data cards use render-only light-activity references, never invent intake or a history trend',()=>{
+ const profile={},records=[],before=JSON.stringify({profile,records}),view=overviewDashboard(profile,records,[],'2026-12-05');
+ const expected=calculateNutrition({sex:'male',age:25,height:175,weight:65,activity:'light'});
+ assert.equal(view.preview,true);assert.equal(view.displayProfile,OVERVIEW_EXAMPLE_PROFILE);assert.equal(view.nutrition.bmr,expected.bmr);assert.equal(view.energy,expected.tdee);assert.equal(view.nutrition.activity.factor,1.375);
+ assert.match(view.status,/非实际摄入/);assert.equal(view.entryCount,0);assert.ok(view.trend.every(row=>row.value===null));assert.deepEqual(view.macros.map(m=>m.value),expected.macros.map(m=>m.grams));assert.equal(JSON.stringify({profile,records}),before);
+ const repeated=overviewDashboard(profile,records,[],'2026-12-05');assert.equal(repeated.energy,view.energy);
+});
+
+test('saved foods replace the reference preview without altering history; changing the date or profile recalculates only the view',()=>{
+ const profile={sex:'female',age:35,height:160,weight:55,activity:'light'};
+ const records=[{date:'2026-12-05',entries:[{id:'recorded',foodId:'banana',name:'香蕉',grams:100,source:'catalogue',meal:'lunch',referenceConfirmed:true}]}],before=JSON.stringify(records);
+ const view=overviewDashboard(profile,records,[],'2026-12-05'),intake=calculateIntake(recordEntriesWithAiEstimates(records[0],[]));
+ assert.equal(view.preview,false);assert.equal(view.energy,intake.totals.energy.value);assert.equal(view.displayProfile,profile);assert.equal(view.entryCount,1);assert.match(view.status,/已记录摄入/);assert.equal(view.trend.filter(r=>r.value!==null).length,1);
+ const other=overviewDashboard(profile,records,[],'2026-12-04');assert.equal(other.preview,true);assert.equal(other.energy,calculateNutrition(profile).tdee);assert.match(other.status,/当前档案参考/);
+ const changed=overviewDashboard({...profile,weight:60},[],[],'2026-12-05');assert.notEqual(changed.energy,other.energy);assert.equal(JSON.stringify(records),before);
+ const unknown=overviewDashboard(profile,[{date:'2026-12-05',entries:[{id:'unknown',name:'未匹配餐食',grams:100,foodId:null,source:'manual'}]}],[],'2026-12-05');assert.equal(unknown.preview,false);assert.equal(unknown.energy,null);assert.ok(unknown.macros.every(m=>m.value===null));
+});

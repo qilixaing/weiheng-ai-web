@@ -7,6 +7,7 @@ import {insufficientCredits} from '../lib/creditClient';
 import ChatMessageExport from '../components/ChatMessageExport.vue';
 import SafeMarkdown from '../components/SafeMarkdown.js';
 import {useChatScroll} from '../composables/useChatScroll';
+import {useChatGlassLayout} from '../composables/useChatGlassLayout.js';
 import ModalShell from '../components/ModalShell.vue';
 import { aiStream } from '../lib/aiClient.js';
 import { aiDisplayName } from '../lib/aiBranding.js';
@@ -170,6 +171,9 @@ let attachmentBatchVersion = 0;
 const storageError = ref('');
 const notice = ref('');
 const confirmClear = ref(false);
+const chatRoot = ref<HTMLElement | null>(null);
+const chatHeader = ref<HTMLElement | null>(null);
+const chatComposer = ref<HTMLElement | null>(null);
 const conversation = ref<HTMLElement | null>(null);
 const conversationContent = ref<HTMLElement | null>(null);
 const sending = computed(() => threads.value.some((thread) => thread.messages.some((message) => message.status === 'sending')));
@@ -184,6 +188,7 @@ const dailyTargets = computed<AiDietChatTargets>(() => ({
 const currentThread = computed(() => threads.value.find((thread) => thread.id === activeByDate.value[date.value]));
 const currentMessages = computed(() => currentThread.value?.messages || []);
 const {showJump,onScroll,onContentLoad,jumpToLatest}=useChatScroll({viewport:conversation,content:conversationContent,active:computed(()=>props.active),thread:computed(()=>currentThread.value?.id),messages:currentMessages});
+useChatGlassLayout({root:chatRoot,header:chatHeader,composer:chatComposer,onResize:onContentLoad});
 const dateThreads = computed(() => threads.value
   .filter((thread) => thread.date === date.value)
   .sort((left, right) => right.createdAt.localeCompare(left.createdAt)));
@@ -605,8 +610,8 @@ function clearLocalHistory(): void {
 </script>
 
 <template>
-  <section class="vb-chat-page vb-simple-chat" aria-label="维衡 AI 助手对话">
-    <header class="vb-simple-header">
+  <section ref="chatRoot" class="vb-chat-page vb-simple-chat" aria-label="维衡 AI 助手对话">
+    <header ref="chatHeader" class="vb-simple-header">
       <div class="vb-simple-title">
         <h1>维衡 AI 助手</h1>
         <p>聊聊想法；开启记忆后，也能延续之前的对话。</p>
@@ -699,7 +704,7 @@ function clearLocalHistory(): void {
       </div>
     </div>
 
-    <footer class="vb-simple-composer">
+    <footer ref="chatComposer" class="vb-simple-composer">
       <button v-if="showJump" type="button" class="vb-chat-jump-bottom" aria-label="回到最新消息" title="一键到底" @click="jumpToLatest"><AppIcon name="arrow" :size="20" /></button>
       <div class="vb-simple-composer-inner">
         <div v-if="currentMessages.length" class="vb-simple-tools">
@@ -938,4 +943,19 @@ summary::-webkit-details-marker { display: none; }
   .vb-simple-message.is-user { max-width: 90%; }
   .vb-simple-message.is-user .vb-simple-message-body { padding: 10px 13px 8px; }
 }
+/* Match the overview glass material without changing chat, scroll or sending logic. */
+.vb-simple-chat{background:transparent}
+.vb-simple-header,.vb-simple-composer{background:var(--vb-liquid-fill);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%)}
+.vb-simple-starters button,.vb-simple-editor,.vb-simple-date,.vb-simple-message .vb-simple-message-body{background:var(--vb-liquid-fill);border:1px solid var(--vb-liquid-edge);border-radius:22px;box-shadow:var(--vb-liquid-shadow);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);color:var(--vb-ink)}
+.vb-simple-starters button{transition:transform 180ms,box-shadow 180ms,border-color 180ms}
+.vb-simple-starters button:is(:hover,:focus-visible){border-color:var(--vb-sage);box-shadow:inset 0 1px 0 #ffffff99,0 12px 28px #1c3f311a}
+.vb-simple-editor:focus-within{border-color:var(--vb-sage);box-shadow:var(--vb-liquid-shadow),0 0 0 3px color-mix(in srgb,var(--vb-sage) 18%,transparent)}
+.vb-simple-message .vb-simple-message-body{padding:14px 17px;max-width:100%}
+.vb-simple-message.is-user .vb-simple-message-body{background:color-mix(in srgb,var(--vb-accent-soft) 74%,transparent);border-radius:22px 8px 22px 22px}
+.vb-simple-chat{--vb-muted:var(--vb-liquid-muted);--vb-faint:var(--vb-liquid-faint)}
+@media(hover:hover){.vb-simple-starters button:hover{transform:translateY(-2px)}}
+@supports not ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){.vb-simple-header,.vb-simple-composer,.vb-simple-starters button,.vb-simple-editor,.vb-simple-date,.vb-simple-message .vb-simple-message-body{background:var(--vb-liquid-fallback)}}
+@media(prefers-reduced-transparency:reduce){.vb-simple-header,.vb-simple-composer,.vb-simple-starters button,.vb-simple-editor,.vb-simple-date,.vb-simple-message .vb-simple-message-body{background:var(--vb-liquid-fallback);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.vb-simple-starters button{transition:none}.vb-simple-starters button:hover{transform:none}}
+@media(forced-colors:active){.vb-simple-header,.vb-simple-composer,.vb-simple-starters button,.vb-simple-editor,.vb-simple-date,.vb-simple-message .vb-simple-message-body{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;backdrop-filter:none}}
 </style>

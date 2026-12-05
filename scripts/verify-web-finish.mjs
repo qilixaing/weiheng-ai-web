@@ -70,19 +70,14 @@ try{
  }
  await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
  await cdp('Page.navigate',{url:base+'/'});await waitPage('/','概览');
- await until(()=>evaluate("!!document.querySelector('.vb-first-steps')"),'new user empty state');
- assert.equal(await evaluate('document.querySelectorAll(".vb-first-steps button").length'),3);
- assert.equal(await evaluate("!!document.querySelector('.vb-overview-profile-strip,.vb-body-energy-table,.vb-macro-section')"),false);
+ await until(()=>evaluate("!!document.querySelector('.vb-overview-profile-strip')"),'direct overview entry');
+ assert.equal(await evaluate("!!document.querySelector('.vb-first-steps')"),false);
+ assert.equal(await evaluate("!!document.querySelector('.vb-body-energy-table')"),true);
  assert.equal(await evaluate("!!document.querySelector('[role=dialog]')"),false);
- await capture('overview-first-steps-desktop.png');
+ await capture('overview-direct-entry-desktop.png');
  await cdp('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
- await capture('overview-first-steps-mobile.png');
- for(const [text,path,label]of [['补充档案','/profile','个人档案'],['记录饮食','/diary','饮食记录'],['查看分析','/analysis','营养分析']]){
-  await cdp('Page.navigate',{url:base+'/'});await waitPage('/','概览');
-  await evaluate("Array.from(document.querySelectorAll('.vb-first-steps button')).find(b=>b.textContent.includes("+JSON.stringify(text)+")).click()");
-  await waitPage(path,label);
- }
+ await capture('overview-direct-entry-mobile.png');
  await cdp('Page.navigate',{url:base+'/'});await waitPage('/','概览');
  await evaluate("Array.from(document.querySelectorAll('.vb-nav-button')).find(b=>b.textContent.includes('饮食记录')).click()");await waitPage('/diary','饮食记录');
  await evaluate("Array.from(document.querySelectorAll('.vb-nav-button')).find(b=>b.textContent.includes('食物浏览')).click()");await waitPage('/foods','食物浏览');
@@ -102,7 +97,8 @@ try{
   await evaluate("(()=>{const state=JSON.parse(localStorage.getItem('weiheng.local.v2')||'{}');state.profile="+JSON.stringify(profilePresent?profileValue:{})+";state.records="+JSON.stringify(recordsPresent?[record]:[])+";localStorage.setItem('weiheng.local.v2',JSON.stringify(state));})()");
   await cdp('Page.navigate',{url:base+'/'});await waitPage('/','概览');
   const empty=await evaluate("!!document.querySelector('.vb-first-steps')");
-  assert.equal(empty,!profilePresent||!recordsPresent,JSON.stringify({profilePresent,recordsPresent}));
+  assert.equal(empty,false,JSON.stringify({profilePresent,recordsPresent}));
+  assert.equal(await evaluate("!!document.querySelector('.vb-overview-profile-strip')"),true);
   states.push({profilePresent,recordsPresent,empty});
  }
  assert.equal(await evaluate("!!document.querySelector('.vb-body-energy-table')"),true);

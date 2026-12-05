@@ -68,6 +68,7 @@ onMounted(refresh);
       </article>
     </div>
     <p class="vb-data-note">约当次数按单价换算，实际以消耗为准。</p>
+    <p v-if="state?.guestPhotos" class="vb-data-note">游客累计可免费识别 {{state.guestPhotos.limit}} 次照片，当前剩余 {{state.guestPhotos.remaining}} 次。每次包含食物、重量与缺失营养补估，不重复扣费；失败不占次数。免费次数绑定当前浏览器的游客身份，不按天重置。</p>
     <p v-if="rechargeAvailable&&state?.guest" class="vb-data-note">{{paymentMode==='demo'?'演示支付·本地模拟·不真实扣款。登录后可体验。':'登录后可扫码开通会员。'}}</p>
     <WechatCreditRecharge v-if="state" :guest="state.guest" @availability="rechargeAvailable=$event" @mode="paymentMode=$event" @credited="refresh" />
     <section v-if="state" class="vb-glass vb-credit-spending" aria-label="累计积分消耗"><h2>累计已消耗积分</h2><p class="vb-data-note">按全部流水汇总，扣除调用失败退回。</p><div><p v-for="kind in ['chat','photo','plan']" :key="kind">{{CREDIT_FEATURES[kind]}}<strong>{{points(state.spending?.[kind]??0)}} 分</strong></p></div></section>

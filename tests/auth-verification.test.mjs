@@ -14,6 +14,7 @@ function storeFor(t) {
 
 test('verification code is salted, expires, has a resend cooldown, and is single use', t => {
   const store = storeFor(t), now = Date.now();
+  t.mock.method(Date, 'now', () => now);
   store.saveVerificationCode('student@example.com', '246810', now + 60_000);
   assert.ok(Math.abs(store.verificationCooldownRemaining('student@example.com', now) - 60_000) <= 2);
   assert.ok(Math.abs(store.verificationCooldownRemaining('STUDENT@example.com', now + 20_000) - 40_000) <= 2);

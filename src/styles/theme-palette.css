@@ -1,0 +1,75 @@
+/* Colour and interaction material only: no layout, card radii or liquid motion changes. */
+.vb-app.vb-app{
+ --vb-ink:#203e37;--vb-muted:#4c6860;--vb-faint:#547068;
+ --vb-accent:#28715e;--vb-accent-hover:#205d4e;--vb-accent-pressed:#194c40;
+ --vb-accent-soft:rgba(180,219,205,.42);--vb-sage:#4b927a;--vb-sage-soft:rgba(184,223,209,.38);
+ --vb-line:rgba(74,121,106,.18);--vb-input:rgba(247,253,250,.65);
+ --vb-track:rgba(83,134,119,.12);--vb-table-stripe:rgba(190,225,214,.16);--vb-table-hover:rgba(171,214,199,.29);
+ --vb-sand:#a79d7c;--vb-sand-soft:rgba(223,216,192,.36);--vb-lilac:#819eaf;--vb-lilac-soft:rgba(198,219,233,.36);
+ --vb-macro-protein:#8abfa8;--vb-macro-fat:#c8bf9e;--vb-macro-carbs:#a1bccb;
+ --vb-liquid-muted:#46645b;--vb-liquid-faint:#506c63;
+ --vb-nav-fill:linear-gradient(135deg,rgba(40,81,70,.84),rgba(28,63,56,.89));
+ --vb-chrome-fill:linear-gradient(115deg,rgba(236,248,242,.34),rgba(241,248,255,.24));
+ --vb-chrome-edge:rgba(255,255,255,.66);--vb-chrome-fallback:#edf5f2;
+ --vb-chart-protein:#42886f;--vb-chart-fat:#a79d7c;--vb-chart-carbs:#819eaf;
+}
+.vb-app.vb-app[data-theme="dark"]{
+ --vb-ink:#e6f2ec;--vb-muted:#bdcfc6;--vb-faint:#b1c6bb;
+ --vb-accent:#a4d6c1;--vb-accent-hover:#c0e5d5;--vb-accent-pressed:#d5eee3;
+ --vb-accent-soft:rgba(111,176,150,.20);--vb-sage:#88bea5;--vb-sage-soft:rgba(111,176,150,.18);
+ --vb-line:rgba(179,215,199,.18);--vb-input:rgba(20,44,36,.73);--vb-track:rgba(159,198,179,.14);
+ --vb-table-stripe:rgba(111,176,150,.08);--vb-table-hover:rgba(111,176,150,.17);
+ --vb-sand:#cec39c;--vb-sand-soft:rgba(175,162,116,.16);--vb-lilac:#aac7d6;--vb-lilac-soft:rgba(131,167,190,.16);
+ --vb-macro-protein:#679b83;--vb-macro-fat:#9c916a;--vb-macro-carbs:#779baa;
+ --vb-liquid-muted:#c8ddd1;--vb-liquid-faint:#bfd5c9;
+ --vb-nav-fill:linear-gradient(135deg,rgba(21,48,40,.91),rgba(14,34,29,.94));
+ --vb-chrome-fill:linear-gradient(115deg,rgba(24,48,39,.50),rgba(26,46,53,.44));
+ --vb-chrome-edge:rgba(190,223,207,.17);--vb-chrome-fallback:#1e3930;
+ --vb-chart-protein:#89bea6;--vb-chart-fat:#c2b68f;--vb-chart-carbs:#a3c3d4;
+}
+/* A translucent navigation strip, like the supplied reference, over the existing backdrop. */
+.vb-app.vb-app .vb-topbar,.vb-app.vb-app .vb-simple-header{
+ background:var(--vb-chrome-fill);border-bottom-color:var(--vb-chrome-edge);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+ -webkit-backdrop-filter:blur(24px) saturate(165%);backdrop-filter:blur(24px) saturate(165%);
+}
+.vb-app.vb-app .vb-sidebar{background:var(--vb-nav-fill);color:#edf7f1;border-right-color:rgba(220,242,231,.18)}
+.vb-app.vb-app .vb-sidebar :is(.vb-brand small,.vb-nav-caption,.vb-sidebar-bottom,.vb-sidebar-bottom small){color:#c1d8ca}
+.vb-app.vb-app .vb-nav-button{color:#d2e4d9}
+.vb-app.vb-app .vb-nav-button:hover{color:#fff;background-color:rgba(218,241,227,.11)}
+.vb-app.vb-app .vb-nav-button.is-active{color:#f2fff7}
+.vb-app.vb-app .vb-nav-marker{background:#b4d7be}
+.vb-app.vb-app .vb-sidebar nav.has-liquid-highlight>.vb-nav-liquid{background:linear-gradient(130deg,rgba(185,223,201,.22),rgba(150,206,182,.13));border-color:rgba(221,246,232,.45)}
+.vb-app.vb-app .vb-button-primary{background:var(--vb-accent);border-color:transparent;color:#fff}
+.vb-app.vb-app[data-theme="dark"] .vb-button-primary{color:#17382b}
+.vb-app.vb-app .vb-button-primary:not(:disabled):hover{background:var(--vb-accent-hover)}
+.vb-app.vb-app .vb-button-primary:not(:disabled):active{background:var(--vb-accent-pressed)}
+.vb-app.vb-app :is(.vb-button-soft,.vb-button-quiet,.vb-icon-button,.vb-account-trigger,.lc-arrow,.lc-pause):not(:disabled):hover{background-color:var(--vb-accent-soft);border-color:var(--vb-sage);color:var(--vb-accent)}
+.vb-app.vb-app :is(.vb-button-soft,.vb-button-quiet,.vb-icon-button,.vb-account-trigger,.lc-arrow,.lc-pause):not(:disabled):active{background-color:color-mix(in srgb,var(--vb-accent-soft) 75%,var(--vb-sage) 25%);color:var(--vb-ink)}
+.vb-app.vb-app :is(button,a,input,textarea,select,summary):focus-visible{outline-color:var(--vb-sage)}
+.vb-app.vb-app :is(input[type="checkbox"],input[type="radio"],input[type="range"]){accent-color:var(--vb-accent)}
+.vb-app.vb-app ::selection{background:rgba(89,153,128,.26);color:var(--vb-ink)}
+.vb-app.vb-app .vb-liquid-carousel{--lc-ink:var(--vb-ink);--lc-muted:var(--vb-liquid-muted)}
+.vb-app.vb-app .od-trend-line{stroke:var(--vb-chart-protein)}
+.vb-app.vb-app .od-trend-chart circle{fill:var(--vb-chart-protein)}
+.vb-app.vb-app .vb-nutrient-chart-card__bar.is-intake .vb-nutrient-chart-card__track>i{background:var(--vb-chart-protein)}
+.vb-app.vb-app .vb-nutrient-chart-card__bar.is-estimate .vb-nutrient-chart-card__track>i{background:repeating-linear-gradient(135deg,var(--vb-chart-protein) 0 4px,var(--vb-macro-protein) 4px 8px)}
+@media(max-width:760px){
+ .vb-app.vb-app .vb-mobile-tabs{background:var(--vb-nav-fill);color:#edf7f1;border-color:rgba(221,246,232,.45)}
+ .vb-app.vb-app .vb-mobile-tabs>button.is-active{color:#f2fff7;border-color:rgba(226,248,236,.59)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .vb-app.vb-app :is(.vb-topbar,.vb-simple-header){background:var(--vb-chrome-fallback)}
+ .vb-app.vb-app :is(.vb-sidebar,.vb-mobile-tabs){background:#284e41}
+ .vb-app.vb-app[data-theme="dark"] :is(.vb-sidebar,.vb-mobile-tabs){background:#142e25}
+}
+@media(prefers-reduced-transparency:reduce){
+ .vb-app.vb-app :is(.vb-topbar,.vb-simple-header){background:var(--vb-chrome-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app :is(.vb-sidebar,.vb-mobile-tabs){background:#284e41;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app[data-theme="dark"] :is(.vb-sidebar,.vb-mobile-tabs){background:#142e25}
+}
+@media(forced-colors:active){
+ .vb-app.vb-app :is(.vb-topbar,.vb-simple-header,.vb-sidebar,.vb-mobile-tabs){background:Canvas;color:CanvasText;box-shadow:none;border-color:CanvasText}
+ .vb-app.vb-app .vb-sidebar :is(button,small,p,span){color:CanvasText}
+ .vb-app.vb-app .vb-button-primary{background:ButtonFace;color:ButtonText;border-color:ButtonText}
+}

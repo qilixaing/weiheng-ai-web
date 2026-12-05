@@ -55,3 +55,9 @@ scripts/verify-membership-payment.mjs 使用独立临时账号及数据库，启
 - 文档 — docs/BACKEND_MEMBERSHIP.md。
 
 本地默认服务已重启，GET /api/membership/recharge 实测 mode=production、available=false、demo=false。其他45个页面、组件、全局样式与外壳按本轮开始前基线核对无变化。本轮没有 Git 提交或推送，没有线上部署。
+
+## 2026-12-05 游客照片免费体验与合并计费
+
+游客按 Cookie 身份累计两次免费照片识别，不按天重置。识别与缺失宏量营养补估合并在同一请求中处理，只扣一次照片单价；失败退回积分或免费次数。余额流水仍为真实数据库流水，免费次数单独落表。详情、实现文件和模拟测试范围见 [PHOTO_BILLING.md](PHOTO_BILLING.md)。本次已授权修改的账号弹窗、照片面板与费用提示基准同步更新，其他页面与外壳的保护检查保留。
+
+保存后的首次 AI 营养报告现也包含在照片单次费用内；免费体验同样适用。权益绑定实际照片消费并由服务端持久化，报告失败重试不扣费。验证和旧记录兼容规则见 [PHOTO_BILLING.md](PHOTO_BILLING.md)。

@@ -80,3 +80,25 @@
 - 评分项：多模态、用户体验。实现：src/composables/useLocalNutrition.js、src/components/PhotoRecognitionPanel.vue。
 - 验证：tests/storage.test.mjs、scripts/verify-photo-flow.mjs；保存失败保留输入，成功后清空当前照片与识别列表，刷新不重复识别；历史饮食记录与营养快照保留。npm test：208/208通过，类型检查及构建通过。
 - [验收补充](PHOTO_FLOW_ACCEPTANCE.md)；截图evidence/photo-after-save-cleared-mock.png。浏览器上游使用模拟结果，无真实模型调用。
+
+### 2026-12-03 取消首次引导，直接进入概览（本地）
+
+- 评分项：用户体验。实现：src/pages/OverviewPage.vue；移除首次访问图文分支，缺数据也显示正常概览，未知值不补零。
+- 验证：tests/overview-entry.test.mjs、scripts/verify-web-finish.mjs；npm test 214/214、类型检查、本地构建通过。
+- [验收说明](HOMEPAGE_FIRST_VISIT.md)。未提交或部署；本条取代此前的首次访问引导展示。
+
+### 2026-12-05 游客两次免费识别与照片单次计费
+
+- 评分项：多模态、用户体验、社会商业。服务端事务控制游客累计两次免费识别；同一照片请求内完成识别与缺失营养补估，只计费一次，失败退款或退回免费次数。
+- 实现：server/membership.mjs、server.mjs、server/ai-api.mjs、src/lib/membershipRules.js、src/lib/creditClient.js、src/components/CreditCostHint.vue、src/components/PhotoRecognitionPanel.vue、src/pages/MembershipPage.vue。
+- 验证：tests/membership.test.mjs、tests/photo-billing-http.test.mjs；全量 217/217、类型检查、构建通过。[规则与验收](PHOTO_BILLING.md)。上游为明确模拟的本地服务，无真实模型调用，不作为识别准确率证据。
+
+### 2026-12-05 注册图形验证码成功后收起
+
+- 评分项：用户体验。实现：src/components/AccountDialog.vue；图形验证与邮件发送成功后隐藏，失败、重发和修改邮箱保留或恢复校验；不改服务端注册安全要求。
+- 验证：tests/account-dialog-captcha.test.mjs 实际 Vue 组件模拟交互通过。[验收说明](PHOTO_BILLING.md)。未发送真实邮件。
+
+### 2026-12-05 照片识别与保存后首次报告合并消费
+
+- 实现：server/photo-report-billing.mjs、server.mjs、server/ai-api.mjs；DiaryPage、useLocalNutrition、foodNutrition、useAiReports 保留和传递身份绑定凭证。
+- 验证：tests/photo-report-billing.test.mjs、tests/photo-billing-http.test.mjs；218/218、类型检查、本地构建通过。[规则与验证](PHOTO_BILLING.md)。联调使用明确模拟的本地上游，无真实模型调用。

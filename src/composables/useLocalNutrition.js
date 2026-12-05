@@ -80,7 +80,7 @@ export function useLocalNutrition() {
     if(!validDate(record.date))return{ok:false,error:'请选择有效日期。'};
     const previous=state.records.find(item=>item.date===record.date);
     const saved=Array.isArray(record.entries)?makeRecord(record,previous):/** @type {DailyRecord} */ ({...record,updatedAt:new Date().toISOString()});
-    if(previous&&recordVersion(previous)===recordVersion(saved))return{ok:true,record:previous,unchanged:true};
+    if(previous&&recordVersion(previous)===recordVersion(saved)&&JSON.stringify(previous.photoReportIds||[])===JSON.stringify(saved.photoReportIds||[]))return{ok:true,record:previous,unchanged:true};
     const next=[...state.records.filter(item=>item.date!==saved.date),saved];
     try{appStorage.setItem(STORAGE_KEY,JSON.stringify({...state,records:next,calculated:nutrition.value}));}catch{storageError.value='保存未完成：浏览器本地空间不足或禁止存储。请保留此页，调整后重试。';return{ok:false,error:storageError.value};}
     state.records=next;return{ok:true,record:saved};
@@ -93,9 +93,10 @@ export function useLocalNutrition() {
     draft.photoId=null;
     draft.recognition=null;
     draft.appliedBatches=[];
+    draft.photoReportIds=[...(record?.photoReportIds||[])];
   }
   /** @param {string} date @returns {StoredDraft|null} */
-  function ensureDraft(date){if(!validDate(date))return null;if(!state.drafts[date]){const record=state.records.find(item=>item.date===date);state.drafts[date]={date,entries:recordEntries(record),notes:record?.notes||'',photoId:record?.photoId||null,recognition:null,appliedBatches:[]};}return state.drafts[date];}
+  function ensureDraft(date){if(!validDate(date))return null;if(!state.drafts[date]){const record=state.records.find(item=>item.date===date);state.drafts[date]={date,entries:recordEntries(record),notes:record?.notes||'',photoId:record?.photoId||null,recognition:null,appliedBatches:[],photoReportIds:[...(record?.photoReportIds||[])]};}return state.drafts[date];}
   /** @param {FoodEntryInput & {date: string}} input */
   function addToDraft(input){const draft=ensureDraft(input.date);if(!draft)return false;const food=FOOD_BY_ID[input.foodId||''];draft.entries.push({id:crypto.randomUUID(),foodId:input.foodId||null,name:food?.name||input.name||'',grams:Number(input.grams),meal:input.meal||'unspecified',group:input.group,source:input.source||'catalogue',estimated:!!input.estimated,referenceConfirmed:true,nutritionSnapshot:normalizeSnapshot(input.nutritionSnapshot,food?.key)||createNutritionSnapshot(food)});return !storageError.value;}
   /** @param {string} date @param {string} key */

@@ -5,13 +5,22 @@ import { overviewNutrition, lifeStageMicronutrients } from '../lib/lifeStageNutr
 import { formatNutrient, todayDate } from '../lib/foodNutrition.js';
 import { energyTrendRows } from '../lib/intakeAnalysis.js';
 import AppIcon from '../components/AppIcon.vue';
+import MacroCarousel from '../components/MacroCarousel.vue';
+import OverviewDataCards from '../components/OverviewDataCards.vue';
+import DataHint from '../components/DataHint.vue';
+import {OVERVIEW_EXAMPLE_PROFILE,overviewDisplayProfile} from '../lib/overviewPreview.js';
 const IntakeAnalysis = defineAsyncComponent(() => import('../components/IntakeAnalysis.vue'));
 import SourcesNote from '../components/SourcesNote.vue';
 const props = defineProps({ profile: Object, nutrition: Object, recordCount: Number, records: Array, reports: Array, deferIntake: Boolean });
-const nutrition = computed(() => overviewNutrition(props.profile));
-const micro = computed(() => lifeStageMicronutrients(props.profile));
+const displayProfile=computed(()=>overviewDisplayProfile(props.profile));
+const isExample=computed(()=>displayProfile.value===OVERVIEW_EXAMPLE_PROFILE);
+const microTable=ref(null);
+const overviewDate=ref(todayDate());
+const nutrition = computed(() => overviewNutrition(displayProfile.value));
+const micro = computed(() => lifeStageMicronutrients(displayProfile.value));
 const hasMicro = computed(() => micro.value.vitamins.length > 0);
-const activity = computed(() => ACTIVITIES.find(item => item.key === props.profile.activity));
+const activity = computed(() => ACTIVITIES.find(item => item.key === displayProfile.value.activity));
+const profileHint=computed(()=>`年龄：${displayProfile.value.age} 岁\n身高：${displayProfile.value.height} cm\n体重：${displayProfile.value.weight} kg\n活动水平：${activity.value?.label||'未填写'}`);
 const missingProfileFields = computed(() => [
   !props.profile.sex && '性别',
   (props.profile.age == null || props.profile.age === '') && '年龄',
@@ -27,36 +36,30 @@ const macroLabels = [
 ];
 const microLabels = [['vitamins','维生素','leaf'],['minerals','矿物质','drop']];
 defineEmits(['edit', 'navigate']);
-const needsFirstSteps=computed(()=>Boolean(missingProfileFields.value)||Number(props.recordCount??props.records?.length??0)===0);
 const round = value => new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 const grams = value => typeof value === 'string' ? value : new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 const profileValue = (value, unit) => value === undefined || value === null || value === '' ? '未填写' : `${unit === 'kg' ? round(value) : value} ${unit}`;
-const energyReferenceKind = computed(() => nutrition.value?.referenceOnly ? '年龄组参考估算' : nutrition.value ? '基于个人档案估算' : '待补充适用档案');
+const energyReferenceKind = computed(() => isExample.value?'示例档案估算':nutrition.value?.referenceOnly ? '年龄组参考估算' : nutrition.value ? '基于个人档案估算' : '待补充适用档案');
 const macroChartRows = computed(() => nutrition.value?.macros || macroLabels.map(macro => ({ ...macro, percent: null, grams: null, foods: '补充适用档案后显示搭配参考' })));
 const macroPercentTotal = computed(() => macroChartRows.value.reduce((sum, macro) => sum + (Number.isFinite(Number(macro.percent)) ? Number(macro.percent) : 0), 0));
 const macroChartReady = computed(() => macroChartRows.value.length === 3 && macroChartRows.value.every(macro => macro.percent !== null && macro.percent !== undefined && Number.isFinite(Number(macro.percent)) && Number(macro.percent) >= 0) && macroPercentTotal.value > 0);
+const macroCards=computed(()=>macroChartRows.value.map(row=>({...row,icon:row.id==='protein'?'bowl':row.id==='fat'?'drop':'leaf',source:nutrition.value?'来源：'+(nutrition.value.microSource||'中国 DRIs 2023')+'供能比例 ＋ 档案能量估算':'补充适用档案后显示计算参考',tooltip:row.grams==null?'暂无适用参考':`每日 ${grams(row.grams)} 克 · ${row.percent==null?'占比未匹配':'占能量 '+row.percent+'%'} · 来源 ${nutrition.value?.microSource||'中国 DRIs 2023'}（配比）＋档案能量估算`})));
+const majorMinerals=new Set(['calcium','magnesium','potassium','phosphorus','sodium','chloride']);
+const microCards=computed(()=>[
+ {id:'vitamins',name:'维生素',icon:'leaf',rows:micro.value.vitamins},
+ {id:'major',name:'常量矿物质',icon:'drop',rows:micro.value.minerals.filter(row=>majorMinerals.has(row.id))},
+ {id:'trace',name:'微量元素',icon:'sparkles',rows:micro.value.minerals.filter(row=>!majorMinerals.has(row.id))}
+].map(row=>({...row,count:row.rows.length})));
+function viewAllMicro(){if(microTable.value){microTable.value.open=true;microTable.value.scrollIntoView({block:'nearest'});}}
 const showingEnergyDemo = ref(false);
 const activeEnergyTooltip = ref(null);
-const macroChartGradient = computed(() => {
-  if (!macroChartReady.value) return '';
-  const sliceColors = { sage: '--vb-macro-protein', sand: '--vb-macro-fat', lilac: '--vb-macro-carbs' };
-  let start = 0;
-  const stops = macroChartRows.value.map(macro => {
-    const end = start + Number(macro.percent) / macroPercentTotal.value * 100;
-    const stop = `var(${sliceColors[macro.color] || '--vb-track'}) ${start}% ${end}%`;
-    start = end;
-    return stop;
-  });
-  return `conic-gradient(from -90deg, ${stops.join(', ')})`;
-});
-const macroChartDescription = computed(() => macroChartRows.value.map(macro => `${macro.name} ${macro.percent == null ? '占比暂无数据' : `${macro.percent}%`}，${macro.grams == null ? '克数暂无数据' : `${grams(macro.grams)}克`}，${macro.foods}`).join('；'));
 const macroStructureNote = computed(() => {
   if (!macroChartReady.value) return '补充适用档案后显示供能配比参考。';
   return activity.value
     ? `按${activity.value.label}活动水平换算供能比例；蛋白质摄入请结合已记录数据核对。`
     : '按适用档案换算供能比例；蛋白质摄入请结合已记录数据核对。';
 });
-const energyTrend = computed(() => energyTrendRows(props.records || [], todayDate(), 7, props.reports || []));
+const energyTrend = computed(() => energyTrendRows(props.records || [], overviewDate.value, 7, props.reports || []));
 const energyTarget = computed(() => typeof nutrition.value?.tdee === 'number' && Number.isFinite(nutrition.value.tdee) ? nutrition.value.tdee : null);
 const energyTargetRange = computed(() => Array.isArray(nutrition.value?.energyRange) ? nutrition.value.energyRange.map(Number).filter(Number.isFinite) : null);
 const energyDemoBaseline = computed(() => energyTarget.value ?? (energyTargetRange.value?.length === 2 ? (energyTargetRange.value[0] + energyTargetRange.value[1]) / 2 : null));
@@ -173,28 +176,25 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
 </script>
 <template>
   <div class="vb-page-title"><div><p class="vb-eyebrow">{{ date }}</p><h1>你的营养工作台</h1><p>维衡 AI：每个数字有来源、每条 AI 建议需你确认的营养管理工具</p><div class="vb-overview-highlights" aria-label="产品亮点"><a class="vb-pill" href="/about#reference-title" @click.prevent="$emit('navigate','about','reference-title')">3,395 条目 · 2,227 条核验来源</a><a class="vb-pill" href="/about#about-project-heading" @click.prevent="$emit('navigate','about','about-project-heading')">AI 回答逐条引用</a><a class="vb-pill" href="/about#about-safety-heading" @click.prevent="$emit('navigate','about','about-safety-heading')">照片识别先确认再出数</a></div></div><div class="vb-page-actions"><button class="vb-button vb-button-primary" @click="$emit('navigate','diary')"><AppIcon name="plus" :size="17" />记录饮食</button><button class="vb-button vb-button-soft" @click="$emit('navigate','assessment')">查看营养分析</button><button class="vb-button vb-button-quiet" @click="$emit('navigate','mealplan')">安排下一餐</button></div></div>
-  <section v-if="needsFirstSteps" class="vb-glass vb-first-steps" aria-labelledby="vb-first-steps-heading">
-    <h2 id="vb-first-steps-heading">从这一餐开始</h2>
-    <p>补档案 30 秒 → 记一餐 → 看分析</p>
-    <div class="vb-first-steps-actions">
-      <div><strong>1 · 补档案 30 秒</strong><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','profile')">补充档案</button></div>
-      <div><strong>2 · 记一餐</strong><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','diary')">记录饮食</button></div>
-      <div><strong>3 · 看分析</strong><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','assessment')">查看分析</button></div>
-    </div>
-  </section>
-  <template v-else>
   <section class="vb-glass vb-profile-strip vb-overview-profile-strip" aria-label="你的身体档案">
-    <span class="vb-profile-symbol" aria-hidden="true">{{ profile.sex === 'male' ? '♂' : profile.sex === 'female' ? '♀' : '·' }}</span>
-    <div class="vb-profile-title"><strong>你的身体档案</strong><small>{{ profile.sex === 'male' ? '男性' : profile.sex === 'female' ? '女性' : '性别未填写' }} · {{ getAgeBand(profile.age) }}</small></div>
-    <dl>
-      <div><dt>年龄</dt><dd>{{ profileValue(profile.age, '岁') }}</dd></div>
-      <div><dt>身高</dt><dd>{{ profileValue(profile.height, 'cm') }}</dd></div>
-      <div><dt>体重</dt><dd>{{ profileValue(profile.weight, 'kg') }}</dd></div>
+    <div v-if="isExample" class="vb-overview-preview-note" role="note"><p>示例档案 175cm · 65kg · 男 · 轻度活动（活动系数 1.375），用于预览；填写后即为你的数据</p><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','profile')">填写我的档案</button></div>
+    <span class="vb-profile-symbol" aria-hidden="true">{{ displayProfile.sex === 'male' ? '♂' : displayProfile.sex === 'female' ? '♀' : '·' }}</span>
+    <DataHint class="vb-profile-title" :text="profileHint" aria-label="身体档案参数"><strong>{{ isExample?'示例身体档案':'你的身体档案' }}</strong><small>{{ displayProfile.sex === 'male' ? '男性' : displayProfile.sex === 'female' ? '女性' : '性别未填写' }} · {{ getAgeBand(displayProfile.age) }}</small></DataHint>
+    <DataHint as="dl" :text="profileHint" align="end" aria-label="年龄、身高、体重和活动水平">
+      <div><dt>年龄</dt><dd>{{ profileValue(displayProfile.age, '岁') }}</dd></div>
+      <div><dt>身高</dt><dd>{{ profileValue(displayProfile.height, 'cm') }}</dd></div>
+      <div><dt>体重</dt><dd>{{ profileValue(displayProfile.weight, 'kg') }}</dd></div>
       <div><dt>活动水平</dt><dd>{{ activity?.label || '未填写' }}</dd></div>
-    </dl>
+    </DataHint>
     <button class="vb-icon-button" aria-label="修改基础档案" @click="$emit('edit')"><AppIcon name="edit" :size="18" /></button>
   </section>
-  <IntakeAnalysis v-if="!deferIntake" :records="records" :reports="reports" :profile="profile" compact />
+  <OverviewDataCards v-model:date="overviewDate" :profile="profile" :records="records||[]" :reports="reports||[]" @navigate="$emit('navigate',$event)" />
+  <section class="vb-glass vb-macro-section vb-overview-macro-carousel"><div class="vb-section-heading"><div><h2>三大营养素，合理分配</h2><p>{{ isExample ? '示例档案 · 每日膳食搭配参考' : '按每日能量需求换算的一种膳食搭配参考' }}</p></div></div>
+    <MacroCarousel :items="macroCards" label="三大营养素每日参考" />
+    <details class="vb-carousel-tables"><summary>查看完整表格</summary><table><caption class="vb-sr-only">三大营养素每日参考完整表格</caption><thead><tr><th scope="col">营养素</th><th scope="col">每日克数</th><th scope="col">供能占比</th><th scope="col">食物来源</th></tr></thead><tbody><tr v-for="macro in macroChartRows" :key="macro.id"><th scope="row">{{ macro.name }}</th><td>{{ macro.grams==null?'—':grams(macro.grams) }} g</td><td>{{ macro.percent==null?'—':macro.percent+'%' }}</td><td>{{ macro.foods }}</td></tr></tbody></table><p class="vb-section-note">{{ macroStructureNote }}</p><p class="vb-section-note">{{ nutrition ? nutrition.macroNote : calculationNotice }}</p></details>
+  </section>
+  <details class="vb-overview-data-details"><summary>查看真实记录与完整趋势</summary>
+  <IntakeAnalysis v-model:date="overviewDate" v-if="!deferIntake" :records="records" :reports="reports" :profile="profile" compact />
   <section v-else class="vb-glass vb-plan-context"><div><h2>已记录的营养摄入</h2><p>摄入明细按需载入；你的档案和饮食记录会保留。</p></div></section>
   <section class="vb-glass vb-body-energy-table" aria-labelledby="vb-body-energy-title">
     <div class="vb-section-heading vb-energy-reference-heading"><div><h2 id="vb-body-energy-title">能量参考</h2><p>{{ energyReferenceKind }} · 基础代谢与每日能量需求为估算值</p></div><button class="vb-demo-toggle" type="button" :disabled="energyDemoBaseline === null" :aria-pressed="energyDemoActive" :title="energyDemoBaseline === null ? '请先补充适用档案' : ''" @click="toggleEnergyDemo">{{ energyDemoActive ? '切换真实记录' : '加载演示数据' }}</button></div>
@@ -228,42 +228,19 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
       </div>
     </div>
   </section>
+  </details>
   <p v-if="nutrition?.notice" class="vb-inline-note" role="note"><AppIcon name="info" :size="16" />{{ nutrition.notice }}</p>
   <p v-if="nutrition && nutrition.formulaOutsideStudy" class="vb-inline-note"><AppIcon name="info" :size="16" />你的年龄超出原公式研究的 19–78 岁范围，能量数值仅作粗略参考。</p>
-  <section class="vb-glass vb-macro-section"><div class="vb-section-heading"><div><h2>三大营养素，合理分配</h2><p>{{ nutrition ? '按每日能量需求换算的一种膳食搭配参考' : '完成适用档案后显示计算值；未知数据不当作 0。' }}</p></div><span class="vb-subtle-label">每日参考</span></div>
-    <div class="vb-macro-visual">
-      <div class="vb-macro-visual__chart">
-        <div class="vb-macro-donut" :class="{'is-empty':!macroChartReady}" :style="macroChartReady ? {'--vb-macro-donut':macroChartGradient} : {}" role="img" :aria-label="macroChartDescription">
-          <div class="vb-macro-donut__center"><strong>{{ macroChartReady ? `${Math.round(macroPercentTotal)}%` : '—' }}</strong><span>{{ macroChartReady ? '供能占比' : '占比待匹配' }}</span></div>
-        </div>
-      </div>
-      <ul class="vb-macro-legend" aria-label="三大营养素参考">
-        <li v-for="macro in macroChartRows" :key="macro.id" :class="macro.color">
-          <span class="vb-macro-legend__swatch" aria-hidden="true" />
-          <div class="vb-macro-legend__content">
-            <div class="vb-macro-legend__values">
-              <div class="vb-macro-legend__name"><strong>{{ macro.name }}</strong><span>{{ macro.percent == null ? '占比待匹配' : `${macro.percent}%` }}</span></div>
-              <span class="vb-macro-legend__progress" role="img" :aria-label="`${macro.name}供能占比 ${macro.percent == null ? '暂无数据' : `${macro.percent}%`}`"><i :style="macro.percent == null ? {} : {width:`${Math.min(100,Math.max(0,Number(macro.percent)))}%`}" /></span>
-              <strong class="vb-macro-legend__grams">{{ macro.grams == null ? '—' : grams(macro.grams) }}<small> g</small></strong>
-            </div>
-            <p>{{ macro.foods }}</p>
-          </div>
-        </li>
-      </ul>
-    </div>
-    <p class="vb-macro-structure-note"><AppIcon name="sparkles" :size="13" /><strong>配比说明</strong><span>{{ macroStructureNote }}</span></p>
-    <p class="vb-section-note">{{ nutrition ? nutrition.macroNote : calculationNotice }}</p>
-  </section>
-  <div class="vb-section-heading vb-micro-heading"><div><h2>微量营养素参考</h2><p>{{ getAgeBand(profile.age) }} · {{ profile.sex === 'male' ? '男性' : profile.sex === 'female' ? '女性' : '性别未填写' }} · {{ nutrition?.microSource || (Number(profile.age) < 18 ? 'Health Canada / NASEM' : '中国 DRIs 2023') }}</p></div><span class="vb-subtle-label">膳食参考量，非补充剂剂量</span></div>
+  <div class="vb-section-heading vb-micro-heading"><div><h2>微量营养素参考</h2><p>{{ getAgeBand(displayProfile.age) }} · {{ displayProfile.sex === 'male' ? '男性' : displayProfile.sex === 'female' ? '女性' : '性别未填写' }} · {{ nutrition?.microSource || (Number(displayProfile.age) < 18 ? 'Health Canada / NASEM' : '中国 DRIs 2023') }}</p></div><span class="vb-subtle-label">膳食参考量，非补充剂剂量</span></div>
+  <section class="vb-overview-micro-carousel"><MacroCarousel :items="microCards" label="微量营养素分类参考" @view-all="viewAllMicro" /><details ref="microTable" class="vb-carousel-tables"><summary>查看完整表格</summary>
   <div v-if="hasMicro" class="vb-micro-grid"><section v-for="[key,title,icon] in microLabels" :key="key" class="vb-glass vb-micro-card"><div class="vb-section-heading"><h3><AppIcon :name="icon" :size="18" />{{ title }}</h3><span class="vb-pill">{{ micro[key].length }} 项</span></div><table><caption class="vb-sr-only">{{ title }}每日膳食参考摄入量</caption><thead><tr><th scope="col">营养素</th><th scope="col">类型</th><th scope="col">每日参考</th></tr></thead><tbody><tr v-for="item in micro[key]" :key="item.id"><th scope="row">{{ item.name }}<small v-if="item.note">{{ item.note }}</small></th><td><span class="vb-reference-kind">{{ item.kind }}</span></td><td><strong>{{ item.value }}</strong> <small>{{ item.unit }}</small></td></tr></tbody></table></section></div>
   <div v-else class="vb-micro-grid"><section v-for="[,title,icon] in microLabels" :key="title" class="vb-glass vb-micro-card vb-micro-placeholder"><div class="vb-section-heading"><h3><AppIcon :name="icon" :size="18" />{{ title }}</h3><span class="vb-pill">待匹配年龄与性别</span></div><p>适用的参考值会在档案条件满足后显示。填写年龄和性别后匹配对应年龄段，未填写的数据不以 0 填充。</p></section></div>
+  </details></section>
   <section v-if="!nutrition" class="vb-glass vb-plan-context"><div><h2>计算状态</h2><p>{{ calculationNotice }} 你仍可记录饮食、浏览食物和安排下一餐。</p></div><button class="vb-button vb-button-quiet" @click="$emit('edit')">补充身体档案</button></section>
   <section class="vb-glass vb-record-prompt"><span class="vb-icon-badge"><AppIcon name="list" /></span><div><h3>把记录，放进今天的生活</h3><p>{{ recordCount ? `已记录 ${recordCount} 天饮食，继续发现适合自己的搭配。` : '从记下一顿饭开始，回顾食物的多样性。' }}</p></div><button class="vb-text-button" @click="$emit('navigate','assessment')">查看饮食回顾<AppIcon name="arrow" :size="17" /></button></section>
   <SourcesNote v-if="nutrition" />
-  </template>
 </template>
 <style scoped>
 .vb-overview-highlights{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vb-overview-highlights a{text-decoration:none}.vb-overview-highlights a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.vb-first-steps{padding:28px}.vb-first-steps>p{color:var(--vb-muted);margin:8px 0 20px}.vb-first-steps-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.vb-first-steps-actions>div{display:grid;gap:12px;justify-items:start}
-@media(max-width:600px){.vb-first-steps{padding:20px}.vb-first-steps-actions{grid-template-columns:1fr}.vb-first-steps-actions>div{grid-template-columns:1fr auto;align-items:center;width:100%}.vb-overview-highlights .vb-pill{white-space:normal}}
+@media(max-width:600px){.vb-overview-highlights .vb-pill{white-space:normal}}
 </style>

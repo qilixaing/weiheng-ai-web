@@ -13,6 +13,7 @@ import { snapshotChatProfile } from '../src/lib/chatProfile.js';
 import {entryNutrient} from '../src/lib/nutritionSnapshot.js';
 import {estimatePoint,roundEstimate} from '../src/lib/nutritionEstimate.js';
 import {normalizePhotoIdentity} from '../src/lib/photoRecognition.js';
+import {missingPhotoNutrition,attachPhotoEstimates} from '../src/lib/photoEstimation.js';
 import { MAX_CHAT_ATTACHMENTS, MAX_ATTACHMENT_TEXT, MAX_HISTORY_ATTACHMENT_TEXT, MAX_CHAT_IMAGE_LENGTH, MAX_HISTORY_IMAGES } from '../src/lib/chatAttachmentRules.js';
 
 class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
@@ -642,8 +643,12 @@ export function createAiHandler({env=process.env,fetchImpl}={}){
   if(req.method!=='POST'||!['ask','recognize','analyze-day','meal-plan','meal-recalculate','chat','food-estimate','food-estimates-batch','photo-food-estimate'].includes(route)){send(res,404,{code:'NOT_FOUND',error:'接口不存在。'});return true;}
   try{
    const input=await readJson(req,route==='chat'?6500000:2200000),ip=String((env.TRUST_PROXY==='1'&&req.headers['x-forwarded-for'])||req.socket.remoteAddress||'local').split(',')[0].trim();
-   const identity=ip+':'+createHash('sha256').update(String(req.headers.cookie||'guest')).digest('hex')+':'+route+':'+createHash('sha256').update(JSON.stringify(input)).digest('hex');
+   const identity=(req.aiBillingActor||ip+':'+createHash('sha256').update(String(req.headers.cookie||'guest')).digest('hex'))+':'+route+':'+createHash('sha256').update(JSON.stringify(input)).digest('hex');
    const existing=route==='meal-recalculate'?null:jobs.get(identity);if(existing&&existing.expires>Date.now()){const result=await existing.promise;req.aiModel=result?.model;req.aiNoResult=['needs_evidence','not_needed'].includes(result?.status);send(res,200,result);return true;}
+   if(route==='recognize'&&req.reservePhotoCredits&&!req.reservePhotoCredits())return true;
+   const reportBooking=route==='analyze-day'&&req.preparePhotoReport?req.preparePhotoReport(input):null;
+   if(reportBooking===false)return true;
+   if(reportBooking?.cached){send(res,200,reportBooking.cached);return true;}
    const recent=(attempts.get(ip)||[]).filter(time=>Date.now()-time<60000);if(recent.length>=16)throw new ApiError(429,'LOCAL_RATE_LIMIT','操作较频繁，请等一分钟后重试。');recent.push(Date.now());attempts.set(ip,recent);if(attempts.size>500)attempts.delete(attempts.keys().next().value);
    if(route==='meal-plan'&&input.stream===true){
     const controller=new AbortController();res.once('close',()=>{if(!res.writableEnded)controller.abort();});
@@ -715,6 +720,16 @@ export function createAiHandler({env=process.env,fetchImpl}={}){
      const hash=req.onPhotoEvidence?createHash('sha256').update(Buffer.from(image.split(',')[1],'base64')).digest('hex'):null;
      try{
       const result=await recognizeMealPhoto(image,{env,fetchImpl});
+      if(input.includeNutrition===true){
+       const missing=missingPhotoNutrition(result.items);
+       if(missing.length){
+        const items=missing.map(({entry},index)=>({entryId:String(index),name:entry.name,grams:Number(entry.grams),category:'照片识别食物',state:'按识别名称与估算可食部重量给出常见做法的参考值，需用户核对',knownPer100:{},missing:MACROS.map(metric=>metric.id)}));
+        const estimates=await estimateMissingMacros(items,{env,fetchImpl,deadline:Date.now()+80000});
+        result.items=attachPhotoEstimates(result.items,missing,{estimates,model:config.textModel,generatedAt:new Date().toISOString()});
+       }
+       result.nutritionIncluded=true;
+      }
+      if(result.items.length&&req.issuePhotoReport)result.photoReportId=req.issuePhotoReport(result);
       if(hash)req.onPhotoEvidence({hash,result,code:result.items.length?null:'NO_ITEMS'});
       return result;
      }catch(error){
@@ -735,7 +750,10 @@ export function createAiHandler({env=process.env,fetchImpl}={}){
     return{analysis:{summary:clean(response.result.summary),overview:list(response.result.overview),targetComparison:list(response.result.targetComparison),foodMix:list(response.result.foodMix),attention:list(response.result.attention),suggestions:list(response.result.suggestions),scope:clean(response.result.scope)},calculation,model:response.model,generatedAt:response.generatedAt};
    })();
    if(route!=='meal-recalculate'){jobs.set(identity,{promise:task,expires:Date.now()+5*60000});if(jobs.size>100)jobs.delete(jobs.keys().next().value);}
-   try{const result=await task;req.aiModel=result?.model;req.aiNoResult=['needs_evidence','not_needed'].includes(result?.status);send(res,200,result);}catch(error){jobs.delete(identity);throw error;}
+   try{const result=await task;
+    if(reportBooking?.covered){if(!reportBooking.complete(result))throw new ApiError(409,'PHOTO_REPORT_INTERRUPTED','这次分析已中断，请重试。');}
+    req.aiModel=result?.model;req.aiNoResult=['needs_evidence','not_needed'].includes(result?.status)||(route==='recognize'&&!result.items?.length);send(res,200,result);
+   }catch(error){reportBooking?.release?.();jobs.delete(identity);throw error;}
   }catch(error){send(res,error instanceof ApiError?error.status:500,{code:error instanceof ApiError?error.code:'INTERNAL_ERROR',error:error instanceof ApiError?error.message:'服务端暂时无法处理请求，请稍后重试。'});}
   return true;
  };

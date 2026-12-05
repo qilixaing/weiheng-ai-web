@@ -1,0 +1,21 @@
+/* Preserve the existing header's dimensions and normal-flow space. */
+.vb-app.vb-app .vb-topbar{position:sticky;top:0;z-index:40}
+html{scroll-padding-top:calc(var(--vb-sticky-topbar-height,80px) + 12px)}
+.vb-app.vb-app .vb-main{scroll-padding-top:calc(var(--vb-sticky-topbar-height,80px) + 12px)}
+.vb-app.vb-app .vb-topbar.is-scrolled{
+ background:linear-gradient(115deg,rgba(236,248,242,.52),rgba(241,248,255,.40));
+ border-bottom-color:var(--vb-line);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 12px rgba(28,63,49,.06);
+}
+.vb-app.vb-app[data-theme="dark"] .vb-topbar.is-scrolled{
+ background:linear-gradient(115deg,rgba(24,48,39,.66),rgba(26,46,53,.58));
+ box-shadow:inset 0 1px 0 rgba(222,245,235,.08),0 3px 12px rgba(0,0,0,.16);
+}
+@media(max-width:760px){
+ html,.vb-app.vb-app .vb-main{scroll-padding-top:calc(var(--vb-sticky-topbar-height,64px) + 12px)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .vb-app.vb-app .vb-topbar.is-scrolled{background:var(--vb-chrome-fallback)}
+}
+@media(prefers-reduced-transparency:reduce){.vb-app.vb-app .vb-topbar.is-scrolled{background:var(--vb-chrome-fallback)}}
+@media(forced-colors:active){.vb-app.vb-app .vb-topbar.is-scrolled{background:Canvas;border-bottom-color:CanvasText;box-shadow:none}}

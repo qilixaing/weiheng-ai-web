@@ -151,6 +151,7 @@ async function generateReport(
         entries,
         profile: safeProfile,
         requestId: report.id,
+        ...(record.photoReportIds?.length?{photoReportIds:record.photoReportIds}:{}),
       });
       if(currentActor()!==identity)return;
       const missing = missingMacroEntries(entries);

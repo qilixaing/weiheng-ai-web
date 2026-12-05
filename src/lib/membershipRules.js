@@ -1,5 +1,6 @@
 export const CREDIT_COSTS = Object.freeze({chat:10,photo:30,plan:50});
 export const DAILY_CREDITS = 30;
+export const GUEST_PHOTO_TRIALS = 2;
 export const JUDGE_DEMO_CREDITS = 3000;
 export const MEMBER_TIERS = Object.freeze({
   basic:Object.freeze({label:'基础版',monthlyGrant:0,dailyClaim:DAILY_CREDITS,monthlyFen:0}),

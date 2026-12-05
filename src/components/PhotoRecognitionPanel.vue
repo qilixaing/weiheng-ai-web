@@ -9,7 +9,6 @@ import DiaryPhotoPicker from './DiaryPhotoPicker.vue';
 import AppIcon from './AppIcon.vue';
 import CreditCostHint from './CreditCostHint.vue';
 import {insufficientCredits} from '../lib/creditClient';
-import {CREDIT_COSTS} from '../lib/membershipRules.js';
 import { aiDisplayName } from '../lib/aiBranding.js';
 import { accountUser,currentActor } from '../lib/storageScope.js';
 import {captureTrialEvent} from '../lib/trialParticipation.js';
@@ -64,11 +63,11 @@ function updatePhoto(value){photo.value=value;if(!value)clearPhoto();}
 async function clearPhoto(){const old=props.draft.photoId;props.draft.photoId=null;props.draft.recognition=null;if(old&&!state.records.some(record=>record.photoId===old)&&!Object.values(state.drafts).some(draft=>draft.photoId===old))try{await localDelete('photos',old);}catch(error){localError.value=error.message;}}
 async function selected(value){const date=props.draft.date,id=crypto.randomUUID();localError.value='';try{const saved={...value,id,date,createdAt:new Date().toISOString()};await localPut('photos',saved);if(props.draft.date!==date)return;photo.value=saved;props.draft.photoId=id;props.draft.recognition=null;await recognize(saved);}catch(error){localError.value=error.message;}}
 async function runRecognitionJob(image,key){
- try{return await aiRequest('recognize',{image,requestId:key});}
+ try{return await aiRequest('recognize',{image,requestId:key,includeNutrition:true});}
  catch(error){
   if(['CREDITS_EXHAUSTED','NOT_CONFIGURED','INVALID_CONFIG','INVALID_IMAGE','AUTH_FAILED','INSUFFICIENT_BALANCE','RATE_LIMITED','MODEL_REQUEST'].includes(error?.code)||error?.message?.includes('超时'))throw error;
   await new Promise(resolve=>setTimeout(resolve,700));
-  return aiRequest('recognize',{image,requestId:key});
+  return aiRequest('recognize',{image,requestId:key,includeNutrition:true});
  }
 }
 async function recognize(value=photo.value,{resume=false}={}){
@@ -127,7 +126,7 @@ function estimateText(item){const values=item.aiEstimate?.values;if(!values)retu
   <section class="vb-glass vb-photo-card">
     <div class="vb-aside-heading"><div><h2>这一餐的照片</h2><p>拍一餐，核对后再记入。</p></div><span class="vb-photo-badge"><AppIcon name="camera" :size="16" /></span></div>
     <p class="vb-photo-disclosure">选择照片后自动识别食物、估算重量，并补估缺失营养。压缩照片会经后端发送给维衡 AI。{{ accountUser ? '最新一张饮食照片与草稿识别结果按账号同步。' : '照片与识别结果保存在当前浏览器。' }}</p>
-    <CreditCostHint kind="photo" /><small class="vb-data-note">需要补估缺失营养时，另消耗 {{ CREDIT_COSTS.photo }} 分；已有补估结果会复用。</small>
+    <CreditCostHint kind="photo" /><small class="vb-data-note">一次识别包含食物、重量、营养补估及保存后的首次 AI 营养报告，只计费一次；报告失败可重试，不重复扣分。游客免费次数按当前浏览器累计。</small>
     <DiaryPhotoPicker :model-value="photo" @update:model-value="updatePhoto" @selected="selected" />
     <p v-if="localError" class="vb-feature-error" role="alert">{{ localError }}</p>
     <div v-if="recognition?.status==='pending'" class="vb-ai-progress" role="status">

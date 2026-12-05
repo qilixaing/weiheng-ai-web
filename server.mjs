@@ -18,6 +18,7 @@ import { MembershipService, MEMBER_TIERS, guestIdentity } from './server/members
 import { createMediaStore } from './server/media-store.mjs';
 import { createAdminApi } from './server/admin-api.mjs';
 import { createAdminTelemetry } from './server/admin-telemetry.mjs';
+import {createPhotoReportBilling} from './server/photo-report-billing.mjs';
 import { createWechatPay, WECHAT_NOTIFY_PATH } from './server/wechat-pay.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -41,6 +42,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const dataDirectory = process.env.VITABALANCE_DATA_DIR || join(root, 'data');
 const auth = new AuthStore(root, dataDirectory, { judgeEmails });
 const membership = new MembershipService(auth.db);
+const photoReports=createPhotoReportBilling(auth.db);
 const wechatPay = createWechatPay({db:auth.db,membership});
 const media = createMediaStore(auth.db);
 if(localTestEnabled)auth.ensureLocalTestAccount(localTestEmail,localTestPassword);
@@ -222,12 +224,16 @@ createServer(async(req,res)=>{
     }
     catch{return json(res,400,{error:'会员档位切换失败。'});}
   }
-  function reserveCredits(kind) {
-    const user=resolveUser(req),guestActor=user?null:guestIdentity(req,res);
-    const reservation=membership.reserve(user,guestActor,kind);
+  function reserveCredits(kind,options={}) {
+    const user=resolveUser(req),guestActor=user?null:(req.photoGuestActor||guestIdentity(req,res));
+    const reservation=membership.reserve(user,guestActor,kind,Date.now(),options);
     if(!reservation.ok){
       json(res,429,{code:reservation.code,balance:reservation.balance,cost:reservation.cost,claimable:reservation.claimable,error:'积分不足，请前往会员页领取积分或查看权益。'});
       return false;
+    }
+    if(req.aiBillingActor&&kind==='photo'){
+      photoReports.track(req.aiBillingActor,reservation.ref);
+      req.issuePhotoReport=result=>photoReports.issue(req.aiBillingActor,reservation.ref,result.recognitionId);
     }
     const refund=()=>{
       try{reservation.refund();}catch{console.warn('维衡 AI 积分退款写入失败。');}
@@ -239,7 +245,7 @@ createServer(async(req,res)=>{
   if(req.method==='POST'&&['/api/recognize-food','/api/analyze','/api/agent/meal-plan'].includes(pathname)){
     const config=deepseekConfig();
     telemetry.watch(req,res,{userId:resolveUser(req)?.id,kind:pathname.slice(5),model:pathname==='/api/recognize-food'?config.visionModel:config.textModel});
-    if(!reserveCredits(pathname==='/api/recognize-food'?'photo':pathname==='/api/analyze'?'chat':'plan'))return;
+    if(!reserveCredits(pathname==='/api/recognize-food'?'photo':pathname==='/api/analyze'?'chat':'plan',{guestPhotoTrial:pathname==='/api/recognize-food'}))return;
   }
   if(pathname.startsWith('/api/ai/')&&req.method==='POST'){
     const route=pathname.slice('/api/ai/'.length);
@@ -256,7 +262,24 @@ createServer(async(req,res)=>{
         req.onPhotoEvidence=result=>telemetry.photo(result);
       }
     }
-    if(kind&&!reserveCredits(kind))return;
+    // Reserve only after the handler's actor-scoped in-flight/cache check, so
+    // retrying the same recognition request cannot consume a second allowance.
+    if(route==='recognize'||route==='analyze-day'){
+      const user=resolveUser(req);req.photoGuestActor=user?null:guestIdentity(req,res);
+      req.aiBillingActor=user?.id||req.photoGuestActor;
+      if(route==='recognize')req.reservePhotoCredits=()=>reserveCredits('photo',{guestPhotoTrial:true});
+      else req.preparePhotoReport=input=>{
+        try{
+          const booking=photoReports.prepare(req.aiBillingActor,input);
+          if(!booking.covered)return reserveCredits('chat')?booking:false;
+          const release=()=>booking.release?.();
+          res.once('finish',()=>{if(res.statusCode>=400)release();});
+          res.once('close',()=>{if(!res.writableFinished)release();});
+          return booking;
+        }catch(error){json(res,error.status||500,{code:error.code||'PHOTO_REPORT_ERROR',error:error.message});return false;}
+      };
+    }
+    else if(kind&&!reserveCredits(kind))return;
   }
   if(pathname==='/api/app/version'&&req.method==='GET')return json(res,200,{app:'维衡 AI',foodDataVersion:FOOD_DATA_VERSION,foodCount:ALL_FOODS.length,photoFoodCount:PHOTO_FOODS.length,originalReferenceCount:REFERENCE_FOODS.length,photoMode:'fixed-local'});
   if(await handleMcp(req,res,requestUrl))return;

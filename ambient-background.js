@@ -82,25 +82,56 @@ const DISPLAY = `
   }
 `;
 
+// Keep presentation at 60fps on 60/120/144Hz displays, and the original water
+// integration at 60Hz. Phase is retained when rAF and display rates differ.
+export function createWaterFrameClock(){
+  const period=1000/60,step=1/60;
+  let started=false,nextDue=0,lastTick=0,accumulator=0,lastCallback=null,callbackPeriod=0,nativeCadence=false;
+  return {
+    reset(){started=false;nextDue=lastTick=accumulator=0;lastCallback=null;callbackPeriod=0;nativeCadence=false;},
+    tick(now){
+      if(!Number.isFinite(now))return null;
+      if(lastCallback!==null&&now>lastCallback){const delta=Math.min(50,now-lastCallback);callbackPeriod=callbackPeriod?callbackPeriod*.8+delta*.2:delta;if(callbackPeriod>=11)nativeCadence=true;else if(callbackPeriod<9)nativeCadence=false;}
+      lastCallback=now;
+      // If rAF is already near 60Hz but callbacks arrive unevenly, do not
+      // discard a usable display frame just because it preceded a rigid gate.
+      if(started&&(now<=lastTick||(!nativeCadence&&now+.25<nextDue)))return null;
+      const seconds=started?Math.min(Math.max(0,(now-lastTick)/1000),4*step):step;
+      if(!started){started=true;nextDue=now;}
+      if(nativeCadence)nextDue=now+period;
+      else nextDue+=Math.max(1,Math.floor((now+.25-nextDue)/period)+1)*period;
+      lastTick=now;accumulator+=seconds;
+      const steps=Math.min(4,Math.floor((accumulator+1e-9)/step));
+      accumulator=Math.max(0,accumulator-steps*step);
+      return {steps,seconds,inputScale:Math.min(1,seconds*30)};
+    }
+  };
+}
+
 export function initAmbientBackground() {
   const background = document.querySelector('.ambient-background');
   const canvas = background?.querySelector('.fluid-background-canvas');
   if (!canvas || background.dataset.initialized) return;
   background.dataset.initialized = 'true';
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let gl = null, resources = null, frame = 0, lastFrame = 0, accumulator = 0;
+  let gl = null, resources = null, frame = 0;
   let width = 1, height = 1, simWidth = 1, simHeight = 1;
   let previousPoint = null, stroke = null, lastInput = -Infinity;
   let readIndex = 0, disposed = false;
-  const STEP = 1 / 60;
+  const clock=createWaterFrameClock();
+  let displayQuality=1,sampleStart=0,sampleFrames=0,sampleCallbacks=0,previousRender=0,totalFrames=0,slowSamples=0;
+  let probeFrame=0;
+  let sampleIntervals=[];
+  background.dataset.targetFps='60';
+  background.dataset.simulationHz='60';
   const MAX_STROKES_PER_FRAME = 1;
   const IDLE_MS = 12000;
 
   const stop = () => {
     cancelAnimationFrame(frame);
     frame = 0;
-    lastFrame = 0;
-    accumulator = 0;
+    clock.reset();
+    sampleStart=sampleFrames=sampleCallbacks=previousRender=0;sampleIntervals=[];slowSamples=0;
     background.dataset.active = 'false';
   };
   const release = () => {
@@ -132,6 +163,7 @@ export function initAmbientBackground() {
         if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
         gl.attachShader(program, shader);
       }
+      gl.bindAttribLocation(program,0,'a_position');
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
       const uniforms = {};
@@ -148,13 +180,7 @@ export function initAmbientBackground() {
   };
   const bind = program => {
     gl.useProgram(program.program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, resources.quad);
-    gl.enableVertexAttribArray(program.position);
-    gl.vertexAttribPointer(program.position, 2, gl.FLOAT, false, 0, 0);
-    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, resources.targets[readIndex].texture);
-    gl.uniform1i(program.uniforms.u_state, 0);
-    gl.uniform2f(program.uniforms.u_size, simWidth, simHeight);
   };
   const draw = () => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -173,16 +199,21 @@ export function initAmbientBackground() {
     previousPoint = stroke = null;
     draw();
   };
+  const resizeDisplay = () => {
+    const scale=Math.min(window.devicePixelRatio||1,1.25,1440/Math.max(width,height))*displayQuality;
+    const nextWidth=Math.max(1,Math.round(width*scale)),nextHeight=Math.max(1,Math.round(height*scale));
+    if(canvas.width!==nextWidth)canvas.width=nextWidth;
+    if(canvas.height!==nextHeight)canvas.height=nextHeight;
+    background.dataset.displayScale=scale.toFixed(3);
+  };
   const resize = () => {
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
     if (!resources || gl.isContextLost()) return;
     stop();
     // Cap both passes independently; high-DPI screens do not multiply GPU cost.
-    const displayScale = Math.min(window.devicePixelRatio || 1, 1.25, 1440 / Math.max(width,height));
     const simulationScale = Math.min(1, (width < 720 ? 300 : 420) / Math.max(width,height));
-    canvas.width = Math.max(1, Math.round(width * displayScale));
-    canvas.height = Math.max(1, Math.round(height * displayScale));
+    displayQuality=1;resizeDisplay();
     simWidth = Math.max(2, Math.round(width * simulationScale));
     simHeight = Math.max(2, Math.round(height * simulationScale));
     for (const target of resources.targets) {
@@ -192,9 +223,14 @@ export function initAmbientBackground() {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Water framebuffer unavailable');
     }
+    for(const program of [resources.sim,resources.display]){
+      gl.useProgram(program.program);
+      gl.uniform1i(program.uniforms.u_state,0);
+      gl.uniform2f(program.uniforms.u_size,simWidth,simHeight);
+    }
     clear();
   };
-  const step = input => {
+  const step = (input,strengthScale=1) => {
     const destination = 1-readIndex;
     gl.bindFramebuffer(gl.FRAMEBUFFER, resources.targets[destination].framebuffer);
     gl.viewport(0,0,simWidth,simHeight);
@@ -203,7 +239,7 @@ export function initAmbientBackground() {
     gl.uniform2f(u.u_from, (input?.from.x || 0)*simWidth, (input?.from.y || 0)*simHeight);
     gl.uniform2f(u.u_to, (input?.to.x || 0)*simWidth, (input?.to.y || 0)*simHeight);
     gl.uniform1f(u.u_radius, Math.max(3, (input?.radius || 44)*simWidth/width));
-    gl.uniform1f(u.u_strength, input ? input.strength : 0);
+    gl.uniform1f(u.u_strength, input ? input.strength*strengthScale : 0);
     gl.drawArrays(gl.TRIANGLES,0,6);
     readIndex = destination;
   };
@@ -215,18 +251,37 @@ export function initAmbientBackground() {
       stop();
       return;
     }
-    // Render at 30fps, integrate at a fixed 60Hz so damping is refresh-rate independent.
-    if (!lastFrame || now-lastFrame >= 1000/30-1) {
-      accumulator += lastFrame ? Math.min((now-lastFrame)/1000, 0.067) : 1/30;
-      lastFrame = now;
+    sampleCallbacks++;
+    const tick=clock.tick(now);
+    if(tick){
       const input = stroke;
-      stroke = null;
+      if(tick.steps)stroke=null;
       let strokesInjected = 0;
-      while (accumulator >= STEP) {
-        step(strokesInjected < MAX_STROKES_PER_FRAME ? input : null);
+      for(let index=0;index<tick.steps;index++){
+        // Preserve the former 30fps input energy rather than doubling the force.
+        step(strokesInjected < MAX_STROKES_PER_FRAME ? input : null,tick.inputScale);
         if (input && strokesInjected < MAX_STROKES_PER_FRAME) strokesInjected++;
-        accumulator -= STEP;
       }
+      totalFrames++;
+      if(previousRender)sampleIntervals.push(now-previousRender);
+      previousRender=now;
+      if(!sampleStart){sampleStart=now;sampleFrames=0;}
+      else sampleFrames++;
+      if(now-sampleStart>=1000){
+        const fps=sampleFrames*1000/(now-sampleStart);
+        const sorted=sampleIntervals.slice().sort((a,b)=>a-b);
+        background.dataset.fps=fps.toFixed(1);
+        background.dataset.callbackFps=(sampleCallbacks*1000/(now-sampleStart)).toFixed(1);
+        background.dataset.frameP95Ms=(sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]||0).toFixed(2);
+        background.dataset.renderFrames=String(totalFrames);
+        slowSamples=fps<58?slowSamples+1:0;
+        // Lower only the shading resolution on a struggling GPU; wave state,
+        // geometry, shaders and damping remain unchanged and never reset here.
+        if(slowSamples>=2&&displayQuality>.35){displayQuality=Math.max(.35,displayQuality*.82);resizeDisplay();slowSamples=0;}
+        sampleStart=now;sampleFrames=sampleCallbacks=0;sampleIntervals=[];
+      }
+      // Resizing clears the presentation buffer: always repaint AFTER adaptive
+      // sizing, within this same animation callback, never one frame later.
       draw();
     }
     frame = requestAnimationFrame(animate);
@@ -237,7 +292,9 @@ export function initAmbientBackground() {
       return;
     }
     try {
-      gl ||= canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
+      // A discarded/resized/lost buffer must reveal the permanent CSS gradient,
+      // not an opaque black canvas. Normal water frames still write alpha=1.
+      gl ||= canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
       if (!gl) throw new Error('WebGL unavailable');
       if (!gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision) throw new Error('High precision unavailable');
       resources = { quad: gl.createBuffer(), targets: [], sim: null, display: null };
@@ -245,6 +302,11 @@ export function initAmbientBackground() {
       resources.display = createProgram(DISPLAY);
       gl.bindBuffer(gl.ARRAY_BUFFER,resources.quad);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+      // Both programs share position attribute 0 and texture unit 0. Keep these
+      // bindings rather than repeating seven static GL calls in every pass.
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+      gl.activeTexture(gl.TEXTURE0);
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.disable(gl.DITHER); // Packed height bytes must remain exact.
@@ -294,7 +356,7 @@ export function initAmbientBackground() {
     };
     previousPoint = point;
     lastInput = now;
-    background.dataset.active = 'true';
+    if(background.dataset.active!=='true')background.dataset.active = 'true';
     if (!frame) frame = requestAnimationFrame(animate);
   };
   const leave = () => { previousPoint = null; };
@@ -331,6 +393,16 @@ export function initAmbientBackground() {
     document.documentElement.addEventListener('mouseleave',leave,{passive:true});
   }
   window.addEventListener('blur',leave);
+  window.addEventListener('app-ready',()=>{
+    let start=null,count=0;
+    const probe=now=>{
+      if(disposed||document.hidden||motion.matches)return;
+      if(start===null)start=now;else count++;
+      if(now-start>=1000){background.dataset.idleCallbackFps=(count*1000/(now-start)).toFixed(1);probeFrame=0;}
+      else probeFrame=requestAnimationFrame(probe);
+    };
+    probeFrame=requestAnimationFrame(probe);
+  },{once:true});
   window.addEventListener('resize',onResize,{passive:true});
   document.addEventListener('visibilitychange',() => {
     stop();
@@ -338,6 +410,7 @@ export function initAmbientBackground() {
   });
   motion.addEventListener('change',onMotionChange);
   window.addEventListener('pagehide',event => {
+    cancelAnimationFrame(probeFrame);
     stop();
     if(!event.persisted) { disposed=true; release(); }
   });

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {AuthStore} from '../auth-store.mjs';
+import {MembershipService} from '../server/membership.mjs';
+import {createPhotoReportBilling} from '../server/photo-report-billing.mjs';
+import {makeRecord} from '../src/lib/foodNutrition.js';
+
+test('photo report entitlement survives draft save, failed retries and restart; legacy recognition is covered without inventing credit',t=>{
+ const root=mkdtempSync(join(tmpdir(),'weiheng-photo-report-')),store=new AuthStore(root);
+ t.after(()=>{store.db.close();rmSync(root,{recursive:true,force:true});});
+ const membership=new MembershipService(store.db),actor='guest:report-test';let billing=createPhotoReportBilling(store.db);
+ const charge=membership.reserve(null,actor,'photo',Date.now(),{guestPhotoTrial:true});assert.equal(charge.cost,0);
+ const id=billing.issue(actor,charge.ref,'actual-recognition-reference');
+ const draft={date:'2026-12-05',entries:[{id:'one',name:'模拟食物',grams:100,foodId:null,source:'photo'}],photoReportIds:[id]};
+ const saved=makeRecord(draft);assert.deepEqual(saved.photoReportIds,[id]);assert.deepEqual(makeRecord({...draft,photoReportIds:[]},saved).photoReportIds,[id]);
+ const input={date:draft.date,entries:saved.entries,profile:null,photoReportIds:saved.photoReportIds};
+ const first=billing.prepare(actor,input);assert.equal(first.covered,true);assert.throws(()=>billing.prepare(actor,input),e=>e.code==='PHOTO_REPORT_PENDING');first.release();
+ const retry=billing.prepare(actor,input);assert.equal(retry.complete({analysis:{summary:'模拟报告'}}),true);
+ billing=createPhotoReportBilling(store.db);assert.equal(billing.prepare(actor,input).cached.analysis.summary,'模拟报告');assert.equal(membership.balanceFor(actor),0);
+ assert.throws(()=>billing.prepare('guest:other',input),e=>e.status===403);
+ assert.equal(billing.prepare(actor,{...input,date:'2026-12-04'}).covered,false,'different saved record is not a repeated retry');
+ const legacyCharge=membership.reserve(null,actor,'photo',Date.now(),{guestPhotoTrial:true});assert.ok(legacyCharge.ok);
+ const legacyInput={date:'2026-12-03',entries:[{name:'旧照片食物',grams:100,source:'photo'}],profile:null};
+ const legacy=billing.prepare(actor,legacyInput);assert.equal(legacy.covered,true);legacy.release();assert.equal(billing.prepare(actor,legacyInput).complete({analysis:{summary:'旧识别的模拟报告'}}),true);
+ assert.equal(billing.prepare('guest:unearned',legacyInput).covered,false);
+ const refundedCharge=membership.reserve(null,'guest:refunded','photo',Date.now(),{guestPhotoTrial:true}),refundedId=billing.issue('guest:refunded',refundedCharge.ref,'refunded-photo');refundedCharge.refund();assert.equal(billing.prepare('guest:refunded',{...legacyInput,photoReportIds:[refundedId]}).covered,false);
+});

@@ -1,0 +1,66 @@
+/* Shared card material. Only explicit card/panel classes are targeted: no
+   page layout, navigation, chart geometry, form behavior or loading animation. */
+.vb-app{
+ --vb-liquid-fill:linear-gradient(125deg,rgba(206,239,231,.57),rgba(215,238,255,.63));
+ --vb-liquid-edge:rgba(255,255,255,.66);
+ --vb-liquid-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 8px 24px rgba(28,63,49,.08);
+ --vb-liquid-hover:inset 0 1px 0 rgba(255,255,255,.82),0 12px 28px rgba(28,63,49,.12);
+ --vb-liquid-fallback:#edf7f5;
+ --vb-liquid-muted:#476355;--vb-liquid-faint:#50695d;
+}
+.vb-app[data-theme="dark"]{
+ --vb-liquid-fill:linear-gradient(125deg,rgba(33,68,57,.86),rgba(30,53,68,.89));
+ --vb-liquid-edge:rgba(201,230,222,.24);
+ --vb-liquid-shadow:inset 0 1px 0 rgba(222,245,235,.13),0 8px 24px rgba(0,0,0,.18);
+ --vb-liquid-hover:inset 0 1px 0 rgba(222,245,235,.2),0 12px 28px rgba(0,0,0,.26);
+ --vb-liquid-fallback:#203b33;
+ --vb-liquid-muted:#c8ddd1;--vb-liquid-faint:#bfd5c9;
+}
+/* Important material properties intentionally supersede legacy per-page card
+   fills/radii, including scoped styles. Component geometry and state remain local. */
+.vb-app :is(
+ .vb-glass,.lc-card,.vb-energy-card,.vb-macro-card,.vb-micro-card,
+ .vb-food-card,.vb-food-category-card,.vb-gallery-card,.vb-photo-card,
+ .vb-selected-panel,.vb-history-panel,.vb-aside-panel,.vb-coverage-card,
+ .vb-suggestion-card,.vb-supplement-card,.vb-meal-card,.vb-agent-card,
+ .vb-report-card,.vb-safety-highlight,.vb-evidence-panel,.vb-trial-panel,
+ .vb-submission-panel,.vb-tier-card,.vb-custom-editor,.vb-food-portion-form,
+ .vb-diary-entry,.vb-diary-food-group,.vb-history-analysis,.vb-recognized-item,
+ .vb-report-summary,.vb-report-estimation,.vb-intake-chart-shell,
+ .vb-agent-context-optin,.vb-agent-item,.vb-agent-decision,.vb-agent-notes,.vb-agent-confirm,
+ .vb-simple-options-panel,.vb-simple-quick-panel,.vb-simple-privacy-panel,
+ .vb-wizard,.vb-feature-dialog,.admin-panel,
+ .vb-intake-grid>div,.vb-submission-stats>div,.vb-trend-grid>article,
+ .vb-safety-grid>article,.vb-profile-settings>section,.admin-metrics>div,
+ .vb-feedback-list>article,.vb-feedback-stats>div,.vb-feedback-form.vb-feedback-entry
+){
+ --vb-muted:var(--vb-liquid-muted);--vb-faint:var(--vb-liquid-faint);
+ background:var(--vb-liquid-fill)!important;
+ border:1px solid var(--vb-card-edge,var(--vb-liquid-edge))!important;
+ border-radius:22px!important;
+ box-shadow:var(--vb-card-shadow,var(--vb-liquid-shadow))!important;
+ -webkit-backdrop-filter:blur(18px) saturate(180%);
+ backdrop-filter:blur(18px) saturate(180%);
+}
+/* Retain a clear selected membership card and keyboard focus. */
+.vb-app .vb-tier-card.is-selected{
+ --vb-card-edge:#639b80;
+ --vb-card-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 2px rgba(88,151,116,.2),0 8px 24px rgba(28,63,49,.1);
+}
+.vb-app[data-theme="dark"] .vb-tier-card.is-selected{--vb-card-edge:#a6d6bb;--vb-card-shadow:inset 0 1px 0 rgba(222,245,235,.18),0 0 0 2px rgba(166,214,187,.2),0 8px 24px rgba(0,0,0,.2)}
+@media(hover:hover){.vb-app :is(.vb-food-card,.vb-food-category-card,.vb-gallery-card,.vb-tier-card):hover{--vb-card-shadow:var(--vb-liquid-hover)}}
+/* Opaque material when blur/transparency is unavailable or explicitly reduced. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .vb-app{--vb-liquid-fill:var(--vb-liquid-fallback);--vb-liquid-edge:#bfd6cc}
+ .vb-app[data-theme="dark"]{--vb-liquid-edge:#5f8376}
+}
+@media(prefers-reduced-transparency:reduce){
+ .vb-app{--vb-liquid-fill:var(--vb-liquid-fallback);--vb-liquid-edge:#bfd6cc}
+ .vb-app[data-theme="dark"]{--vb-liquid-edge:#5f8376}
+}
+@media(forced-colors:active){
+ .vb-app{--vb-liquid-fill:Canvas;--vb-liquid-edge:CanvasText;--vb-liquid-shadow:none;--vb-liquid-hover:none}
+ .vb-app .vb-tier-card.is-selected{--vb-card-edge:Highlight;--vb-card-shadow:0 0 0 2px Highlight}
+}
+
+.vb-app .vb-feature-dialog>header{background:var(--vb-liquid-fill);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}

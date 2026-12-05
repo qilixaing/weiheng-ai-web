@@ -1,4 +1,5 @@
 import { initAmbientBackground } from './ambient-background.js';
+import { startWorkspace } from './workspace-loader.js';
 
 // Preserve the existing independent canvas. Vue mounts only inside #app.
 initAmbientBackground();
@@ -6,9 +7,5 @@ initAmbientBackground();
 if (import.meta.env?.DEV) {
   import('./src/main.js');
 } else {
-  const stylesheet = document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/content-dist/vitabalance.css';
-  document.head.append(stylesheet);
-  import('./content-dist/vitabalance.js');
+  await startWorkspace(document,()=>import('./content-dist/vitabalance.js'));
 }

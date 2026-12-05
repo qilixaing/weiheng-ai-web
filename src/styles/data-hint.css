@@ -1,0 +1,30 @@
+/* Shared DOM tooltip: chart values and profile details, including touch/keyboard. */
+.vb-data-hint{position:relative;outline-offset:4px}
+.vb-data-hint:focus-visible{outline:2px solid var(--vb-accent,#32795d);border-radius:12px}
+.vb-data-hint.is-hint-open{z-index:5}
+.vb-data-hint__bubble{position:absolute;z-index:8;bottom:calc(100% + 10px);left:0;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 80px));padding:12px 14px;border-radius:12px;background:#244d3e;color:#fff;font:400 13px/1.7 system-ui,sans-serif;white-space:pre-line;text-align:left;box-shadow:0 5px 16px #122c2824;pointer-events:none;overflow-wrap:anywhere}
+.vb-data-hint__bubble::after{content:'';position:absolute;bottom:-8px;left:24px;border-top:8px solid #244d3e;border-inline:8px solid transparent}
+.vb-profile-strip .vb-data-hint__lines{margin:0;font:inherit;white-space:pre-line;color:inherit}
+.vb-data-hint.is-hint-end>.vb-data-hint__bubble{left:auto;right:0}
+.vb-data-hint.is-hint-end>.vb-data-hint__bubble::after{left:auto;right:24px}
+.vb-profile-strip:has(.is-hint-open){position:relative;z-index:6}
+/* Keep the previous 2.5% amplitude, with immediate hover feedback. */
+.od-ring,.lc-ring,.vb-macro-donut{transform-origin:center;transition:transform 180ms cubic-bezier(.22,.61,.36,1)}
+.od-ring-layout.is-hint-open .od-ring,.lc-ring:is(:hover,:focus-visible),.vb-macro-donut:is(:hover,:focus-visible){transform:scale(1.025)}
+.od-column.is-hint-open .od-column-track,.od-bar-row.is-hint-open .od-track{animation:od-hover-breathe 1.9s ease-in-out infinite alternate;transform-origin:center bottom}
+.od-trend-point{cursor:pointer;outline:none}
+.od-trend-dot{transform-box:fill-box;transform-origin:center;transition:transform 180ms cubic-bezier(.22,.61,.36,1)}
+.od-trend-point.is-active .od-trend-dot{transform:scale(1.75)}
+/* The hit circle stays still while the visible dot grows. */
+.vb-app.vb-app .od-trend-chart .od-trend-hit{fill:transparent;stroke:none;pointer-events:all}
+.vb-energy-trend__point::before{content:'';position:absolute;inset:-16px;border-radius:50%}
+.vb-app.vb-app .vb-content .vb-energy-trend__point{transition:transform 180ms cubic-bezier(.22,.61,.36,1)}
+.vb-app.vb-app .vb-content .vb-energy-trend__point:is(:hover,:focus-visible){transform:translate(-50%,-50%) scale(1.75)}
+.od-trend-point:focus-visible .od-trend-dot{stroke:var(--lc-ink);stroke-width:3px}
+.od-trend-wrap{position:relative}
+.od-trend-tooltip{bottom:calc(100% - 8px);left:0;max-width:100%}
+@keyframes od-hover-breathe{from{transform:scale(1)}to{transform:scale(1.025)}}
+
+@media(max-width:760px){.vb-data-hint__bubble{max-width:min(230px,calc(100vw - 80px));font-size:12px}.od-trend-tooltip{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.od-ring,.lc-ring,.vb-macro-donut,.od-trend-dot,.vb-app.vb-app .vb-content .vb-energy-trend__point{transition:none!important}.od-ring-layout.is-hint-open .od-ring,.lc-ring:is(:hover,:focus-visible),.vb-macro-donut:is(:hover,:focus-visible),.od-trend-point.is-active .od-trend-dot{transform:none}.vb-app.vb-app .vb-content .vb-energy-trend__point:is(:hover,:focus-visible){transform:translate(-50%,-50%)}.od-ring-layout.is-hint-open .od-ring,.lc-ring:is(:hover,:focus-visible),.od-column.is-hint-open .od-column-track,.od-bar-row.is-hint-open .od-track,.od-trend-point.is-active{animation:none!important}}
+@media(forced-colors:active){.vb-data-hint__bubble{background:Canvas;color:CanvasText;border:1px solid CanvasText}}

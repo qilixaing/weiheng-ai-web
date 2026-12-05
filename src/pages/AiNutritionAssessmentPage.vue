@@ -44,7 +44,7 @@ function openReport(date: string, id: string): void {
     </button>
   </div>
 
-  <IntakeAnalysis v-model:date="selectedDate" :records="records" :reports="reports" :profile="profile||undefined" />
+  <IntakeAnalysis v-model:date="selectedDate" :records="records" :reports="reports" :profile="profile||undefined" @navigate="emit('navigate', $event)" />
   <section class="vb-assessment-block" aria-labelledby="diet-assessment-heading">
     <div class="vb-section-heading vb-integrated-heading">
       <div><p class="vb-eyebrow">饮食结构回顾</p><h2 id="diet-assessment-heading">食物类别评估</h2></div>

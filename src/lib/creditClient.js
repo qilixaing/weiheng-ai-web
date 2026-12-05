@@ -5,6 +5,7 @@ import {CREDIT_COSTS, MEMBER_TIERS} from './membershipRules.js';
 /** @typedef {{
  * tier:keyof typeof MEMBER_TIERS,label:string,role:string,balance:number,guest:boolean,
  * judgeDemo?:{amount:number,claimable:boolean}|null,
+ * guestPhotos?:{limit:number,used:number,remaining:number}|null,
  * todayClaimable:boolean,dailyClaim:number,monthlyGrant:number,nextGrantAt:string,membershipEndsAt:string|null,
  * ledger:{id:number,at:string,delta:number,reason:string,balanceAfter:number}[],ok?:boolean,reason?:string
  * }} CreditSnapshot */
@@ -39,8 +40,10 @@ export async function changeCredits(path,body={}) {
 }
 /** @param {CreditKind} kind */
 export function insufficientCredits(kind){
-  return creditState.value!==null&&creditState.value.balance<CREDIT_COSTS[kind];
+  return creditState.value!==null&&creditState.value.balance<currentCreditCost(kind);
 }
+/** @param {CreditKind} kind */
+export function currentCreditCost(kind){return kind==='photo'&&creditState.value?.guest&&Number(creditState.value.guestPhotos?.remaining)>0?0:CREDIT_COSTS[kind];}
 /** @param {{code?:string,balance?:number,claimable?:boolean}} payload */
 export function handleCreditFailure(payload) {
   if(payload.code!=='CREDITS_EXHAUSTED')return;

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AuthStore } from '../auth-store.mjs';
 import { MembershipService, guestIdentity } from '../server/membership.mjs';
-import { CREDIT_COSTS, DAILY_CREDITS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
+import { CREDIT_COSTS, DAILY_CREDITS, GUEST_PHOTO_TRIALS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
 
 test('judge role comes only from the environment allowlist and is revoked on restart', t => {
  const root=mkdtempSync(join(tmpdir(),'weiheng-role-'));
@@ -69,4 +69,18 @@ test('guest identity uses an HttpOnly cookie and never trusts malformed cookie v
  const actor=guestIdentity({headers},headers,{NODE_ENV:'production'});
  assert.match(actor,/^guest:[a-f0-9]{64}$/);
  assert.match(headers['Set-Cookie'],/HttpOnly; SameSite=Strict; Max-Age=2592000; Secure/);
+});
+
+test('guest photo trials are atomic, persistent, independent of credits and do not reset across days',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'weiheng-photo-trials-')),store=new AuthStore(root);
+ t.after(()=>{store.db.close();rmSync(root,{recursive:true,force:true});});
+ let service=new MembershipService(store.db);const actor='guest:photo-test',now=Date.parse('2026-12-05T10:00:00Z');
+ const results=await Promise.all(Array.from({length:GUEST_PHOTO_TRIALS+1},()=>Promise.resolve().then(()=>service.reserve(null,actor,'photo',now,{guestPhotoTrial:true}))));
+ assert.equal(results.filter(r=>r.ok).length,GUEST_PHOTO_TRIALS);assert.equal(results.at(-1).code,'CREDITS_EXHAUSTED');assert.equal(service.balanceFor(actor),0);
+ assert.equal(service.snapshot(null,actor,now).ledger.length,0);assert.equal(service.snapshot(null,actor,now+86400000).guestPhotos.remaining,0);
+ assert.equal(results[0].refund(),true);assert.equal(results[0].refund(),false);assert.equal(service.snapshot(null,actor,now).guestPhotos.remaining,1);
+ service=new MembershipService(store.db);assert.equal(service.reserve(null,actor,'photo',now,{guestPhotoTrial:true}).cost,0);
+ service.claimDaily(actor,now);const paid=service.reserve(null,actor,'photo',now,{guestPhotoTrial:true});assert.equal(paid.cost,CREDIT_COSTS.photo);assert.equal(service.balanceFor(actor),DAILY_CREDITS-CREDIT_COSTS.photo);assert.equal(paid.refund(now),true);assert.equal(service.balanceFor(actor),DAILY_CREDITS);
+ const user=store.register('photo-user@example.test','synthetic-password').user;
+ assert.equal(service.reserve(user,null,'photo',now,{guestPhotoTrial:true}).code,'CREDITS_EXHAUSTED');assert.equal(service.snapshot(user,null,now).guestPhotos,null);
 });

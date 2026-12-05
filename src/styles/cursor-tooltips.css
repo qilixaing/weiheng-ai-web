@@ -1,0 +1,7 @@
+/* Keep original descriptions available to assistive technology, and display
+   one fixed visual copy outside transformed / blurred card ancestors. */
+#app.has-cursor-tooltips [role="tooltip"]{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;box-shadow:none!important}
+.vb-cursor-tooltip{position:fixed;left:0;top:0;z-index:10010;box-sizing:border-box;width:max-content;max-width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:12px 14px;border-radius:12px;background:#244d3e;color:#fff;font:400 13px/1.7 system-ui,-apple-system,'Microsoft YaHei',sans-serif;white-space:pre-line;overflow-wrap:anywhere;overflow:hidden;box-shadow:0 5px 16px #122c2824;pointer-events:none;will-change:transform;contain:layout style paint;text-align:left}
+.vb-cursor-tooltip[hidden]{display:none}
+@media(max-width:760px){.vb-cursor-tooltip{font-size:12px;max-width:min(300px,calc(100vw - 24px))}}
+@media(forced-colors:active){.vb-cursor-tooltip{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}}

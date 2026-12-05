@@ -61,6 +61,7 @@ async function confirmPhoto({batchId,estimateMissing=false}){
   if(date.value!==day||currentActor()!==actor||draft.value!==currentDraft||currentDraft.photoId!==photoId||currentDraft.recognition?.requestId!==requestId||currentDraft.appliedBatches.includes(batchId))return;
   for(const estimate of displayedEstimates)currentDraft.recognition.items[Number(estimate.entryId)].aiEstimate=estimate;
   currentDraft.entries.push(...entries);currentDraft.appliedBatches.push(batchId);currentDraft.recognition.confirmed=true;activeAsideTab.value='selected';
+  if(recognition.photoReportId)currentDraft.photoReportIds=[...new Set([...(currentDraft.photoReportIds||[]),recognition.photoReportId])].slice(-16);
  }catch(e){error.value=`未收录食物的 AI 营养估算失败：${e.message}。请核对食物后重试，尚未加入记录。`;}finally{confirmingPhoto.value=false;}
 }
 function save(){if(props.saving||!canSave.value)return;error.value='';if(selected.value.length!==draft.value.entries.length){error.value='请填写每项食物名称，并将克数设为 0.1–5000 克；不需要的项目可删除。';return;}const payload=JSON.parse(JSON.stringify(draft.value));if(Array.isArray(payload.savedEntries)){payload.entries=[...payload.savedEntries,...payload.entries];delete payload.savedEntries;}emit('save',payload);}

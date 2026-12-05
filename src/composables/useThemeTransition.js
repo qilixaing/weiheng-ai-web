@@ -1,7 +1,7 @@
 import {nextTick,onBeforeUnmount} from 'vue';
 
-// Snapshot crossfade includes gradients and translucent glass without animating
-// layout or permanently slowing down the existing hover/focus interactions.
+// Native snapshots are safe for static surfaces. A live WebGL backdrop can be
+// captured between GPU presentations, so apply theme colours directly there.
 export function useThemeTransition(theme){
  let active=null,sequence=0,desired=theme.value;
  function toggleTheme(){
@@ -10,7 +10,7 @@ export function useThemeTransition(theme){
   const target=desired;
   active?.skipTransition();
   const apply=async()=>{if(id!==sequence)return;theme.value=target;await nextTick();};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof document.startViewTransition!=='function'){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof document.startViewTransition!=='function'||document.querySelector?.('.ambient-background[data-renderer="webgl"]')){
    document.documentElement.classList.remove('vb-theme-crossfade');
    void apply();return;
   }

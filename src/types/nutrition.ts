@@ -84,6 +84,7 @@ export interface NutritionProfile {
 }
 
 export interface DailyRecordDraft {
+  photoReportIds?: string[];
   date: string;
   entries: FoodEntryInput[];
   notes?: string;
@@ -91,6 +92,7 @@ export interface DailyRecordDraft {
 }
 
 export interface DailyRecord {
+  photoReportIds?: string[];
   date: string;
   entries: FoodEntry[];
   grams?: Record<string, number>;
