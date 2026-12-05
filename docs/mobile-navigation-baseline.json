@@ -630,7 +630,7 @@
     "src/pages/SubmissionGuidePage.vue": "c1920cde69f83c8681fcf3ad8d293de6b2b98774942c6d284f22e1a02a21cbf7",
     "src/styles/content.css": "d82f7f0680f6eac904460546009d102c96edd09244c78de40142468b578e462f",
     "src/styles/campus.css": "4defa8a1dcce65826d4aa89a350c8020bcc8e2897236a72b9e97019dd9fd43d1",
-    "index.html": "ca1388c416fcc42ea3e2bd01c2da94e072b32d8b7118d1291912b01580faa493"
+    "index.html": "bbf9be251c0b15af7a23cab7b21a8717ce61da28b1412e77d0476674948b0107"
   },
   "desktopSidebar": "<aside class=\"vb-sidebar\">\n    <button class=\"vb-brand\" aria-label=\"维衡 AI 概览\" @click=\"$emit('navigate','overview')\">\n      <span class=\"vb-brand-logo\"><img src=\"/assets/brand-icon-64.png?v=2\" alt=\"\" /></span>\n      <span><strong>维衡 AI</strong><small>让每一餐，更有把握</small></span>\n    </button>\n    <p class=\"vb-nav-caption\">我的营养工作台</p>\n    <nav ref=\"navRoot\" :class=\"{'has-liquid-highlight':liquidReady}\" aria-label=\"主导航\">\n      <span ref=\"highlight\" class=\"vb-nav-liquid\" aria-hidden=\"true\" />\n      <button v-for=\"[key,label,icon] in menu\" :key=\"key\" :class=\"['vb-nav-button',{ 'is-active': active === key }]\" :aria-current=\"active === key ? 'page' : undefined\" @click=\"$emit('navigate',key)\"><AppIcon :name=\"icon\" /><span>{{ label }}</span><span v-if=\"active === key\" class=\"vb-nav-marker\" /></button>\n    </nav>\n    <div class=\"vb-sidebar-bottom\"><AppIcon name=\"lock\" :size=\"17\" /><span>{{ accountUser ? '账号数据同步' : '游客本地保存' }}<small>{{ accountUser ? '文字聊天、档案与记录按账号保存' : '登录可同步文字聊天、档案与记录' }}</small></span><i /></div>\n  </aside>"
 }

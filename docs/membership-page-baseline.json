@@ -16,7 +16,7 @@
   "src/components/AdminTable.vue": "ae782d0806936f8bfd16692559d88b10ca5f031153bab08942b7e316167d5319",
   "src/components/AiReportModal.vue": "36e796d4328722028d1ad259419a486ab8266f6bf466dad7943c48452eaf7a98",
   "src/components/AppIcon.vue": "e213ac9e70f2a2fd349a5b8e6adceaa71dbffe4c00d7e4deba00f8c4a51c8965",
-  "src/components/AppSidebar.vue": "5d87f6f8671f165386eb7cbe811d3e8358998385c185a248ecf1215136e891d2",
+  "src/components/AppSidebar.vue": "916082131e3d0d7265763a6e58ba5912cdcf905dedb953e51bd3f0406a92267e",
   "src/components/ChatMessageExport.vue": "bcb315bc2b512066b96fb3f337386eb97ffc90fd4bf58926be0186d3b9dfefe0",
   "src/components/CreditCostHint.vue": "422ea19cf0a0fc17e10dfd94a33f97dde536ab3dec134e27bf24fd3f3d30d5b9",
   "src/components/DailyIntakeChart.vue": "a58c9d76662a3dbdeb27f21c56fc4fad4da8bac8426d4682d590b73b790f1101",
@@ -42,6 +42,6 @@
   "src/styles/campus.css": "4defa8a1dcce65826d4aa89a350c8020bcc8e2897236a72b9e97019dd9fd43d1",
   "src/styles/content.css": "d82f7f0680f6eac904460546009d102c96edd09244c78de40142468b578e462f",
   "src/App.vue": "76a72bf19b32fca8eeec326ae497d1ef0651b598470c6fffa4a598814ae5d510",
-  "index.html": "ca1388c416fcc42ea3e2bd01c2da94e072b32d8b7118d1291912b01580faa493",
+  "index.html": "bbf9be251c0b15af7a23cab7b21a8717ce61da28b1412e77d0476674948b0107",
   "styles.css": "cdc8f9e6eba54cb3d7b0e5685ce57164586ce647f705516ec439478ed3293882"
 }

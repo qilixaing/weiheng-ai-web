@@ -51,6 +51,7 @@ test('overview carousel renders calculated preview without saving it, changes im
   energy.props.onClick({detail:1,pointerType:'touch'});await nextTick();assert.ok(!all(energy).some(n=>n.props.role==='tooltip'));
   energy.props.onPointerdown({pointerType:'touch'});energy.props.onFocus({target:{matches:()=>false}});energy.props.onClick({detail:1,pointerType:'touch'});await nextTick();assert.ok(all(energy).some(n=>n.props.role==='tooltip'),'first tap remains open when the browser also focuses the target');
   energy.props.onPointerdown({pointerType:'touch'});energy.props.onClick({detail:1,pointerType:'touch'});await nextTick();assert.ok(!all(energy).some(n=>n.props.role==='tooltip'));
+  assert.ok(!all(root).some(n=>n.tag==='button'&&['暂停','播放'].includes(text(n))),'all carousel pause/play buttons are removed');
   assert.equal(carousel().props['aria-roledescription'],'carousel');assert.equal(all(carousel()).filter(n=>n.tag==='article'&&n.props['aria-hidden']==='false').length,1);assert.ok([...intervals.values()].every(t=>t.delay===4200));
   button('下一张营养卡片').props.onClick();await nextTick();assert.ok(text(current()).includes('脂肪'));
   const metric=all(current()).find(el=>el.tag==='button'&&String(el.props.class).includes('lc-value'));metric.props.onClick({detail:1,pointerType:'touch'});await nextTick();assert.ok(all(current()).some(n=>n.props.role==='tooltip'));metric.props.onClick({detail:1,pointerType:'touch'});await nextTick();assert.ok(!all(current()).some(n=>n.props.role==='tooltip'));

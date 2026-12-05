@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {createSecurityHeaders} from '../server/security-headers.mjs';
 
-test('security policy hashes the unchanged boot scripts and only enables HSTS in production',async()=>{
+test('security policy hashes the current boot scripts and only enables HSTS in production',async()=>{
  const original=await readFile(new URL('../index.html',import.meta.url),'utf8'),html=original.replace(/\r\n?/g,'\n');
  const dev=createSecurityHeaders(html),prod=createSecurityHeaders(html,{production:true});
  assert.deepEqual(createSecurityHeaders(original),dev);
@@ -20,7 +20,7 @@ test('security policy hashes the unchanged boot scripts and only enables HSTS in
  for(const rule of ["default-src 'self'","img-src 'self' data:","connect-src 'self'","style-src 'self' 'unsafe-inline'","frame-ancestors 'none'"])assert.ok(csp.includes(rule));
  assert.ok(!csp.includes("'unsafe-eval'"));
  for(const match of html.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi))assert.ok(csp.includes(createHash('sha256').update(match[1]).digest('base64')));
- assert.ok(csp.includes(createHash('sha256').update('location.reload()').digest('base64')));
+ assert.ok(!csp.includes(createHash('sha256').update('location.reload()').digest('base64')));
  for(const tag of ['og:title','og:description','og:image','twitter:card'])assert.ok(html.includes(tag));
 });
 

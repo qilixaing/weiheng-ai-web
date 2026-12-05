@@ -82,11 +82,9 @@ test('other pages and shared styles match the pre-change content hashes',async()
   if(photoFlowChanges.has(path))continue; // These files changed under subsequent authorized photo-flow and homepage requests.
   const raw=await readFile(new URL('../'+path,import.meta.url));
   const content=path==='src/styles/content.css'?Buffer.from(raw.toString().replace(/\/\* narrow-topbar-761-950:start \*\/[\s\S]*?\/\* narrow-topbar-761-950:end \*\//g,'')):raw;
-  // The webpage finishing request adds share metadata; all boot markup and code must still match.
-  const baselineContent=path==='index.html'?Buffer.from(content.toString().replace(/^    <meta (?:property="og:(?:title|description|image|type)"|name="twitter:card")[^\r\n]*\r?\n/gm,'')):content;
-  // HTML newline normalization is permitted; this is the original tracked HTML without share tags.
-  const expected=path==='index.html'?'2f10090c09ffed305782ef1e36cd92e1fe005cc8834b36aa922bdfb5d10dd290':hash;
-  const actual=path==='index.html'?Buffer.from(baselineContent.toString().replace(/\r\n/g,'\n')):baselineContent;
+  // Subsequent authorized boot changes are recorded in the shared baseline.
+  const expected=hash;
+  const actual=path==='index.html'?Buffer.from(content.toString().replace(/\r\n/g,'\n')):content;
   assert.equal(createHash('sha256').update(actual).digest('hex'),expected,path);
  }
 });

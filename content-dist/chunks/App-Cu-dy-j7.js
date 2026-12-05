@@ -1,9 +1,9 @@
 import { r as U, a as H, b as Et, w as fe, o as l, d as s, e, F, f as q, n as ul, g as _e, h as Ge, i as M, j as k, k as lt, t as o, l as ce, m as oe, v as ke, p as T, u as p, q as ze, s as qe, x as Be, y as st, z as it, A as In, B as xe, C as gt, D as Ll, E as Hn, G as dl, H as Bl, I as Vl, J as an, K as ql, L as Gl, M as Wn } from "./vue-runtime-BsJZZWx1.js";
-import { v as Ke, t as Re, F as ue, c as en, r as xt, n as Jl, m as Hl, a as yn, b as jt, A as En, d as cl, e as Ye, f as vl, g as Wt, M as Xe, h as xn, i as Kt, j as jn, _ as V, p as Wl, s as ml, k as Lt, l as Kn, N as Kl, o as tt, q as at, L as pl, u as Yl, w as Qe, C as on, G as bl, x as hn, y as Un, z as Xl, B as rn, P as un, R as Ql, D as dn, E as Zl, H as Yn, I as yt, J as Ot, K as fl, O as Dn, Q as Rn, S as es, T as ts, U as ns, V as ls } from "./useThemeTransition-DI5TUoN4.js";
-import { a as Te, t as gl, b as ss, c as Ce, s as as, d as De, e as os, f as is, g as rs, h as Bt } from "./main-Be4UOi95.js";
-import { i as ht, l as us, a as kn, b as ds, c as cs, r as vs } from "./localDatabase-B857wSC_.js";
-import { _ as Pn, a as ms } from "./IntakeAnalysis-CYCGs0DH.js";
-import { deleteAccountImage as ps, fetchAccountImage as bs, uploadAccountImage as fs } from "./accountMedia-Dh1cP2Tv.js";
+import { v as Ke, t as Re, F as ue, c as en, r as xt, n as Jl, m as Hl, a as yn, b as jt, A as En, d as cl, e as Ye, f as vl, g as Wt, M as Xe, h as xn, i as Kt, j as jn, _ as V, p as Wl, s as ml, k as Lt, l as Kn, N as Kl, o as tt, q as at, L as pl, u as Yl, w as Qe, C as on, G as bl, x as hn, y as Un, z as Xl, B as rn, P as un, R as Ql, D as dn, E as Zl, H as Yn, I as yt, J as Ot, K as fl, O as Dn, Q as Rn, S as es, T as ts, U as ns, V as ls } from "./useThemeTransition-BnROPKK1.js";
+import { a as Te, t as gl, b as ss, c as Ce, s as as, d as De, e as os, f as is, g as rs, h as Bt } from "./main-CIVV_wEB.js";
+import { i as ht, l as us, a as kn, b as ds, c as cs, r as vs } from "./localDatabase-Qsi9IRcd.js";
+import { _ as Pn, a as ms } from "./IntakeAnalysis-erqDGLwb.js";
+import { deleteAccountImage as ps, fetchAccountImage as bs, uploadAccountImage as fs } from "./accountMedia-DHfgDu4V.js";
 function gs(t, a) {
   if (!a || !Ke(a.date) || a.date > Re() || !["breakfast", "lunch", "dinner", "snack", "unspecified"].includes(a.meal) || !Array.isArray(a.items) || !a.items.length || a.items.length > 8) throw new Error("请核对方案日期、餐次和食物列表。");
   const n = String(a.confirmationId || "").slice(0, 100);
@@ -6844,7 +6844,7 @@ const jf = ["data-theme"], Uf = ["inert"], Df = { class: "vb-breadcrumb" }, Rf =
     initialEditor: Boolean
   },
   setup(t) {
-    const a = Gl(() => import("./BackendPage-BtTGhc5G.js")), { state: n, theme: u, nutrition: d, records: i, storageError: r, updateProfile: v, saveRecord: c, clearDraftAfterSave: m, addToDraft: $, addPlanToDraft: P, toggleHabit: f } = Nn(), { toggleTheme: b } = es(u), { reports: g, reportStorageError: y, loadReports: _, latestReport: C, isStale: j, generateReport: L } = Mn();
+    const a = Gl(() => import("./BackendPage-eWFQJILq.js")), { state: n, theme: u, nutrition: d, records: i, storageError: r, updateProfile: v, saveRecord: c, clearDraftAfterSave: m, addToDraft: $, addPlanToDraft: P, toggleHabit: f } = Nn(), { toggleTheme: b } = es(u), { reports: g, reportStorageError: y, loadReports: _, latestReport: C, isStale: j, generateReport: L } = Mn();
     _();
     const G = t, J = H(() => n.flags.includes("孕期或哺乳期") ? { ...n.profile, physiologicalStage: "special" } : n.profile || {}), se = { overview: "/", dietAssistant: "/chat", diary: "/diary", mealplan: "/plan", assessment: "/analysis", food: "/foods", profile: "/profile", about: "/about", membership: "/membership", backend: "/backend" }, z = U(location.pathname === "/" ? G.initialPage ?? be() : be()), K = U(G.initialEditor), ge = U(!1), ve = U(!1), me = U(null), Z = U(null), he = U(null), pe = U(Re()), Ae = U(!1), Ee = U(null), Ie = U(null);
     xf(Ee, Ie, z);

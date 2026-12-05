@@ -15,15 +15,10 @@ function boot(reducedMotion = false) {
   const ring = {style: {}};
   const dot = {style: {}};
   const logo = {style: {}};
-  const retry = {
-    visible: false,
-    classList: {add() { retry.visible = true; }},
-    removeAttribute() {},
-  };
   const screen = {
     style: {},
     querySelector(selector) {
-      return {'.boot-ring-progress': ring, '.boot-dot': dot, '.boot-logo': logo, '.boot-retry': retry}[selector];
+      return {'.boot-ring-progress': ring, '.boot-dot': dot, '.boot-logo': logo}[selector];
     },
     remove() { removed = true; },
   };
@@ -58,7 +53,6 @@ function boot(reducedMotion = false) {
     get progress() { return 1 - Number(ring.style.strokeDashoffset) / 289; },
     get dotProgress() { return Number.parseFloat(dot.style.offsetDistance) / 100; },
     get removed() { return removed; },
-    get retryVisible() { return retry.visible; },
     get pointerEvents() { return screen.style.pointerEvents; },
     get logoAnimation() { return logo.style.animation; },
   };
@@ -89,16 +83,16 @@ for (const [readyAt, expectedProgress] of [[500, 0.23], [1500, 0.68]]) {
   });
 }
 
-test('full ring waits for readiness and retry appears only after five seconds', () => {
+test('full ring waits for readiness without ever showing a reload control', () => {
   const state = boot();
   state.advanceTo(3000);
   assert.equal(state.progress, 1);
   assert.equal(state.removed, false);
-  assert.equal(state.retryVisible, false);
-  state.advanceTo(5000);
-  assert.equal(state.retryVisible, true);
+  state.advanceTo(10000);
+  assert.equal(state.removed, false);
+  assert.doesNotMatch(html, /boot-retry|重新加载|location\.reload/);
   state.ready();
-  state.advanceTo(5140);
+  state.advanceTo(10140);
   assert.equal(state.removed, true);
 });
 
@@ -108,7 +102,6 @@ test('app-ready after the 2.2 second fill fades without replaying the ring', () 
   assert.equal(state.progress, 1);
   state.ready();
   assert.equal(state.progress, 1);
-  assert.equal(state.retryVisible, false);
   state.advanceTo(3140);
   assert.equal(state.removed, true);
 });

@@ -4,13 +4,13 @@ import AppIcon from './AppIcon.vue';
 import '../styles/liquid-carousel.css';
 const props=defineProps({items:{type:Array,default:()=>[]},label:{type:String,required:true}});
 const emit=defineEmits(['view-all']);
-const root=ref(null),active=ref(0),direction=ref(1),bubble=ref(null),reduced=ref(false),paused=ref(false),manual=ref(false);
+const root=ref(null),active=ref(0),direction=ref(1),bubble=ref(null),reduced=ref(false),manual=ref(false);
 const uid=useId();
 let hovered=false,focused=false,interval,resumeTimer,media,touch;
 const visible=computed(()=>props.items.map((item,index)=>({item,index})).filter(({index})=>props.items.length<=3||[active.value,(active.value+1)%props.items.length,(active.value-1+props.items.length)%props.items.length].includes(index)));
 const number=value=>value==null?'—':typeof value==='number'?new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(value):value;
 function stop(){clearInterval(interval);clearTimeout(resumeTimer);}
-function start(){stop();if(!reduced.value&&!paused.value&&!hovered&&!focused&&props.items.length>1)interval=setInterval(()=>go(active.value+1,false),4200);}
+function start(){stop();if(!reduced.value&&!hovered&&!focused&&props.items.length>1)interval=setInterval(()=>go(active.value+1,false),4200);}
 function resume(){stop();if(!hovered&&!focused)resumeTimer=setTimeout(start,1500);}
 function go(index,isManual=true){if(!props.items.length)return;direction.value=index<active.value?-1:1;active.value=(index+props.items.length)%props.items.length;bubble.value=null;manual.value=isManual;if(isManual)start();}
 function enter(){hovered=true;stop();}
@@ -45,7 +45,7 @@ onBeforeUnmount(()=>{stop();media?.removeEventListener('change',motion);document
     </slot>
    </article>
   </div>
-  <div class="lc-controls"><button type="button" class="lc-arrow" aria-label="上一张营养卡片" :disabled="items.length<2" @click="go(active-1)"><AppIcon name="chevron" :size="18" class="lc-left" /></button><div class="lc-dots" aria-label="选择营养卡片"><button v-for="(item,index) in items" :key="item.id" type="button" :aria-label="`查看${item.name}`" :aria-current="index===active?'true':undefined" @click="go(index)"><i /></button></div><button type="button" class="lc-arrow" aria-label="下一张营养卡片" :disabled="items.length<2" @click="go(active+1)"><AppIcon name="chevron" :size="18" /></button><button v-if="!reduced" type="button" class="lc-pause" :aria-pressed="paused" @click="paused=!paused;start()">{{ paused?'播放':'暂停' }}</button></div>
+  <div class="lc-controls"><button type="button" class="lc-arrow" aria-label="上一张营养卡片" :disabled="items.length<2" @click="go(active-1)"><AppIcon name="chevron" :size="18" class="lc-left" /></button><div class="lc-dots" aria-label="选择营养卡片"><button v-for="(item,index) in items" :key="item.id" type="button" :aria-label="`查看${item.name}`" :aria-current="index===active?'true':undefined" @click="go(index)"><i /></button></div><button type="button" class="lc-arrow" aria-label="下一张营养卡片" :disabled="items.length<2" @click="go(active+1)"><AppIcon name="chevron" :size="18" /></button></div>
   <span class="vb-sr-only" :aria-live="manual?'polite':'off'" aria-atomic="true">{{ items[active]?.name }}，第 {{ active+1 }} 张，共 {{ items.length }} 张</span>
  </section>
 </template>

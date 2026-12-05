@@ -28,4 +28,13 @@
  .vb-mobile-more-links>button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;min-width:44px;padding:10px 14px;border:1px solid var(--vb-line);border-radius:12px;background:var(--vb-input);color:var(--vb-ink);font-size:14px;text-align:left}
  .vb-mobile-more-links>button>svg:last-child{margin-left:auto}
  .vb-mobile-more-links>button.is-active,.vb-mobile-more-links>button:hover{background:var(--vb-accent-soft);color:var(--vb-accent)}
+
+ /* Avoid overlapping backdrop surfaces on Android/in-app browser compositors. */
+ .vb-mobile-navigation.is-more-open>.vb-mobile-tabs{visibility:hidden}
+ .vb-app .vb-mobile-more-overlay.vb-feature-overlay{background:rgba(17,39,30,.25);-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;--vb-liquid-fill:linear-gradient(125deg,rgba(221,242,235,.97),rgba(231,244,254,.98))}
+ .vb-app[data-theme="dark"] .vb-mobile-more-overlay.vb-feature-overlay{--vb-liquid-fill:linear-gradient(125deg,rgba(30,58,47,.98),rgba(29,49,61,.99))}
+ .vb-app .vb-mobile-more-overlay>.vb-feature-dialog{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;border-radius:22px 22px 0 0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app .vb-mobile-more-overlay>.vb-feature-dialog>header{position:relative;flex:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app .vb-mobile-more-overlay .vb-feature-dialog-body{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ @media(forced-colors:active){.vb-app .vb-mobile-more-overlay.vb-feature-overlay{background:Canvas;--vb-liquid-fill:Canvas}}
 }
