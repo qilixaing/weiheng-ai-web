@@ -56,6 +56,15 @@ test('overview carousel renders calculated preview without saving it, changes im
   button('下一张营养卡片').props.onClick();await nextTick();assert.ok(text(current()).includes('脂肪'));
   const metric=all(current()).find(el=>el.tag==='button'&&String(el.props.class).includes('lc-value'));metric.props.onClick({detail:1,pointerType:'touch'});await nextTick();assert.ok(all(current()).some(n=>n.props.role==='tooltip'));metric.props.onClick({detail:1,pointerType:'touch'});await nextTick();assert.ok(!all(current()).some(n=>n.props.role==='tooltip'));
   carousel().props.onMouseenter();assert.equal(intervals.size,3);carousel().props.onMouseleave();assert.ok([...timeouts.values()].some(t=>t.delay===1500));
+  const emptyReference=all(root).find(n=>n.props['aria-label']==='能量参考动态图表');
+  const showTrend=()=>all(emptyReference).find(n=>n.props['aria-label']==='查看近 7 日摄入变化');
+  assert.ok(showTrend(),'the seven-day trend remains available without records');
+  showTrend().props.onClick();await nextTick();
+  const emptyTrend=all(emptyReference).find(n=>n.tag==='article'&&n.props['aria-hidden']==='false');
+  assert.match(text(emptyTrend),/近 7 日摄入变化/);assert.match(text(emptyTrend),/0 \/ 7 天有可绘制数据/);
+  assert.match(text(emptyTrend),/近 7 天暂无可绘制的已记录摄入数据/);
+  assert.equal(all(emptyTrend).filter(n=>n.tag==='text').length,7,'empty trend retains all seven date labels');
+  assert.equal(all(emptyTrend).filter(n=>String(n.props.class).includes('od-trend-point')).length,0,'missing records never become zero-valued points');
   const actual={sex:'female',age:35,height:160,weight:55,activity:'light'};profile.value=actual;await nextTick();assert.ok(!text(root).includes('示例档案 175cm'));assert.ok(text(current()).includes(format(calculateNutrition(actual).macros[1].grams)));assert.equal(writes,0);assert.deepEqual(profile.value,actual);
   profileHint().props.onPointerenter({pointerType:'mouse'});await nextTick();assert.match(text(profileHint()),/年龄：35 岁\n身高：160 cm\n体重：55 kg/);profileHint().props.onPointerleave({pointerType:'mouse'});
   for(const m of media){m.matches=true;m.changed();}await nextTick();assert.equal(intervals.size,0);button('下一张营养卡片').props.onClick();await nextTick();assert.ok(text(current()).includes('碳水化合物'));
