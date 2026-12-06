@@ -61,10 +61,10 @@ test('overview carousel renders calculated preview without saving it, changes im
   assert.ok(showTrend(),'the seven-day trend remains available without records');
   showTrend().props.onClick();await nextTick();
   const emptyTrend=all(emptyReference).find(n=>n.tag==='article'&&n.props['aria-hidden']==='false');
-  assert.match(text(emptyTrend),/近 7 日摄入变化/);assert.match(text(emptyTrend),/0 \/ 7 天有可绘制数据/);
-  assert.match(text(emptyTrend),/近 7 天暂无可绘制的已记录摄入数据/);
+  assert.match(text(emptyTrend),/近 7 日摄入变化/);assert.match(text(emptyTrend),/模拟数据，仅供演示/);
+  assert.match(text(emptyTrend),/不代表真实摄入/);assert.doesNotMatch(text(emptyTrend),/暂无数据|不补零|真实记录/);
   assert.equal(all(emptyTrend).filter(n=>n.tag==='text').length,7,'empty trend retains all seven date labels');
-  assert.equal(all(emptyTrend).filter(n=>String(n.props.class).includes('od-trend-point')).length,0,'missing records never become zero-valued points');
+  assert.equal(all(emptyTrend).filter(n=>String(n.props.class).includes('od-trend-point')).length,7,'all seven demo points render without creating saved records');assert.equal(records.value.length,0);assert.equal(writes,0);
   const actual={sex:'female',age:35,height:160,weight:55,activity:'light'};profile.value=actual;await nextTick();assert.ok(!text(root).includes('示例档案 175cm'));assert.ok(text(current()).includes(format(calculateNutrition(actual).macros[1].grams)));assert.equal(writes,0);assert.deepEqual(profile.value,actual);
   profileHint().props.onPointerenter({pointerType:'mouse'});await nextTick();assert.match(text(profileHint()),/年龄：35 岁\n身高：160 cm\n体重：55 kg/);profileHint().props.onPointerleave({pointerType:'mouse'});
   for(const m of media){m.matches=true;m.changed();}await nextTick();assert.equal(intervals.size,0);button('下一张营养卡片').props.onClick();await nextTick();assert.ok(text(current()).includes('碳水化合物'));
@@ -72,6 +72,7 @@ test('overview carousel renders calculated preview without saving it, changes im
   // A synthetic saved-food fixture verifies the SVG point UI without making an AI request.
   records.value=[{date:todayDate(),entries:[{id:'chart-test',foodId:'banana',name:'香蕉',grams:100,source:'catalogue',meal:'lunch',referenceConfirmed:true}]}];await nextTick();
   const reference=all(root).find(n=>n.props['aria-label']==='能量参考动态图表');all(reference).find(n=>n.props['aria-label']==='查看近 7 日摄入变化').props.onClick();await nextTick();
+  assert.equal(all(reference).filter(n=>String(n.props.class).includes('od-trend-point')).length,1,'a real record replaces all demo points instead of mixing them with actual intake');assert.doesNotMatch(text(all(reference).find(n=>n.tag==='article'&&n.props['aria-hidden']==='false')),/模拟数据/);
   const point=all(reference).find(n=>String(n.props.class).includes('od-trend-point'));assert.ok(point);assert.equal(point.tag,'g');assert.equal(point.props.tabindex,'0');
   const hit=point.children.find(n=>n.props.class==='od-trend-hit'),dot=point.children.find(n=>n.props.class==='od-trend-dot');
   assert.equal(Number(hit.props.r),20,'hover target covers the space around the dot');assert.equal(Number(dot.props.r),4,'the resting visual size stays unchanged');
