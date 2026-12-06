@@ -1,7 +1,7 @@
 /** Shared domain types for nutrition records, calculations, and AI reports. */
 
 export type MealId = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'unspecified';
-export type EntrySource = 'photo' | 'manual' | 'catalogue' | 'legacy';
+export type EntrySource = 'photo' | 'manual' | 'catalogue' | 'legacy' | 'voice';
 export type ReportStatus = 'pending' | 'complete' | 'failed' | 'interrupted';
 
 export type NutrientValues = Record<string, number | null | undefined>;

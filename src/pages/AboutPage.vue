@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import {PRODUCT_VERSION} from '../lib/productVersion.js';
 import ModalShell from '../components/ModalShell.vue';
 import { resetLocalAppData } from '../lib/appDataReset.js';
 import { ACCOUNT_STORAGE_NOTE, GUEST_STORAGE_NOTE } from '../lib/privacyPolicy.js';
@@ -35,7 +36,7 @@ async function resetData() {
 <template>
   <div class="vb-page-title">
     <div>
-      <h1>关于维衡 AI</h1>
+      <h1>关于维衡 AI <span class="vb-about-version">{{PRODUCT_VERSION}}</span></h1>
       <p>维衡 AI：面向全年龄段的饮食记录与营养分析工具，帮助用户计算能量、宏量营养素、维生素和矿物质摄入，了解饮食结构，并安排下一餐。</p>
     </div>
     <span class="vb-local-chip"><span class="vb-status-dot" />{{ accountUser ? '账号保存 · AI 按需联网' : '游客本地保存 · AI 按需联网' }}</span>
@@ -69,3 +70,6 @@ async function resetData() {
     <div class="vb-reset-actions"><button class="vb-button vb-button-quiet" :disabled="resetting" @click="confirmReset=false">取消</button><button class="vb-button vb-button-primary" :disabled="resetting" @click="resetData">{{ resetting ? '正在清理…' : '确认清空并重置' }}</button></div>
   </ModalShell>
 </template>
+<style scoped>
+.vb-about-version{display:inline-block;margin-left:6px;padding:4px 9px;border:1px solid var(--vb-line);border-radius:8px;background:var(--vb-accent-soft);color:var(--vb-accent);font-size:12px;font-weight:500;line-height:1.4;vertical-align:middle;letter-spacing:.02em;white-space:nowrap}
+</style>

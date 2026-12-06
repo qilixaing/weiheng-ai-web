@@ -1,3 +1,4 @@
+import {appendConfirmedVoiceRecord,mergeConfirmedVoiceIntoDraft} from '../lib/voiceRecord.js';
 import {appendPlanToDraft} from '../lib/planDraft.js';
 import { appStorage } from '../lib/storageScope.js';
 // @ts-check
@@ -85,6 +86,17 @@ export function useLocalNutrition() {
     try{appStorage.setItem(STORAGE_KEY,JSON.stringify({...state,records:next,calculated:nutrition.value}));}catch{storageError.value='保存未完成：浏览器本地空间不足或禁止存储。请保留此页，调整后重试。';return{ok:false,error:storageError.value};}
     state.records=next;return{ok:true,record:saved};
   }
+  function saveVoiceRecord(payload){
+    if(isAppResetting())return{ok:false,error:'正在重置数据，暂停保存。'};
+    try{
+      const previous=state.records.find(item=>item.date===payload.date);
+      const prepared=appendConfirmedVoiceRecord(previous,payload);
+      if(prepared.duplicate)return{ok:true,duplicate:true,record:previous};
+      const result=saveRecord(prepared.record);if(!result.ok)return result;
+      mergeConfirmedVoiceIntoDraft(state.drafts[payload.date],result.record,prepared.entries);
+      return{...result,duplicate:false};
+    }catch(e){return{ok:false,error:e.message||'语音记录保存失败，请保留当前卡片。'};}
+  }
   /** After a successful save, keep a hidden base so later additions for the same day do not replace saved foods. */
   function clearDraftAfterSave(date,record){
     const draft=ensureDraft(date);if(!draft)return;
@@ -112,6 +124,6 @@ export function useLocalNutrition() {
       const next={...state.drafts,[payload.date]:result.draft};appStorage.setItem(STORAGE_KEY,JSON.stringify({...state,drafts:next,calculated:nutrition.value}));state.drafts=next;return{ok:true,duplicate:false};
     }catch(e){return{ok:false,error:e.message||'方案保存失败，请保留当前页。'};}
   }
-  return { state, theme, nutrition, records, storageError, updateProfile, saveRecord, clearDraftAfterSave, ensureDraft, addToDraft, addPlanToDraft, toggleHabit };
+  return { state, theme, nutrition, records, storageError, updateProfile, saveRecord, saveVoiceRecord, clearDraftAfterSave, ensureDraft, addToDraft, addPlanToDraft, toggleHabit };
 }
 

@@ -21,13 +21,14 @@ import {captureTrialEvent} from './lib/trialParticipation.js';
 import MembershipPage from './pages/MembershipPage.vue';
 import AccountDialog from './components/AccountDialog.vue';
 import ModalShell from './components/ModalShell.vue';
+import VoiceRecordCard from './components/VoiceRecordCard.vue';
 import { accountUser, accountSyncStatus, currentActor, appStorage } from './lib/storageScope.js';
 import {useThemeTransition} from './composables/useThemeTransition.js';
 import {useStickyTopbar} from './composables/useStickyTopbar.js';
 import {refreshCredits} from './lib/creditClient';
 
 const BackendPage=defineAsyncComponent(()=>import('./pages/BackendPage.vue'));
-const {state,theme,nutrition,records,storageError,updateProfile,saveRecord,clearDraftAfterSave,addToDraft,addPlanToDraft,toggleHabit}=useLocalNutrition();
+const {state,theme,nutrition,records,storageError,updateProfile,saveRecord,saveVoiceRecord,clearDraftAfterSave,addToDraft,addPlanToDraft,toggleHabit}=useLocalNutrition();
 const {toggleTheme}=useThemeTransition(theme);
 const {reports,reportStorageError,loadReports,latestReport,isStale,generateReport}=useAiReports();loadReports();
 const launch=defineProps({
@@ -70,6 +71,16 @@ function closeAccount(){accountOpen.value=false;}
 function openHelpSection(id){helpOpen.value=false;navigate('about');nextTick(()=>document.getElementById(id)?.scrollIntoView({block:'start'}));}
 function finishProfile(profile){const error=updateProfile(profile);if(error){notify(error);return;}wizardOpen.value=false;navigate('overview');notify(accountUser.value?'身体档案已保存，账号同步状态可在账号面板查看':'身体档案已保存到当前浏览器');}
 async function analyze(record,force=false){const request=++analysisSequence;analysisError.value='';reportDate.value=record.date;reportId.value='';try{const task=generateReport(record,effectiveProfile.value,{force});await nextTick();const result=await task;if(request===analysisSequence&&reportDate.value===record.date)reportId.value=result?.id||'';}catch(error){if(request===analysisSequence)analysisError.value=error.message||'分析暂时不可用，请重试。';}}
+const voiceRecordCard=ref(null);
+function proposeVoiceRecord(payload){if(payload.actor===currentActor())voiceRecordCard.value=payload;}
+function closeVoiceRecord(){voiceRecordCard.value?.onClose?.();voiceRecordCard.value=null;}
+function savedVoiceRecord(){const pending=voiceRecordCard.value;voiceRecordCard.value=null;pending?.onSaved?.();}
+function confirmVoiceRecord(payload){
+ if(payload.actor!==currentActor()){payload.onResult?.({ok:false,error:'账号已切换，请重新确认记录。'});return;}
+ const result=saveVoiceRecord(payload);
+ if(result.ok){diaryDate.value=payload.date;if(!result.duplicate)captureTrialEvent(currentActor(),'record',{recordDate:payload.date});notify(result.duplicate?'这次语音已经记录，无需重复保存。':'语音记录已写入日记。');}
+ payload.onResult?.(result);
+}
 function saved(draft){if(saving.value)return;saving.value=true;try{const result=saveRecord(draft);if(!result.ok){notify(result.error);return;}captureTrialEvent(currentActor(),'record',{recordDate:result.record.date});diaryDate.value=result.record.date;clearDraftAfterSave(result.record.date,result.record);notify('饮食记录已保存，正在生成 AI 分析');void analyze(result.record);}finally{saving.value=false;}}
 function openAnalysis(date,id){reportDate.value=date;reportId.value=id||'';analysisError.value='';}
 function recordForDate(date){if(validDate(date)&&date<=todayDate())diaryDate.value=date;reportDate.value='';navigate('diary');}
@@ -99,7 +110,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
    <div ref="mainShell" class="vb-main"><header v-if="active!=='backend'" ref="topbar" class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{ titles[active] }}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{ storageLabel }}</span><button class="vb-account-trigger vb-topbar-help" aria-label="使用帮助" @click="helpOpen=true">帮助</button><button class="vb-account-trigger vb-topbar-membership" @click="navigate('membership')">会员</button><button v-if="accountUser?.role==='judge'" class="vb-account-trigger" @click="navigate('backend')">后端管理</button><button class="vb-account-trigger vb-topbar-account" @click="openAccount">{{ accountUser ? '账号' : '登录' }}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
     <main ref="content" class="vb-content" tabindex="-1"><p v-if="storageError||reportStorageError" class="vb-storage-error" role="alert">{{ storageError||reportStorageError }}</p><template v-if="true">
      <!-- Keep the chat page mounted while navigating so an in-flight SSE request survives route changes. -->
-     <AiDietAssistantPage v-show="active==='dietAssistant'" :active="active==='dietAssistant'" :records="state.records" :targets="nutrition" :profile="effectiveProfile" :initial-date="diaryDate" />
+     <AiDietAssistantPage v-show="active==='dietAssistant'" :active="active==='dietAssistant'" :records="state.records" :targets="nutrition" :profile="effectiveProfile" :initial-date="diaryDate" @propose-voice-record="proposeVoiceRecord" @cancel-voice-record="closeVoiceRecord" />
      <OverviewPage v-if="active==='overview'" :profile="effectiveProfile" :nutrition="nutrition" :record-count="records.length" :records="records" :reports="reports" @edit="wizardOpen=true" @navigate="navigate" />
      <AiNutritionAssessmentPage v-if="active==='assessment'" :records="records" :habits="state.habits" :flags="state.flags" :reports="reports" :profile="effectiveProfile" @navigate="navigate" @toggle-habit="toggleHabit" @open-report="openAnalysis" @retry-report="retryAnalysis" @record-date="recordForDate" />
      <DiaryPage v-else-if="active==='diary'" :records="records" :reports="reports" :profile="effectiveProfile" :nutrition="nutrition" :initial-date="diaryDate" :saving="saving" @save="saved" @remove="removeRecord" @analysis="openAnalysis" @browse="navigate('food')" @detail="detailFood=FOOD_BY_ID[$event]" />
@@ -113,6 +124,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
     </template><footer v-if="active!=='backend'" class="vb-footer"><AppIcon name="leaf" :size="14" />维衡 AI · 把健康，放进每一餐<span>营养信息仅供一般参考 · © 2026 维衡 AI 版权所有</span></footer></main>
    </div>
   </div>
+  <VoiceRecordCard v-if="voiceRecordCard" :transcript="voiceRecordCard.transcript" :date="voiceRecordCard.date" @close="closeVoiceRecord" @confirm="confirmVoiceRecord" @saved="savedVoiceRecord" />
   <ProfileWizard v-if="wizardOpen" :profile="state.profile" @complete="finishProfile" @close="wizardOpen=false" @login="openAccount" />
   <AccountDialog v-if="accountOpen" @close="closeAccount" />
   <FoodDetailModal v-if="detailFood" :food-id="detailFood.key" @close="detailFood=null" @add="addFood" />

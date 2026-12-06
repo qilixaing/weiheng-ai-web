@@ -1,6 +1,6 @@
 {
-  "src/pages/AboutPage.vue": "d5a3b68cdf421cf767f13afbe610c2937cfd0a09260cc90951671aa15fc545bf",
-  "src/pages/AiDietAssistantPage.vue": "fb3a6f7562fa99c9cb9f86314395dacaa1847509a4b801cadbdb73241355d74c",
+  "src/pages/AboutPage.vue": "e7e044212a9daa1cd9ab5bc4c2c4692ed3f3c3c078eb2fe5eaa4aabbb7247368",
+  "src/pages/AiDietAssistantPage.vue": "b25140a865777b0c95d4fc6adae579006498a112092b54b43b6b5a1a0136bc53",
   "src/pages/AiNutritionAssessmentPage.vue": "f5a6d0bdd48286146236d2aed59f5cd8680619a801e7e58306783119c95346a9",
   "src/pages/AssessmentPage.vue": "503ed44e320ac20c56ede62f46a4b52b6d17ea0b589c5b80968e9227b3fa1d7e",
   "src/pages/BackendPage.vue": "965c2137324f2bb8e4a74cef11f968aa5cffa05269cd88e32bc94542732cf5b4",
@@ -15,7 +15,7 @@
   "src/components/AccountDialog.vue": "c5d2c64d4c92bec74708fcbdbfefbb062e2511e23869edf252a86dbd65ef414d",
   "src/components/AdminTable.vue": "ae782d0806936f8bfd16692559d88b10ca5f031153bab08942b7e316167d5319",
   "src/components/AiReportModal.vue": "36e796d4328722028d1ad259419a486ab8266f6bf466dad7943c48452eaf7a98",
-  "src/components/AppIcon.vue": "e213ac9e70f2a2fd349a5b8e6adceaa71dbffe4c00d7e4deba00f8c4a51c8965",
+  "src/components/AppIcon.vue": "a5ff9cc89ec6763c6a9dda9979a50526f6949a28f66bcee25a228f68c0d103b6",
   "src/components/AppSidebar.vue": "916082131e3d0d7265763a6e58ba5912cdcf905dedb953e51bd3f0406a92267e",
   "src/components/ChatMessageExport.vue": "bcb315bc2b512066b96fb3f337386eb97ffc90fd4bf58926be0186d3b9dfefe0",
   "src/components/CreditCostHint.vue": "44a1812ca993136e942ad431f88cf7b5f9e0e0259f57d144932079d341c5ce9c",
@@ -28,7 +28,7 @@
   "src/components/FoodImage.vue": "1fd36bbfe5d8dd3d0ce31490f3baedb71905df7add95bea6afdebd378b094f85",
   "src/components/FoodNutritionEstimate.vue": "9ade94945b2dfc9a9176a80bd39cdc41d2b258a8be2e99a3913a139cd3b5d230",
   "src/components/IntakeAnalysis.vue": "1f1fc28079e813ab31f14091100ae4cd036bda89a8a2b9eef7df7af5a6d1ca85",
-  "src/components/MealPlanningAgent.vue": "e590a696ec317d2271cbff55e81cb3bc1ae16b6ed538ba51a5b68e8c248534f8",
+  "src/components/MealPlanningAgent.vue": "f659352e4088da1160c211f5ae3e5ee1c18476b5a9a522f43e059b679abd2d90",
   "src/components/ModalShell.vue": "e0b8c41de3f0cc4f1c807085286d253ee067904e1b9264f75c0f82bed90370b9",
   "src/components/NumberRuler.vue": "84578499a73862ce39a36e1637d76481ddbf04dffd3939b4d8399884181a0647",
   "src/components/NutrientSummary.vue": "74a8fe663925979a6d8cf2b311b07ededbf5bba4d5447bef5d6c2fca5f04544a",
@@ -41,7 +41,7 @@
   "src/components/TrialParticipationPanel.vue": "7a9c016fa04cb2dc3032b1ece3af3b68991f8831d69f85409c9eba55839bd002",
   "src/styles/campus.css": "4defa8a1dcce65826d4aa89a350c8020bcc8e2897236a72b9e97019dd9fd43d1",
   "src/styles/content.css": "d82f7f0680f6eac904460546009d102c96edd09244c78de40142468b578e462f",
-  "src/App.vue": "76a72bf19b32fca8eeec326ae497d1ef0651b598470c6fffa4a598814ae5d510",
-  "index.html": "bbf9be251c0b15af7a23cab7b21a8717ce61da28b1412e77d0476674948b0107",
+  "src/App.vue": "fb1557e2bcb50e1e78e591ea28cde6162ed51515066b0b30e854926ad8fed7b4",
+  "index.html": "35d2346b33dc9a255f25b8cfa8bb9c5948ad6e9853bff460991c26edafbc9961",
   "styles.css": "cdc8f9e6eba54cb3d7b0e5685ce57164586ce647f705516ec439478ed3293882"
 }

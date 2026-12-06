@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { appStorage, accountUser, chatSyncStatus, clearSyncedChat, syncChat } from '../lib/storageScope.js';
+import { appStorage, accountUser, currentActor, chatSyncStatus, clearSyncedChat, syncChat } from '../lib/storageScope.js';
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import AppIcon from '../components/AppIcon.vue';
+import SpeechPlayback from '../components/SpeechPlayback.vue';
+import {stopSpeechOutput} from '../lib/speechOutput.js';
 import CreditCostHint from '../components/CreditCostHint.vue';
 import {insufficientCredits} from '../lib/creditClient';
+import {createSpeechInput,appendSpeechDraft} from '../lib/speechInput.js';
 import ChatMessageExport from '../components/ChatMessageExport.vue';
 import SafeMarkdown from '../components/SafeMarkdown.js';
 import {useChatScroll} from '../composables/useChatScroll';
@@ -56,6 +59,7 @@ const props = withDefaults(defineProps<{
   initialDate: '',
 });
 
+const emit=defineEmits(['propose-voice-record','cancel-voice-record']);
 const STORAGE_KEY = 'weiheng.ai-diet-chat.v1';
 const QUICK_QUESTIONS = [
   '分析今天已记录的营养摄入，并说明数据完整性。',
@@ -559,8 +563,30 @@ async function sendQuestion(rawQuestion: string, retryAssistantId?: string, atta
   }
 }
 
+const voiceRecordTranscript=ref(''),voiceDraftBefore=ref(''),voiceDraftAfter=ref('');
+function recordVoiceDraft():void{
+ if(!props.active||voiceBusy.value||!draft.value.trim())return;
+ voiceDraftBefore.value='';voiceDraftAfter.value=draft.value;voiceRecordTranscript.value=draft.value;
+ emit('propose-voice-record',{transcript:draft.value,date:date.value,actor:currentActor(),onSaved:voiceRecordSaved,onClose:()=>{voiceRecordTranscript.value='';}});
+}
+function voiceRecordSaved():void{if(draft.value===voiceDraftAfter.value)draft.value=voiceDraftBefore.value;voiceRecordTranscript.value='';voiceState.value.message='语音食物已保存，可在饮食记录中查看。';notice.value='已确认写入饮食日记。';}
+const voiceState=ref({phase:'idle',interim:'',message:'',error:false});
+const voiceBusy=computed(()=>voiceState.value.phase!=='idle');
+const voiceInput=createSpeechInput({host:window,onState:value=>{voiceState.value=value;},onTranscript:text=>{
+ if(!props.active)return;
+ const next=appendSpeechDraft(draft.value,text);draft.value=next.text;
+ if(next.truncated){voiceInput.cancel();notice.value='输入已达到 1200 字上限，请编辑后发送。';}
+}});
+function warmVoice():void{if(props.active)void fetch('/api/speech/status',{credentials:'same-origin'}).catch(()=>{});}
+watch(()=>props.active,warmVoice,{immediate:true});
+function toggleVoice():void{if(voiceBusy.value)voiceInput.stop();else{stopSpeechOutput();voiceInput.start();}}
+function pauseVoiceOnHide():void{if(document.hidden)voiceInput.cancel();}
+watch([()=>props.active,()=>currentThread.value?.id,date,currentActor],()=>{voiceInput.cancel();voiceRecordTranscript.value='';emit('cancel-voice-record');stopSpeechOutput();});
+onMounted(()=>{document.addEventListener('visibilitychange',pauseVoiceOnHide);window.addEventListener('pagehide',voiceInput.cancel);});
+onBeforeUnmount(()=>{voiceInput.dispose();document.removeEventListener('visibilitychange',pauseVoiceOnHide);window.removeEventListener('pagehide',voiceInput.cancel);});
+
 function submit(): void {
-  if(insufficientCredits('chat'))return;
+  if(voiceBusy.value||insufficientCredits('chat'))return;
   const question = draft.value.trim();
   if ((!question && !hasReadyAttachment.value) || question.length > 1200) return;
   const attachments = takeReadyAttachments();
@@ -696,6 +722,7 @@ function clearLocalHistory(): void {
                 </li>
               </ol>
             </details>
+            <SpeechPlayback v-if="message.role==='assistant'&&message.status==='complete'&&message.content.trim()" :text="message.content" :active="active" />
             <small v-if="message.status === 'complete'" class="vb-simple-message-meta">
               {{ formatMessageTime(message.createdAt) }}<template v-if="message.role === 'assistant'"> · {{ aiDisplayName(message.model) }}</template>
             </small>
@@ -740,9 +767,15 @@ function clearLocalHistory(): void {
               <CreditCostHint kind="chat" />
               <span>Enter 发送 · Shift+Enter 换行</span>
             </div>
-            <button type="button" class="vb-button vb-button-primary vb-simple-send" :disabled="insufficientCredits('chat')||(!draft.trim()&&!hasReadyAttachment)" @click="submit()"><AppIcon name="arrow" :size="16" />{{ sending ? '打断并发送' : '发送' }}</button>
+            <div class="vb-chat-send-actions">
+              <button v-if="draft.trim()" type="button" class="vb-chat-voice-button vb-voice-record-open" aria-label="识别食物" :disabled="voiceBusy" title="从输入框文字识别食物，核对后再写入日记" @click="recordVoiceDraft"><AppIcon name="bowl" :size="18" /><span>识别食物</span></button>
+              <button type="button" class="vb-chat-voice-button" :class="{'is-listening':voiceBusy}" :aria-label="voiceBusy?'停止语音输入':'语音输入'" :aria-pressed="voiceBusy" aria-describedby="vb-voice-help" :disabled="voiceState.phase==='stopping'||(!voiceBusy&&draft.length>=1200)" title="云端中英语音识别：支持英文和数字，停止录音后转写，核对并点击发送" @click="toggleVoice"><AppIcon :name="voiceBusy?'stop':'microphone'" :size="18" /><span>{{voiceBusy?'停止':'语音'}}</span></button>
+              <button type="button" class="vb-button vb-button-primary vb-simple-send" :disabled="voiceBusy||insufficientCredits('chat')||(!draft.trim()&&!hasReadyAttachment)" @click="submit()"><AppIcon name="arrow" :size="16" />{{ sending ? '打断并发送' : '发送' }}</button>
+            </div>
           </div>
         </div>
+        <p id="vb-voice-help" class="vb-voice-help">停止后上传录音至本站服务器识别，不保存录音；文字核对后可点击“识别食物”，确认后才写入日记。</p>
+        <p v-if="voiceState.message||voiceState.interim" class="vb-voice-status" :class="{'is-error':voiceState.error}" :role="voiceState.error?'alert':'status'" aria-live="polite">{{voiceState.interim||voiceState.message}}</p>
         <p v-if="accountUser && chatSyncStatus === 'error'" class="vb-simple-notice" role="alert">聊天同步暂时失败，本机记录已保留，将自动重试。</p>
         <p v-if="storageError || notice" class="vb-simple-notice" :role="storageError ? 'alert' : 'status'">{{ storageError || notice }}</p>
         <div class="vb-simple-footnote">
@@ -853,6 +886,17 @@ summary::-webkit-details-marker { display: none; }
 .vb-simple-editor textarea { display: block; width: 100%; min-height: 54px; max-height: 160px; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; color: var(--vb-ink); resize: vertical; font: inherit; font-size: 14px; line-height: 1.8; }
 .vb-simple-editor textarea:focus-visible { outline: none; }
 .vb-simple-editor-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 7px; }
+.vb-chat-input-tools{flex-wrap:wrap;min-width:0}
+.vb-chat-attach-button,.vb-chat-search-toggle{flex-shrink:0;white-space:nowrap}
+.vb-chat-send-actions{display:flex;align-items:center;gap:8px;flex:none}
+.vb-chat-send-actions .vb-simple-send{min-height:44px}
+.vb-chat-voice-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:8px 11px;border:1px solid var(--vb-line);border-radius:12px;background:var(--vb-accent-soft);color:var(--vb-accent);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background 160ms,border-color 160ms}
+.vb-chat-voice-button:hover{border-color:var(--vb-sage)}
+.vb-chat-voice-button:focus-visible{outline:2px solid var(--vb-accent);outline-offset:3px}
+.vb-chat-voice-button.is-listening{background:var(--vb-accent);color:#fff;border-color:var(--vb-accent)}
+.vb-chat-voice-button:disabled{opacity:.55;cursor:default}
+.vb-voice-help,.vb-voice-status{margin:7px 2px 0;color:var(--vb-muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.vb-voice-status.is-error{color:var(--vb-danger)}
 .vb-simple-editor-bottom > span { color: var(--vb-faint); font-size: 10px; }
 .vb-chat-file-input { display: none; }
 .vb-chat-input-tools { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -915,10 +959,15 @@ summary::-webkit-details-marker { display: none; }
   .vb-simple-thread { gap: 24px; padding-top: 2px; }
   .vb-simple-text { font-size: 13px; }
 }
+@media(max-width:360px){.vb-chat-voice-button>span{display:none}}
 @media (max-width: 580px) {
+  .vb-simple-editor-bottom:has(.vb-voice-record-open){flex-wrap:wrap}
+  .vb-simple-editor-bottom:has(.vb-voice-record-open) .vb-chat-send-actions{margin-left:auto}
   .vb-chat-input-tools > span:not(.is-credit-short) { display: none; }
   .vb-chat-input-tools:has(> .is-credit-short) { flex-wrap: wrap; flex: 1; }
   .vb-chat-input-tools > .is-credit-short { flex-basis: 100%; font-size: 11px; line-height: 1.5; }
+  .vb-chat-send-actions{gap:6px}
+  .vb-chat-voice-button{padding:6px 8px;font-size:11px}
   .vb-chat-draft-attachments { max-height: 100px; }
   .vb-chat-file strong { max-width: 170px; }
   .vb-simple-header { flex-wrap: wrap; gap: 12px; padding: 16px 18px; }

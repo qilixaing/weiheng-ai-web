@@ -46,6 +46,15 @@ test('all seven workspace routes refresh through the real HTTP server with secur
   }
  }
  assert.equal((await fetch(base+'/backend')).status,404);
+ // Recognition model/runtime are server-only; there is no client model download.
+ assert.equal((await fetch(base+'/assets/speech/vosk-cn-0.22.tar.gz',{method:'HEAD'})).status,404);
+ assert.equal((await fetch(base+'/server/models/vosk-cn-0.22.tar.gz',{method:'HEAD'})).status,404);
+ assert.ok(!(await fetch(base+'/chat')).headers.get('content-security-policy').includes("'unsafe-eval'"));
+ assert.equal((await fetch(base+'/api/speech/transcribe',{method:'GET'})).status,405);
+ const invalidAudio=await fetch(base+'/api/speech/transcribe',{method:'POST',headers:{'Content-Type':'audio/wav'},body:'bad wav'});
+ assert.equal(invalidAudio.status,400);
+ const foreignAudio=await fetch(base+'/api/speech/transcribe',{method:'POST',headers:{'Content-Type':'audio/wav',Origin:'https://different-site.test'},body:'bad wav'});
+ assert.equal(foreignAudio.status,403);
  assert.equal((await fetch(base+'/api/admin/overview')).status,401);
  for(const path of ['/data/vitabalance.sqlite','/data%5cvitabalance.sqlite','/node_modules/vue/package.json','/scripts/evidence-session.mjs','/docs/trial-record-submitted-original.csv','/docs/trial-submission-review.json','/.env','/server%5cmembership.mjs'])assert.equal((await fetch(base+path)).status,404,path);
 });

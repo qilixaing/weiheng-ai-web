@@ -19,6 +19,7 @@ import { createMediaStore } from './server/media-store.mjs';
 import { createAdminApi } from './server/admin-api.mjs';
 import { createAdminTelemetry } from './server/admin-telemetry.mjs';
 import {createPhotoReportBilling} from './server/photo-report-billing.mjs';
+import {createSpeechService,SpeechError} from './server/speech-service.mjs';
 import { createWechatPay, WECHAT_NOTIFY_PATH } from './server/wechat-pay.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -43,6 +44,7 @@ const dataDirectory = process.env.VITABALANCE_DATA_DIR || join(root, 'data');
 const auth = new AuthStore(root, dataDirectory, { judgeEmails });
 const membership = new MembershipService(auth.db);
 const photoReports=createPhotoReportBilling(auth.db);
+const speech=createSpeechService({modelPath:process.env.SPEECH_MODEL_DIR||join(dataDirectory,'speech-models','sensevoice-2024-07-17')});
 const wechatPay = createWechatPay({db:auth.db,membership});
 const media = createMediaStore(auth.db);
 if(localTestEnabled)auth.ensureLocalTestAccount(localTestEmail,localTestPassword);
@@ -157,6 +159,26 @@ createServer(async(req,res)=>{
   const canChangeSession=['/api/auth/login','/api/auth/register','/api/auth/logout'].includes(pathname);
   if((pathname.startsWith('/api/')||pathname==='/mcp')&&!canChangeSession&&resolveUser(req)?.disabled)return json(res,403,{error:'账号已禁用。'});
   if(pathname.startsWith('/api/')&&['POST','PUT','DELETE'].includes(req.method)&&!originAllowed(req))return json(res,403,{error:'请求来源校验失败，请刷新页面后重试。'});
+  if(pathname==='/api/speech/status'&&req.method==='GET'){
+    void speech.warm().catch(()=>{});
+    return json(res,200,speech.status());
+  }
+  if(pathname==='/api/speech/transcribe'){
+    if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
+    if(publicAiRateLimited(req,12))return json(res,429,{error:'语音输入过于频繁，请稍后重试。'});
+    if(!/^audio\/wav(?:;|$)/i.test(String(req.headers['content-type']||'')))return json(res,415,{error:'请重新使用语音按钮录音。'});
+    const controller=new AbortController();
+    const cancel=()=>{if(!res.writableEnded)controller.abort();};res.on('close',cancel);
+    try{
+      const chunks=[];let size=0;const maxBytes=44+48000*2*61;
+      if(Number(req.headers['content-length'])>maxBytes)throw new SpeechError(413,'录音过大，请分段输入。');
+      for await(const chunk of req){size+=chunk.length;if(size>maxBytes)throw new SpeechError(413,'录音过大，请分段输入。');chunks.push(chunk);}
+      const text=await speech.transcribe(Buffer.concat(chunks),{signal:controller.signal});
+      if(!res.destroyed)return json(res,200,{text});
+    }catch(error){if(!res.destroyed)return json(res,error instanceof SpeechError?error.status:503,{error:error instanceof SpeechError?error.message:'语音服务暂时不可用，请稍后重试。'});}
+    finally{res.off('close',cancel);}
+    return;
+  }
   if(pathname==='/api/membership'&&req.method==='GET'){
     const user=resolveUser(req);
     const guestActor=user?null:guestIdentity(req,res);

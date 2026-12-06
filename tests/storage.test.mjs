@@ -42,3 +42,14 @@ test('failed save retains current photo and confirmed recognition',()=>{
  try{const result=store.saveRecord(draft);assert.equal(result.ok,false);assert.equal(draft.photoId,'unsaved-photo');assert.equal(draft.recognition.confirmed,true);assert.equal(draft.entries.length,1);assert.ok(!store.state.records.some(r=>r.date===draft.date));}
  finally{failWrite=false;}
 });
+
+test('voice write requires confirmation call, is idempotent, and failed storage keeps both record and draft unchanged',()=>{
+ const store=useLocalNutrition(),date='2026-11-29',confirmationId='22222222-2222-4222-8222-222222222222';
+ store.saveRecord({date,entries:[{id:'base',foodId:'banana',grams:100}]});const draft=store.ensureDraft(date);draft.entries.push({id:'pending',name:'未保存',grams:20});
+ const input={confirmationId,date,meal:'lunch',items:[{name:'鸡腿',grams:100,estimated:true}]};
+ assert.equal(store.state.records.find(x=>x.date===date).entries.length,1);
+ failWrite=true;assert.equal(store.saveVoiceRecord(input).ok,false);failWrite=false;
+ assert.equal(store.state.records.find(x=>x.date===date).entries.length,1);assert.equal(draft.entries.length,2);
+ assert.equal(store.saveVoiceRecord(input).ok,true);assert.equal(store.state.records.find(x=>x.date===date).entries.length,2);assert.equal(draft.entries.find(x=>x.id==='pending').name,'未保存');
+ assert.equal(store.saveVoiceRecord(input).duplicate,true);assert.equal(store.state.records.find(x=>x.date===date).entries.length,2);
+});

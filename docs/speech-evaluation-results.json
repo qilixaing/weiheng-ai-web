@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-06T07:53:24.994Z",
+  "method": "忽略标点、空格与大小写；另报告数字归一化 CER；TTS 不计入真人准确率",
+  "audioVerifiedCount": 0,
+  "results": [
+    {
+      "id": "S1",
+      "dialect": "普通话",
+      "audioSeconds": 1.06,
+      "roundTripMs": 419,
+      "reference": "记录一碗米饭",
+      "hypothesis": "记录一碗米饭。",
+      "audioPath": null,
+      "audioType": "human",
+      "reportedBy": "用户提供，原始录音及计时未复测",
+      "reportedCER": 0,
+      "correction": "无需改字；仅补标点或数字规范化。",
+      "audioVerified": false,
+      "latencyVerified": false,
+      "raw": {
+        "referenceCharacters": 6,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      },
+      "normalized": {
+        "referenceCharacters": 6,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      }
+    },
+    {
+      "id": "S2",
+      "dialect": "普通话",
+      "audioSeconds": 1.67,
+      "roundTripMs": 465,
+      "reference": "中午吃了两个鸡蛋一杯牛奶",
+      "hypothesis": "中午吃了两个鸡蛋，一杯牛奶。",
+      "audioPath": null,
+      "audioType": "human",
+      "reportedBy": "用户提供，原始录音及计时未复测",
+      "reportedCER": 0,
+      "correction": "无需改字；仅补标点或数字规范化。",
+      "audioVerified": false,
+      "latencyVerified": false,
+      "raw": {
+        "referenceCharacters": 12,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      },
+      "normalized": {
+        "referenceCharacters": 12,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      }
+    },
+    {
+      "id": "S3",
+      "dialect": "普通话",
+      "audioSeconds": 2.9,
+      "roundTripMs": 835,
+      "reference": "今天晚饭是半碗米饭清炒西兰花和一块红烧排骨",
+      "hypothesis": "今天晚饭是半碗米饭，清炒西兰花和一块红烧排骨。",
+      "audioPath": null,
+      "audioType": "human",
+      "reportedBy": "用户提供，原始录音及计时未复测",
+      "reportedCER": 0,
+      "correction": "无需改字；仅补标点或数字规范化。",
+      "audioVerified": false,
+      "latencyVerified": false,
+      "raw": {
+        "referenceCharacters": 21,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      },
+      "normalized": {
+        "referenceCharacters": 21,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      }
+    },
+    {
+      "id": "S4",
+      "dialect": "重庆口音（用户标注）",
+      "audioSeconds": 4.13,
+      "roundTripMs": 1515,
+      "reference": "我每天早上跑八公里训练晚上想吃点高蛋白的帮我看一下今天蛋白质够不够",
+      "hypothesis": "我每天早上跑8公里训练，晚上想吃点高蛋白的，帮我看一下今天蛋白质够不够。",
+      "audioPath": null,
+      "audioType": "human",
+      "reportedBy": "用户提供，原始录音及计时未复测",
+      "reportedCER": 0,
+      "correction": "无需改字；仅补标点或数字规范化。",
+      "audioVerified": false,
+      "latencyVerified": false,
+      "raw": {
+        "referenceCharacters": 33,
+        "errors": 1,
+        "cer": 0.030303030303030304,
+        "edits": [
+          {
+            "type": "substitution",
+            "reference": "八",
+            "hypothesis": "8",
+            "at": 7
+          }
+        ]
+      },
+      "normalized": {
+        "referenceCharacters": 33,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      }
+    },
+    {
+      "id": "S5",
+      "dialect": "重庆口音（用户标注）",
+      "audioSeconds": 4.87,
+      "roundTripMs": 1788,
+      "reference": "最近在准备马拉松比赛想按碳水负荷的方式安排赛前三天的饮食同时控制体重不要掉肌肉",
+      "hypothesis": "最近在准备马拉松比赛，想按碳水负荷的方式安排赛前三天的饮食同时控制体重，不要掉肌肉。",
+      "audioPath": null,
+      "audioType": "human",
+      "reportedBy": "用户提供，原始录音及计时未复测",
+      "reportedCER": 0,
+      "correction": "用户确认：录音和识别均为“赛前三天”；先前表格是评测文本录入笔误，非 ASR 修正。",
+      "previousReportedHypothesis": "最近在准备马拉松比赛，想按碳水负荷的方式安排在前三天的饮食同时控制体重，不要掉肌肉。",
+      "reportRevisionConfirmed": true,
+      "audioVerified": false,
+      "latencyVerified": false,
+      "raw": {
+        "referenceCharacters": 39,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      },
+      "normalized": {
+        "referenceCharacters": 39,
+        "errors": 0,
+        "cer": 0,
+        "edits": []
+      }
+    }
+  ]
+}

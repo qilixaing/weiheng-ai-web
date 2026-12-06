@@ -1,0 +1,31 @@
+{
+  "engine": "SenseVoiceSmall INT8",
+  "environment": "local server, synthetic test audio",
+  "results": [
+    {
+      "file": "speech-zh",
+      "text": "今天中午吃了二两米饭，一个鸡腿。",
+      "ms": 167
+    },
+    {
+      "file": "speech-en-numbers",
+      "text": "Hello, my number is 12345 I ate two eggs and 120 grams of rice.",
+      "ms": 282
+    },
+    {
+      "file": "speech-zh-numbers",
+      "text": "今天午饭吃了120克米饭，两个鸡蛋，喝了250毫升牛奶。",
+      "ms": 252
+    },
+    {
+      "file": "speech-mixed",
+      "text": "hello hello,你好，今天吃了120克，rice two eggs喝了250毫升milk.",
+      "ms": 390
+    },
+    {
+      "file": "speech-vitamins",
+      "text": "Vitamin B12 Vitamin D3 250 millili of milk.",
+      "ms": 221
+    }
+  ]
+}
