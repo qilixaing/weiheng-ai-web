@@ -916,7 +916,9 @@ summary::-webkit-details-marker { display: none; }
   .vb-simple-text { font-size: 13px; }
 }
 @media (max-width: 580px) {
-  .vb-chat-input-tools > span { display: none; }
+  .vb-chat-input-tools > span:not(.is-credit-short) { display: none; }
+  .vb-chat-input-tools:has(> .is-credit-short) { flex-wrap: wrap; flex: 1; }
+  .vb-chat-input-tools > .is-credit-short { flex-basis: 100%; font-size: 11px; line-height: 1.5; }
   .vb-chat-draft-attachments { max-height: 100px; }
   .vb-chat-file strong { max-width: 170px; }
   .vb-simple-header { flex-wrap: wrap; gap: 12px; padding: 16px 18px; }

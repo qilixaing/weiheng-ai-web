@@ -9,7 +9,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {GUEST_PHOTO_TRIALS,CREDIT_COSTS,DAILY_CREDITS} from '../src/lib/membershipRules.js';
+import {GUEST_PHOTO_TRIALS,CREDIT_COSTS,GUEST_DAILY_CREDITS} from '../src/lib/membershipRules.js';
 import {missingPhotoNutrition,photoNutritionEntries} from '../src/lib/photoEstimation.js';
 
 test('real HTTP photo pipeline includes nutrition, uses two free trials, charges once, caches retries and refunds failures',async t=>{
@@ -42,7 +42,7 @@ test('real HTTP photo pipeline includes nutrition, uses two free trials, charges
  failing=false;assert.equal((await report(second.body,'retry-failed-report')).status,200);assert.equal((await snapshot()).balance,0);
  const refused=await post('paid-without-credits');assert.equal(refused.status,429);assert.equal(refused.body.cost,CREDIT_COSTS.photo);
  await fetch(base+'/api/membership/claim',{method:'POST',headers:{cookie}});
- const paid=await post('paid');assert.equal(paid.status,200);let state=await snapshot();assert.equal(state.balance,DAILY_CREDITS-CREDIT_COSTS.photo);assert.equal(state.ledger.filter(l=>l.reason==='photo').length,1);
+ const paid=await post('paid');assert.equal(paid.status,200);let state=await snapshot();assert.equal(state.balance,GUEST_DAILY_CREDITS-CREDIT_COSTS.photo);assert.equal(state.ledger.filter(l=>l.reason==='photo').length,1);
  assert.equal((await report(paid.body,'paid-included-report')).status,200);assert.equal((await snapshot()).ledger.filter(l=>l.reason==='chat').length,0,'report must not charge another chat fee');
  assert.equal((await post('paid')).status,200);state=await snapshot();assert.equal(state.ledger.filter(l=>l.reason==='photo').length,1);
  // A fresh guest's failed complete operation restores the free allowance.
@@ -56,5 +56,5 @@ test('real HTTP photo pipeline includes nutrition, uses two free trials, charges
  }
  await fetch(base+'/api/membership/claim',{method:'POST',headers:{cookie:other}});failing='nutrition';
  const failedNutrition=await fetch(base+'/api/ai/recognize',{method:'POST',headers:{cookie:other,'Content-Type':'application/json'},body:JSON.stringify({image,requestId:'paid-nutrition-failure',includeNutrition:true})});assert.equal(failedNutrition.status,502);await failedNutrition.json();
- const refunded=await(await fetch(base+'/api/membership',{headers:{cookie:other}})).json();assert.equal(refunded.balance,DAILY_CREDITS);assert.equal(refunded.ledger.filter(l=>l.reason==='refund').length,1);
+ const refunded=await(await fetch(base+'/api/membership',{headers:{cookie:other}})).json();assert.equal(refunded.balance,GUEST_DAILY_CREDITS);assert.equal(refunded.ledger.filter(l=>l.reason==='refund').length,1);
 });

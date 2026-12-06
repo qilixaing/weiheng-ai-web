@@ -1,6 +1,6 @@
 {
   "src/pages/AboutPage.vue": "d5a3b68cdf421cf767f13afbe610c2937cfd0a09260cc90951671aa15fc545bf",
-  "src/pages/AiDietAssistantPage.vue": "4f1b7c8435699f1fb828eedf0a088a5c842d9835f3bb88c4dbb8cbd31cf1bff0",
+  "src/pages/AiDietAssistantPage.vue": "fb3a6f7562fa99c9cb9f86314395dacaa1847509a4b801cadbdb73241355d74c",
   "src/pages/AiNutritionAssessmentPage.vue": "f5a6d0bdd48286146236d2aed59f5cd8680619a801e7e58306783119c95346a9",
   "src/pages/AssessmentPage.vue": "503ed44e320ac20c56ede62f46a4b52b6d17ea0b589c5b80968e9227b3fa1d7e",
   "src/pages/BackendPage.vue": "965c2137324f2bb8e4a74cef11f968aa5cffa05269cd88e32bc94542732cf5b4",
@@ -18,7 +18,7 @@
   "src/components/AppIcon.vue": "e213ac9e70f2a2fd349a5b8e6adceaa71dbffe4c00d7e4deba00f8c4a51c8965",
   "src/components/AppSidebar.vue": "916082131e3d0d7265763a6e58ba5912cdcf905dedb953e51bd3f0406a92267e",
   "src/components/ChatMessageExport.vue": "bcb315bc2b512066b96fb3f337386eb97ffc90fd4bf58926be0186d3b9dfefe0",
-  "src/components/CreditCostHint.vue": "422ea19cf0a0fc17e10dfd94a33f97dde536ab3dec134e27bf24fd3f3d30d5b9",
+  "src/components/CreditCostHint.vue": "44a1812ca993136e942ad431f88cf7b5f9e0e0259f57d144932079d341c5ce9c",
   "src/components/DailyIntakeChart.vue": "a58c9d76662a3dbdeb27f21c56fc4fad4da8bac8426d4682d590b73b790f1101",
   "src/components/DiaryPhotoPicker.vue": "17f792aeb1fb7796beaddf66931f5632d09af3f6bc5e18a3610405d1d52adfe3",
   "src/components/FeedbackPanel.vue": "00181dc51028878cafd3640981ba70d237135c1870bc03dc39e6651604ab2aa7",

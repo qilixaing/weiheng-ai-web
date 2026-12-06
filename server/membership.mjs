@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { CREDIT_COSTS, DAILY_CREDITS, GUEST_PHOTO_TRIALS, JUDGE_DEMO_CREDITS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
+import { CREDIT_COSTS, DAILY_CREDITS, GUEST_DAILY_CREDITS, GUEST_PHOTO_TRIALS, JUDGE_DEMO_CREDITS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
 export { MEMBER_TIERS };
 
 export const dayInBeijing = (now = Date.now()) => new Date(now + 8 * 3600000).toISOString().slice(0,10);
@@ -120,6 +120,9 @@ export class MembershipService {
   ensureMonthlyGrant(user,now=Date.now()) {
     return user?this.transact(()=>this.grantMonth(user.id,this.tierFor(user.id,now),now)):false;
   }
+  dailyCreditsFor(actor,tier) {
+    return tier==='basic'?(String(actor).startsWith('guest:')?GUEST_DAILY_CREDITS:DAILY_CREDITS):0;
+  }
   claimable(actor,tier,now) {
     return tier==='basic'&&!this.readGrant.get(actor,dayInBeijing(now),'basic','daily');
   }
@@ -129,7 +132,7 @@ export class MembershipService {
     if(grant&&user&&tier!=='basic')this.ensureMonthlyGrant(user,now);
     const spendingRows=this.readSpending.all(actor);
     return {
-      tier,label:plan.label,balance:this.balanceFor(actor),costs:CREDIT_COSTS,dailyClaim:plan.dailyClaim,
+      tier,label:plan.label,balance:this.balanceFor(actor),costs:CREDIT_COSTS,dailyClaim:this.dailyCreditsFor(actor,tier),
       todayClaimable:this.claimable(actor,tier,now),monthlyGrant:plan.monthlyGrant,
       nextGrantAt:plan.monthlyGrant?nextBeijingMonth(now):nextBeijingMidnight(now),
       membershipEndsAt:this.activeTerm.get(actor,at,at)?.endsAt??null,
@@ -156,7 +159,7 @@ export class MembershipService {
       if(this.tierFor(actor,now)!=='basic')return {ok:false,reason:'tier'};
       const day=dayInBeijing(now);
       if(!this.grant.run(actor,day,'basic','daily').changes)return {ok:false,reason:'already'};
-      const balance=this.changeBalance(actor,DAILY_CREDITS,'daily_claim',day,now);
+      const balance=this.changeBalance(actor,this.dailyCreditsFor(actor,'basic'),'daily_claim',day,now);
       return {ok:true,balance};
     });
   }

@@ -1,7 +1,7 @@
 <script setup>
 import {computed,onMounted,ref} from 'vue';
 import {changeCredits,creditState,refreshCredits} from '../lib/creditClient';
-import {ANNUAL_PRICE_PERCENT,DAILY_CREDITS,CREDIT_COSTS,CREDIT_FEATURES,CREDIT_REASONS,MEMBERSHIP_PRODUCTS,MEMBER_TIERS,formatMembershipPrice} from '../lib/membershipRules.js';
+import {ANNUAL_PRICE_PERCENT,GUEST_DAILY_CREDITS,CREDIT_COSTS,CREDIT_FEATURES,CREDIT_REASONS,MEMBERSHIP_PRODUCTS,MEMBER_TIERS,formatMembershipPrice} from '../lib/membershipRules.js';
 import WechatCreditRecharge from '../components/WechatCreditRecharge.vue';
 
 const state=ref(null),busy=ref(false),error=ref(''),message=ref('');
@@ -48,14 +48,15 @@ onMounted(refresh);
       <div v-else><p>每月自动发放 {{points(state.monthlyGrant)}} 分</p><small v-if="!state.membershipEndsAt||state.nextGrantAt<state.membershipEndsAt">下次发放 {{time(state.nextGrantAt)}}（北京时间）</small><p v-if="state.membershipEndsAt">当前会员有效至 {{time(state.membershipEndsAt)}}（北京时间）</p></div>
     </section>
     <p v-if="state" class="vb-data-note">调用失败自动退回积分；已到账积分可累计。标准版与高级版按北京时间自然月，在首次访问或 AI 请求时发放；每月每档一次，会员到期后暂停发放。</p>
-    <div v-if="state?.tier==='basic'" class="vb-data-note"><p>每日可领 {{DAILY_CREDITS}} 分，可用于 {{Math.floor(DAILY_CREDITS/CREDIT_COSTS.chat)}} 次文字问答 或 {{Math.floor(DAILY_CREDITS/CREDIT_COSTS.photo)}} 次照片识别；膳食方案需累计积分或升级。{{state.todayClaimable?'今日可领取。':'今日已领取。'}}</p><p>当前余额可负担 <span v-for="(cost,kind) in CREDIT_COSTS" :key="kind" class="vb-credit-price">{{Math.floor((balance??state.balance)/cost)}} 次{{CREDIT_FEATURES[kind]}}</span>，以上次数共享同一余额。</p></div>
+    <div v-if="state?.tier==='basic'" class="vb-data-note"><p>每日可领 {{state.dailyClaim}} 分，可用于 {{Math.floor(state.dailyClaim/CREDIT_COSTS.chat)}} 次文字问答 或 {{Math.floor(state.dailyClaim/CREDIT_COSTS.photo)}} 次照片识别<template v-if="state.dailyClaim>=CREDIT_COSTS.plan"> 或 {{Math.floor(state.dailyClaim/CREDIT_COSTS.plan)}} 次膳食方案</template><template v-else>；膳食方案需累计积分或升级</template>。{{state.todayClaimable?'今日可领取。':'今日已领取。'}}</p><p>当前余额可负担 <span v-for="(cost,kind) in CREDIT_COSTS" :key="kind" class="vb-credit-price">{{Math.floor((balance??state.balance)/cost)}} 次{{CREDIT_FEATURES[kind]}}</span>，以上次数共享同一余额。</p></div>
     <p v-if="state?.judgeDemo" class="vb-data-note"><span>评委演示积分 · 每月可领 {{points(state.judgeDemo.amount)}} 分，按北京时间计算，免费领取。</span> <button type="button" class="vb-button vb-button-soft" :disabled="busy||!state.judgeDemo.claimable" @click="claimJudgeDemo">{{state.judgeDemo.claimable?'领取评委演示积分':'本月已领'}}</button></p>
     <p class="vb-data-note"><span v-for="(cost,kind) in CREDIT_COSTS" :key="kind" class="vb-credit-price">{{CREDIT_FEATURES[kind]}} {{cost}} 分/次</span></p>
     <div class="vb-membership-grid" role="radiogroup" aria-label="选择会员档位">
       <article v-for="(tier,id) in MEMBER_TIERS" :key="id" class="vb-glass vb-tier-card" :class="{'is-selected':highlightedTier===id}">
         <input :id="'membership-tier-'+id" class="vb-tier-radio" type="radio" name="membership-tier" :value="id" :checked="highlightedTier===id" @change="selectedTier=id" />
         <h2><label :for="'membership-tier-'+id">{{tier.label}}</label></h2>
-        <p v-if="tier.dailyClaim"><strong>免费</strong> · 每日领取 {{tier.dailyClaim}} 分</p>
+        <p v-if="tier.dailyClaim"><strong>免费</strong> · 普通用户每日领取 {{tier.dailyClaim}} 分</p>
+        <p v-if="tier.dailyClaim">游客每日可免费领取 {{GUEST_DAILY_CREDITS}} 分。</p>
         <template v-else>
           <p v-for="product in MEMBERSHIP_PRODUCTS.filter(product=>product.tier===id)" :key="product.id">
             <strong>{{formatMembershipPrice(product.fen)}}</strong> / {{product.period==='year'?'年':'月'}}

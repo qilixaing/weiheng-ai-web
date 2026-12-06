@@ -4,12 +4,14 @@ import {creditState,insufficientCredits,currentCreditCost,type CreditKind} from 
 const props=defineProps<{kind:CreditKind}>();
 const go=inject<()=>void>('openMembership');
 const short=computed(()=>insufficientCredits(props.kind));
+const empty=computed(()=>creditState.value?.balance===0);
 </script>
 <template>
-  <span class="vb-credit-hint">
+  <span class="vb-credit-hint" :class="{'is-credit-short':short||empty}">
     <span v-if="kind==='photo'&&creditState?.guest&&creditState.guestPhotos">游客免费识别剩余 {{creditState.guestPhotos.remaining}} / {{creditState.guestPhotos.limit}} 次 · 本次消耗 {{currentCreditCost(kind)}} 分</span>
     <span v-else>当前积分 {{creditState?.balance??'—'}} · 本次消耗 {{currentCreditCost(kind)}}</span>
-    <button v-if="short&&go" class="vb-text-button" type="button" @click="go">积分不足，{{creditState?.todayClaimable?'去领取':'查看会员'}}</button>
+    <span v-if="short||empty" role="status">{{empty?'当前暂无积分。':'当前积分不足以完成本次操作。'}}{{creditState?.todayClaimable?'可领取今日免费积分。':'可查看会员方案。'}}</span>
+    <button v-if="(short||empty)&&go" class="vb-text-button" type="button" @click="go">前往会员中心</button>
   </span>
 </template>
 <style scoped>

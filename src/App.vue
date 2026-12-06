@@ -86,7 +86,7 @@ function shortcuts(event){const editable=event.target?.closest?.('input,textarea
 function restoreAdminRoute(){active.value=pageFromLocation();focusRoute();}
 function openMembership(){reportDate.value='';detailFood.value=null;toast.value=null;navigate('membership');}
 provide('openMembership',openMembership);
-function onInsufficientCredits(){notify('积分不足，可前往会员页查看可领取的积分。');toast.value.credits=true;}
+function onInsufficientCredits(){notify('当前积分不足，可前往会员中心领取积分或查看会员方案。');toast.value.credits=true;}
 const syncCredits=()=>{void refreshCredits().catch(()=>{});};
 onMounted(()=>{if(pageFromLocation()!==active.value)history.replaceState(null,'',routePaths[active.value]||'/');focusRoute();syncCredits();window.addEventListener('focus',syncCredits);window.addEventListener('weiheng-credits-exhausted',onInsufficientCredits);window.addEventListener('keydown',shortcuts);window.addEventListener('popstate',restoreAdminRoute);});
 onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus',syncCredits);window.removeEventListener('weiheng-credits-exhausted',onInsufficientCredits);window.removeEventListener('keydown',shortcuts);window.removeEventListener('popstate',restoreAdminRoute);});
@@ -118,7 +118,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
   <FoodDetailModal v-if="detailFood" :food-id="detailFood.key" @close="detailFood=null" @add="addFood" />
   <AiReportModal v-if="reportDate" :report="report" :record="reportRecord" :stale="report?isStale(report,reportRecord,effectiveProfile):false" :error="analysisError" :date="reportDate" @record="recordForDate(reportDate)" @close="reportDate='';reportId=''" @retry="retryAnalysis()" />
   <ModalShell v-if="helpOpen" title="使用帮助" @close="helpOpen=false"><p>当前页面：{{ titles[active] }}</p><ul><li v-for="tip in helpTips" :key="tip">{{ tip }}</li></ul><h3>快捷键</h3><ul><li>Ctrl/Cmd+K：搜索食物</li><li>Ctrl/Cmd+S：保存饮食记录</li><li>Ctrl/Cmd+Z：撤销最近一次移除或删除</li><li>?：打开帮助；Esc：关闭弹窗</li></ul><h3>常见问题</h3><ul><li>未知值不会按零计算。</li><li>AI 估算与数据库值分开标记。</li><li>照片识别结果请核对食物与克数。</li><li>导出前确认记录和日期。</li></ul><div class="vb-reset-actions"><button class="vb-button vb-button-soft" @click="openHelpSection('reference-title')">数据依据</button><button class="vb-button vb-button-soft" @click="openHelpSection('about-safety-heading')">安全中心</button><button class="vb-button vb-button-soft" @click="openHelpSection('about-reset-heading')">隐私与使用说明</button></div></ModalShell>
-  <div v-if="toast" class="vb-toast" role="status"><AppIcon name="check" :size="17" /><span>{{ toast.message }}</span><button v-if="toast.credits" @click="openMembership">查看积分</button><button v-if="toast.undo" @click="toast.undo">撤销</button><button class="vb-toast-close" aria-label="关闭通知" @click="toast=null"><AppIcon name="close" :size="15" /></button></div>
+  <div v-if="toast" class="vb-toast" role="status"><AppIcon name="check" :size="17" /><span>{{ toast.message }}</span><button v-if="toast.credits" @click="openMembership">前往会员中心</button><button v-if="toast.undo" @click="toast.undo">撤销</button><button class="vb-toast-close" aria-label="关闭通知" @click="toast=null"><AppIcon name="close" :size="15" /></button></div>
  </div>
 </template>
 <style scoped>

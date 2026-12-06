@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AuthStore } from '../auth-store.mjs';
 import { MembershipService, guestIdentity } from '../server/membership.mjs';
-import { CREDIT_COSTS, DAILY_CREDITS, GUEST_PHOTO_TRIALS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
+import { CREDIT_COSTS, GUEST_DAILY_CREDITS, GUEST_PHOTO_TRIALS, MEMBER_TIERS } from '../src/lib/membershipRules.js';
 
 test('judge role comes only from the environment allowlist and is revoked on restart', t => {
  const root=mkdtempSync(join(tmpdir(),'weiheng-role-'));
@@ -26,19 +26,39 @@ test('guest can claim once per Beijing day, spend atomically, and receive a sing
  t.after(()=>{store.db.close();rmSync(root,{recursive:true,force:true});});
  const service=new MembershipService(store.db),guest='guest:test',before=Date.parse('2026-11-27T15:59:59Z'),after=Date.parse('2026-11-27T16:00:00Z');
  assert.equal(service.snapshot(null,guest,before).todayClaimable,true);
- assert.equal(service.claimDaily(guest,before).balance,DAILY_CREDITS);
+ assert.equal(service.claimDaily(guest,before).balance,GUEST_DAILY_CREDITS);
  assert.deepEqual(service.claimDaily(guest,before),{ok:false,reason:'already'});
  const attempts=await Promise.all(Array.from({length:2},()=>Promise.resolve().then(()=>service.reserve(null,guest,'photo',before))));
  const paid=attempts.find(row=>row.ok), blocked=attempts.find(row=>!row.ok);
  assert.ok(paid&&blocked);
- assert.deepEqual(blocked,{ok:false,balance:DAILY_CREDITS-CREDIT_COSTS.photo,cost:CREDIT_COSTS.photo,code:'CREDITS_EXHAUSTED',claimable:false});
+ assert.deepEqual(blocked,{ok:false,balance:GUEST_DAILY_CREDITS-CREDIT_COSTS.photo,cost:CREDIT_COSTS.photo,code:'CREDITS_EXHAUSTED',claimable:false});
  assert.equal(paid.refund(before),true);
  assert.equal(paid.refund(before),false);
  assert.equal(service.snapshot(null,guest,before).ledger[0].reason,'refund');
- assert.equal(service.claimDaily(guest,after).balance,DAILY_CREDITS*2);
- assert.equal(service.snapshot(null,guest,after).balance,DAILY_CREDITS*2);
+ assert.equal(service.claimDaily(guest,after).balance,GUEST_DAILY_CREDITS*2);
+ assert.equal(service.snapshot(null,guest,after).balance,GUEST_DAILY_CREDITS*2);
  assert.throws(()=>store.db.exec('UPDATE credit_ledger SET delta=0'),/append only/);
  assert.throws(()=>store.db.exec('DELETE FROM credit_ledger'),/append only/);
+});
+
+test('ordinary accounts receive 200 daily credits while guests receive 30, without changing paid tiers',t=>{
+ const root=mkdtempSync(join(tmpdir(),'weiheng-daily-amounts-')),store=new AuthStore(root);
+ t.after(()=>{store.db.close();rmSync(root,{recursive:true,force:true});});
+ const service=new MembershipService(store.db),now=Date.parse('2026-12-06T10:00:00Z');
+ const user=store.register('ordinary-credits@example.test','synthetic-password').user;
+ assert.equal(service.snapshot(null,'guest:amount',now).dailyClaim,30);
+ assert.equal(service.snapshot(user,null,now).dailyClaim,200);
+ assert.equal(service.claimDaily('guest:amount',now).balance,30);
+ assert.equal(service.claimDaily(user.id,now).balance,200);
+ assert.deepEqual(service.claimDaily(user.id,now),{ok:false,reason:'already'});
+ assert.equal(service.snapshot(user,null,now).ledger[0].delta,200);
+ assert.equal(service.claimDaily(user.id,now+86400000).balance,400);
+ assert.equal(service.snapshot(null,'guest:amount',now+86400000).balance,30);
+ for(const [tier,monthly] of [['standard',3000],['premium',10000]]){
+  assert.equal(MEMBER_TIERS[tier].monthlyGrant,monthly);assert.equal(MEMBER_TIERS[tier].dailyClaim,0);
+  service.setTier(user.id,tier,{now});assert.equal(service.snapshot(user,null,now).dailyClaim,0);
+  assert.deepEqual(service.claimDaily(user.id,now),{ok:false,reason:'tier'});
+ }
 });
 
 test('monthly issuance uses Beijing months, accumulates, and grants each tier once per month',t=>{
@@ -80,7 +100,7 @@ test('guest photo trials are atomic, persistent, independent of credits and do n
  assert.equal(service.snapshot(null,actor,now).ledger.length,0);assert.equal(service.snapshot(null,actor,now+86400000).guestPhotos.remaining,0);
  assert.equal(results[0].refund(),true);assert.equal(results[0].refund(),false);assert.equal(service.snapshot(null,actor,now).guestPhotos.remaining,1);
  service=new MembershipService(store.db);assert.equal(service.reserve(null,actor,'photo',now,{guestPhotoTrial:true}).cost,0);
- service.claimDaily(actor,now);const paid=service.reserve(null,actor,'photo',now,{guestPhotoTrial:true});assert.equal(paid.cost,CREDIT_COSTS.photo);assert.equal(service.balanceFor(actor),DAILY_CREDITS-CREDIT_COSTS.photo);assert.equal(paid.refund(now),true);assert.equal(service.balanceFor(actor),DAILY_CREDITS);
+ service.claimDaily(actor,now);const paid=service.reserve(null,actor,'photo',now,{guestPhotoTrial:true});assert.equal(paid.cost,CREDIT_COSTS.photo);assert.equal(service.balanceFor(actor),GUEST_DAILY_CREDITS-CREDIT_COSTS.photo);assert.equal(paid.refund(now),true);assert.equal(service.balanceFor(actor),GUEST_DAILY_CREDITS);
  const user=store.register('photo-user@example.test','synthetic-password').user;
  assert.equal(service.reserve(user,null,'photo',now,{guestPhotoTrial:true}).code,'CREDITS_EXHAUSTED');assert.equal(service.snapshot(user,null,now).guestPhotos,null);
 });
