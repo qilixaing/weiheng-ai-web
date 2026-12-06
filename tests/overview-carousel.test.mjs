@@ -61,8 +61,8 @@ test('overview carousel renders calculated preview without saving it, changes im
   assert.ok(showTrend(),'the seven-day trend remains available without records');
   showTrend().props.onClick();await nextTick();
   const emptyTrend=all(emptyReference).find(n=>n.tag==='article'&&n.props['aria-hidden']==='false');
-  assert.match(text(emptyTrend),/近 7 日摄入变化/);assert.match(text(emptyTrend),/模拟数据，仅供演示/);
-  assert.match(text(emptyTrend),/不代表真实摄入/);assert.doesNotMatch(text(emptyTrend),/暂无数据|不补零|真实记录/);
+  assert.match(text(emptyTrend),/近 7 日摄入变化/);assert.match(text(emptyTrend),/登录后即可同步使用你的饮食记录与营养数据/);assert.equal(text(emptyTrend).match(/模拟数据/g)?.length,1,'demo status appears once in the card');
+  assert.doesNotMatch(text(emptyTrend),/暂无数据|不补零|真实记录/);
   assert.equal(all(emptyTrend).filter(n=>n.tag==='text').length,7,'empty trend retains all seven date labels');
   assert.equal(all(emptyTrend).filter(n=>String(n.props.class).includes('od-trend-point')).length,7,'all seven demo points render without creating saved records');assert.equal(records.value.length,0);assert.equal(writes,0);
   const actual={sex:'female',age:35,height:160,weight:55,activity:'light'};profile.value=actual;await nextTick();assert.ok(!text(root).includes('示例档案 175cm'));assert.ok(text(current()).includes(format(calculateNutrition(actual).macros[1].grams)));assert.equal(writes,0);assert.deepEqual(profile.value,actual);
