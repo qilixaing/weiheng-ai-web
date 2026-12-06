@@ -36,7 +36,7 @@
 .vb-app.vb-app .vb-simple-chat .vb-simple-header{z-index:4;background:var(--vb-chrome-fill);-webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%)}
 .vb-app.vb-app .vb-simple-chat .vb-simple-composer{margin-top:auto;z-index:3;-webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%)}
 @media(max-width:950px){.vb-app.vb-app .vb-simple-chat{--vb-chat-content-gap:22px}}
-@media(max-width:600px){.vb-app.vb-app .vb-simple-chat{--vb-chat-header-height:124px;--vb-chat-composer-height:160px;--vb-chat-content-gap:16px}}
+@media(max-width:760px){.vb-app.vb-app .vb-simple-chat{--vb-chat-header-height:90px;--vb-chat-composer-height:135px;--vb-chat-content-gap:10px}}
 @media(prefers-reduced-transparency:reduce){.vb-app.vb-app .vb-simple-chat :is(.vb-simple-header,.vb-simple-composer){-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(forced-colors:active){.vb-app.vb-app .vb-simple-chat :is(.vb-simple-header,.vb-simple-composer){background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none}}
 

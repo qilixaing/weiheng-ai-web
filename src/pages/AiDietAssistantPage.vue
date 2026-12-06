@@ -161,6 +161,14 @@ const webSearchEnabled = ref(stored.webSearchEnabled);
 const date = ref(todayDate());
 watch(() => props.initialDate, value => { if (value && validDate(value) && value <= todayDate()) date.value = value; });
 const draft = ref('');
+const draftInput=ref<HTMLTextAreaElement|null>(null);
+function fitDraftInput():void{
+ const input=draftInput.value;if(!input)return;
+ input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';
+}
+watch(draft,()=>{void nextTick(fitDraftInput);},{flush:'post'});
+onMounted(()=>{fitDraftInput();window.addEventListener('resize',fitDraftInput);});
+onBeforeUnmount(()=>window.removeEventListener('resize',fitDraftInput));
 interface DraftAttachment extends ChatAttachmentMeta {
   status: 'reading' | 'ready' | 'failed';
   value?: ChatAttachment;
@@ -734,15 +742,6 @@ function clearLocalHistory(): void {
     <footer ref="chatComposer" class="vb-simple-composer">
       <button v-if="showJump" type="button" class="vb-chat-jump-bottom" aria-label="回到最新消息" title="一键到底" @click="jumpToLatest"><AppIcon name="arrow" :size="20" /></button>
       <div class="vb-simple-composer-inner">
-        <div v-if="currentMessages.length" class="vb-simple-tools">
-          <details class="vb-simple-quick">
-            <summary>快捷提问<AppIcon name="chevron" :size="12" /></summary>
-            <div class="vb-simple-quick-panel">
-              <button v-for="question in QUICK_QUESTIONS" :key="question" type="button" @click="sendQuickQuestion(question)">{{ question }}<AppIcon name="arrow" :size="14" /></button>
-            </div>
-          </details>
-          <span v-if="sending" class="vb-simple-status" role="status">正在回复，发送新消息可打断</span>
-        </div>
         <div class="vb-simple-editor" @dragover="dragAttachments" @drop="dropAttachments">
           <input ref="fileInput" class="vb-chat-file-input" type="file" multiple :accept="CHAT_ATTACHMENT_ACCEPT" aria-label="选择照片或文件" @change="chooseAttachments" />
           <div v-if="draftAttachments.length" class="vb-chat-draft-attachments" aria-label="待发送附件">
@@ -756,7 +755,7 @@ function clearLocalHistory(): void {
             </div>
           </div>
           <label class="vb-sr-only" for="vb-diet-chat-input">输入你想聊的内容</label>
-          <textarea id="vb-diet-chat-input" v-model="draft" rows="2" maxlength="1200" placeholder="问一个问题，或添加照片、文件…" @keydown="handleInputKey" @paste="pasteAttachments" />
+          <textarea ref="draftInput" id="vb-diet-chat-input" v-model="draft" rows="1" maxlength="1200" placeholder="问一个问题，或添加照片、文件…" @keydown="handleInputKey" @paste="pasteAttachments" />
           <div class="vb-simple-editor-bottom">
             <div class="vb-chat-input-tools">
               <button type="button" class="vb-chat-attach-button" aria-label="添加照片或文件" title="添加照片或文件：最多 3 个；照片 8 MB，文件 10 MB" @click="fileInput?.click()"><AppIcon name="paperclip" :size="18" /><span>附件</span></button>
@@ -764,24 +763,30 @@ function clearLocalHistory(): void {
                 <input v-model="webSearchEnabled" type="checkbox" aria-label="联网搜索" />
                 <span>联网搜索</span>
               </label>
-              <CreditCostHint kind="chat" />
-              <span>Enter 发送 · Shift+Enter 换行</span>
             </div>
+            <CreditCostHint kind="chat" class="vb-chat-credit" />
             <div class="vb-chat-send-actions">
               <button v-if="draft.trim()" type="button" class="vb-chat-voice-button vb-voice-record-open" aria-label="识别食物" :disabled="voiceBusy" title="从输入框文字识别食物，核对后再写入日记" @click="recordVoiceDraft"><AppIcon name="bowl" :size="18" /><span>识别食物</span></button>
               <button type="button" class="vb-chat-voice-button" :class="{'is-listening':voiceBusy}" :aria-label="voiceBusy?'停止语音输入':'语音输入'" :aria-pressed="voiceBusy" aria-describedby="vb-voice-help" :disabled="voiceState.phase==='stopping'||(!voiceBusy&&draft.length>=1200)" title="云端中英语音识别：支持英文和数字，停止录音后转写，核对并点击发送" @click="toggleVoice"><AppIcon :name="voiceBusy?'stop':'microphone'" :size="18" /><span>{{voiceBusy?'停止':'语音'}}</span></button>
-              <button type="button" class="vb-button vb-button-primary vb-simple-send" :disabled="voiceBusy||insufficientCredits('chat')||(!draft.trim()&&!hasReadyAttachment)" @click="submit()"><AppIcon name="arrow" :size="16" />{{ sending ? '打断并发送' : '发送' }}</button>
+              <button type="button" class="vb-button vb-button-primary vb-simple-send" :aria-label="sending?'打断并发送':'发送'" :disabled="voiceBusy||insufficientCredits('chat')||(!draft.trim()&&!hasReadyAttachment)" @click="submit()"><AppIcon name="arrow" :size="16" /><span>{{ sending ? '打断并发送' : '发送' }}</span></button>
             </div>
           </div>
         </div>
-        <p id="vb-voice-help" class="vb-voice-help">停止后上传录音至本站服务器识别，不保存录音；文字核对后可点击“识别食物”，确认后才写入日记。</p>
-        <p v-if="voiceState.message||voiceState.interim" class="vb-voice-status" :class="{'is-error':voiceState.error}" :role="voiceState.error?'alert':'status'" aria-live="polite">{{voiceState.interim||voiceState.message}}</p>
+        <p id="vb-voice-help" class="vb-sr-only">停止后上传录音至本站服务器识别，不保存录音；文字核对后可点击“识别食物”，确认后才写入日记。</p>
+        <p v-if="voiceState.interim||(voiceState.message&&(voiceState.error||voiceBusy))" class="vb-voice-status" :class="{'is-error':voiceState.error}" :role="voiceState.error?'alert':'status'" aria-live="polite">{{voiceState.interim||voiceState.message}}</p>
         <p v-if="accountUser && chatSyncStatus === 'error'" class="vb-simple-notice" role="alert">聊天同步暂时失败，本机记录已保留，将自动重试。</p>
         <p v-if="storageError || notice" class="vb-simple-notice" :role="storageError ? 'alert' : 'status'">{{ storageError || notice }}</p>
         <div class="vb-simple-footnote">
+          <details v-if="currentMessages.length" class="vb-simple-quick">
+            <summary>快捷提问<AppIcon name="chevron" :size="12" /></summary>
+            <div class="vb-simple-quick-panel">
+              <button v-for="question in QUICK_QUESTIONS" :key="question" type="button" @click="sendQuickQuestion(question)">{{ question }}<AppIcon name="arrow" :size="14" /></button>
+            </div>
+          </details>
           <details class="vb-simple-privacy">
             <summary><AppIcon name="lock" :size="12" />隐私与使用说明</summary>
             <div class="vb-simple-privacy-panel">
+              <p>语音在停止录音后上传至本站服务器识别，不保存录音。文字核对后可点击“识别食物”，确认后才写入日记。</p>
               <p>附件支持 JPG、PNG、WebP、PDF、DOCX 和常见文本文件，每条消息最多 3 个。照片每张最多 8 MB，文件每个最多 10 MB、24,000 字；PDF 最多 40 页，仅提取可读文字，扫描件请改发截图。</p>
               <p>发送前，附件只在当前浏览器读取。点击发送后，压缩照片、提取的文件文字和问题会发送给维衡 AI。登录后，已发送的聊天照片和文字对话按账号同步，聊天文件文字附件留在原浏览器。</p>
               <p>点击发送时，会携带你当前浏览器中最新保存的身体档案（性别、年龄、身高、体重、活动水平），以及所选日期的食物名称、克数、餐次、程序计算的营养汇总与每日目标，供 维衡 AI 回答相关问题。修改档案后，下次提问会使用新数据；未填写的档案不会被猜测或补全。饮食记录中的照片、备注、健康标记和偏好备注不会自动发送。</p>
@@ -790,7 +795,8 @@ function clearLocalHistory(): void {
               <p>饮食相关回复仅供一般参考；引用营养数据时会区分程序计算值与未知项，不把缺失数据当作 0。</p>
             </div>
           </details>
-          <span>{{ draft.length ? `${draft.length}/1200` : 'AI 内容仅供参考' }}</span>
+          <span v-if="sending" class="vb-simple-status" role="status">正在回复，发送新消息可打断</span>
+          <span class="vb-chat-footnote-end"><span class="vb-chat-keyboard-hint">Enter 发送 · Shift+Enter 换行</span>{{ draft.length ? `${draft.length}/1200` : 'AI 内容仅供参考' }}</span>
         </div>
       </div>
     </footer>
@@ -1009,4 +1015,53 @@ summary::-webkit-details-marker { display: none; }
 @media(prefers-reduced-transparency:reduce){.vb-simple-header,.vb-simple-composer,.vb-simple-starters button,.vb-simple-editor,.vb-simple-date,.vb-simple-message .vb-simple-message-body{background:var(--vb-liquid-fallback);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.vb-simple-starters button{transition:none}.vb-simple-starters button:hover{transform:none}}
 @media(forced-colors:active){.vb-simple-header,.vb-simple-composer,.vb-simple-starters button,.vb-simple-editor,.vb-simple-date,.vb-simple-message .vb-simple-message-body{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;backdrop-filter:none}}
+/* Keep the composer compact; reserve the pane for the answer. */
+.vb-simple-composer{padding:8px 36px 6px}
+.vb-simple-editor{padding:8px 12px 7px}
+.vb-simple-editor textarea{min-height:28px;max-height:120px;line-height:1.6;resize:none;overflow-y:auto}
+.vb-simple-editor-bottom{flex-wrap:wrap;gap:6px 8px;margin-top:3px}
+.vb-chat-input-tools{gap:8px;flex:none}
+.vb-chat-credit{min-width:0;flex:1;font-size:10px;line-height:1.5}
+.vb-simple-footnote{justify-content:flex-start;gap:6px 14px;margin-top:3px;min-height:24px}
+.vb-simple-footnote summary{min-height:24px}
+.vb-chat-footnote-end{display:flex;align-items:center;gap:12px;margin-left:auto;white-space:nowrap}
+.vb-simple-footnote .vb-simple-status{margin-left:auto}
+@media(max-width:1000px){.vb-simple-composer{padding-inline:25px}}
+@media(max-width:760px){
+ .vb-simple-composer{padding:5px 12px 4px}
+ .vb-simple-header{padding:10px 14px;gap:6px}
+ .vb-simple-title p{display:none}
+ .vb-simple-title h1{font-size:18px}
+ .vb-simple-actions{gap:6px}
+ .vb-simple-date{padding:6px 8px}
+ .vb-simple-new{min-height:36px;padding:6px 9px}
+ .vb-simple-options summary{min-height:36px;padding-block:4px;box-sizing:border-box}
+ .vb-simple-editor{padding:7px 10px 6px}
+ .vb-simple-editor textarea{font-size:16px;line-height:1.5}
+ .vb-chat-credit:not(.is-credit-short){display:none}
+ .vb-chat-credit.is-credit-short{order:3;flex:1 0 100%;font-size:11px;line-height:1.4}
+ .vb-chat-send-actions{gap:6px;margin-left:auto}
+ .vb-chat-input-tools{gap:6px}
+ .vb-chat-attach-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0}
+ .vb-chat-attach-button>span,.vb-chat-voice-button>span{display:none}
+ .vb-chat-voice-button{width:44px;padding:6px}
+ .vb-chat-search-toggle{min-height:44px;padding:4px 6px;font-size:11px;box-sizing:border-box}
+ .vb-simple-footnote{gap:5px 12px;min-height:28px}
+ .vb-simple-footnote summary{min-height:28px}
+ .vb-simple-privacy{position:static}
+ .vb-simple-privacy-panel{left:12px;right:12px;width:auto;bottom:calc(100% + 8px);max-height:min(360px,max(100px,calc(100dvh - var(--vb-chat-header-height) - var(--vb-chat-composer-height) - 100px)));overflow-y:auto}
+ .vb-chat-keyboard-hint{display:none}
+ .vb-simple-scroll{padding-inline:12px}
+ .vb-simple-thread{gap:18px;padding-top:0}
+ .vb-simple-message.is-assistant{display:block}
+ .vb-simple-avatar{display:none}
+ .vb-simple-message.is-assistant .vb-simple-message-body{width:100%;padding:12px 14px}
+}
+@media(max-width:360px){
+ .vb-chat-search-toggle{width:44px;justify-content:center}
+ .vb-chat-search-toggle>span{display:none}
+ .vb-simple-send{width:44px;padding:6px;justify-content:center}
+ .vb-simple-send>span{display:none}
+ .vb-simple-send>svg{margin:0}
+}
 </style>

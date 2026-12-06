@@ -1,6 +1,6 @@
 {
   "src/pages/AboutPage.vue": "e7e044212a9daa1cd9ab5bc4c2c4692ed3f3c3c078eb2fe5eaa4aabbb7247368",
-  "src/pages/AiDietAssistantPage.vue": "b25140a865777b0c95d4fc6adae579006498a112092b54b43b6b5a1a0136bc53",
+  "src/pages/AiDietAssistantPage.vue": "b166cd0236d6f0be371cec846944b00a19a815214e4982a960de60f01139c1c3",
   "src/pages/AiNutritionAssessmentPage.vue": "f5a6d0bdd48286146236d2aed59f5cd8680619a801e7e58306783119c95346a9",
   "src/pages/AssessmentPage.vue": "503ed44e320ac20c56ede62f46a4b52b6d17ea0b589c5b80968e9227b3fa1d7e",
   "src/pages/BackendPage.vue": "965c2137324f2bb8e4a74cef11f968aa5cffa05269cd88e32bc94542732cf5b4",
