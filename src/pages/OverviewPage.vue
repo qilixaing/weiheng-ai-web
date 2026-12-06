@@ -243,4 +243,8 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
 <style scoped>
 .vb-overview-highlights{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vb-overview-highlights a{text-decoration:none}.vb-overview-highlights a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:600px){.vb-overview-highlights .vb-pill{white-space:normal}}
+/* overview-reference-width: match the reference workspace at desktop 100% zoom. */
+@media(min-width:1080px){
+ :global(.vb-app .vb-content:has(>.vb-overview-data-pair)){max-width:1390px;padding-left:38px;padding-right:38px}
+}
 </style>
