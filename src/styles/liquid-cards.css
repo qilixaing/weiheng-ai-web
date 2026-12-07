@@ -1,9 +1,9 @@
 /* Shared card material. Only explicit card/panel classes are targeted: no
    page layout, navigation, chart geometry, form behavior or loading animation. */
 .vb-app{
- --vb-liquid-fill:linear-gradient(125deg,rgba(206,239,231,.57),rgba(215,238,255,.63));
- --vb-liquid-edge:rgba(255,255,255,.66);
- --vb-liquid-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 8px 24px rgba(28,63,49,.08);
+ --vb-liquid-fill:linear-gradient(125deg,rgba(235,250,244,.72),rgba(234,246,255,.76));
+ --vb-liquid-edge:rgba(255,255,255,.82);
+ --vb-liquid-shadow:inset 0 1px 0 rgba(255,255,255,.86),0 10px 28px rgba(28,63,49,.10);
  --vb-liquid-hover:inset 0 1px 0 rgba(255,255,255,.82),0 12px 28px rgba(28,63,49,.12);
  --vb-liquid-fallback:#edf7f5;
  --vb-liquid-muted:#476355;--vb-liquid-faint:#50695d;
