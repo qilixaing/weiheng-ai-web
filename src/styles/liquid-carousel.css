@@ -35,3 +35,9 @@
 @media(prefers-reduced-motion:reduce){.od-track>i,.od-column-track>i,.od-ring{transition:none}}
 
 .vb-overview-data-pair .lc-stage{min-height:382px}
+
+/* Individual micronutrient references use the shared cursor-following hint. */
+.lc-micro-values>.lc-micro-row{display:block;margin:0;padding:4px 6px;border-radius:8px;min-width:0;cursor:help;transition:background 180ms}
+.lc-micro-row>div:not(.vb-data-hint__bubble){display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.lc-micro-row:hover,.lc-micro-row:focus-visible{background:rgba(90,144,115,.12)}
+.lc-micro-row:focus-visible{outline:2px solid var(--vb-accent,#32795d);outline-offset:2px}

@@ -1,6 +1,7 @@
 <script setup>
 import {computed,onBeforeUnmount,onMounted,ref,useId,watch} from 'vue';
 import AppIcon from './AppIcon.vue';
+import DataHint from './DataHint.vue';
 import '../styles/liquid-carousel.css';
 const props=defineProps({items:{type:Array,default:()=>[]},label:{type:String,required:true}});
 const emit=defineEmits(['view-all']);
@@ -41,7 +42,7 @@ onBeforeUnmount(()=>{stop();media?.removeEventListener('change',motion);document
      <p class="lc-source">{{ item.source }}</p>
      <div v-if="bubble===index" :id="`${uid}-tip-${index}`" class="lc-tooltip" role="tooltip">{{ item.tooltip }}</div>
     </template>
-    <template v-else><dl class="lc-micro-values"><div v-for="row in item.rows.slice(0,3)" :key="row.id"><dt>{{ row.name }}<small>{{ row.kind }}</small></dt><dd><strong class="lc-breathe">{{ row.value }}</strong> <span>{{ row.unit }}</span></dd></div></dl><p v-if="!item.rows.length" class="lc-source">适用档案条件满足后显示参考值，未知值不填零。</p><button type="button" class="lc-view-all" @click="emit('view-all',item.id)">查看全部 <AppIcon name="arrow" :size="16" /></button></template>
+    <template v-else><div class="lc-micro-values"><DataHint v-for="row in item.rows.slice(0,3)" :key="row.id" as="dl" class="lc-micro-row" tooltip-label="每日参考依据" :text="row.tooltip || `${row.name}：${row.value} ${row.unit} / 天 · ${row.kind}${row.note?' · '+row.note:''}`" :aria-label="`${row.name}每日参考依据`"><div><dt>{{ row.name }}<small>{{ row.kind }}</small></dt><dd><strong class="lc-breathe">{{ row.value }}</strong> <span>{{ row.unit }}</span></dd></div></DataHint></div><p v-if="!item.rows.length" class="lc-source">适用档案条件满足后显示参考值，未知值不填零。</p><button type="button" class="lc-view-all" @click="emit('view-all',item.id)">查看全部 <AppIcon name="arrow" :size="16" /></button></template>
     </slot>
    </article>
   </div>
