@@ -1,3 +1,4 @@
+import {mergeThreadMetadata} from './chatThreadMetadata.js';
 const empty=()=>({threads:[],deleted:{},activeByDate:{},memoryEnabled:true});
 export function mergeChat(a=empty(),b=empty()) {
  const deleted={...a.deleted};for(const [id,t]of Object.entries(b.deleted||{}))deleted[id]=Math.max(Number(t)||0,Number(deleted[id])||0);
@@ -9,7 +10,7 @@ export function mergeChat(a=empty(),b=empty()) {
   for(const m of thread.messages){if(!m||typeof m.id!=='string'||m.id.length>120||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>100000)continue;
    const prior=messages.get(m.id);if(!prior||(Number(m.updatedAt||0)>Number(prior.updatedAt||0)||(Number(m.updatedAt||0)===Number(prior.updatedAt||0)&&(Number(m.updatedAt||0)>0||m.content.length>=prior.content.length))))messages.set(m.id,{...m});
   }
-  threads.set(thread.id,{id:thread.id,date:thread.date,createdAt:thread.createdAt,messages:[...messages.values()].sort((x,y)=>String(x.createdAt||'').localeCompare(String(y.createdAt||''))).slice(-1000)});
+  threads.set(thread.id,{...mergeThreadMetadata(old,thread),id:thread.id,date:thread.date,createdAt:thread.createdAt,messages:[...messages.values()].sort((x,y)=>String(x.createdAt||'').localeCompare(String(y.createdAt||''))).slice(-1000)});
  }
  return {threads:[...threads.values()].sort((x,y)=>String(x.createdAt||'').localeCompare(String(y.createdAt||''))),deleted,clearedAt,activeByDate:{...a.activeByDate,...b.activeByDate},memoryEnabled:b.memoryEnabled??a.memoryEnabled??true};
 }

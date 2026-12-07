@@ -1,0 +1,110 @@
+/* Shared control material: clear glass for secondary actions, emerald glass for primary actions. */
+.vb-app.vb-app{
+ --vb-control-clear:linear-gradient(130deg,rgba(255,255,255,.66),rgba(239,253,250,.29) 48%,rgba(226,245,255,.40));
+ --vb-control-edge:rgba(255,255,255,.82);
+ --vb-control-shadow:inset 0 1px 0 rgba(255,255,255,.91),inset 0 -1px 0 rgba(94,153,132,.12),0 3px 12px rgba(36,80,64,.06);
+ --vb-control-primary:linear-gradient(115deg,rgba(255,255,255,.12),transparent 40%,rgba(163,236,213,.08)),linear-gradient(155deg,rgba(35,112,91,.97),rgba(18,80,64,.96));
+ --vb-control-primary-edge:rgba(232,255,246,.46);
+ --vb-control-primary-shadow:inset 0 1px 0 rgba(235,255,248,.48),inset 0 -1px 0 rgba(0,40,29,.25),0 6px 16px rgba(22,87,65,.19);
+ --vb-control-clear-fallback:#e7f3ef;--vb-control-primary-fallback:#246b55;
+}
+.vb-app.vb-app[data-theme="dark"]{
+ --vb-control-clear:linear-gradient(130deg,rgba(157,205,188,.16),rgba(44,77,65,.27) 48%,rgba(88,133,146,.17));
+ --vb-control-edge:rgba(211,240,227,.29);
+ --vb-control-shadow:inset 0 1px 0 rgba(228,255,242,.21),inset 0 -1px 0 rgba(0,19,12,.19),0 3px 12px rgba(0,0,0,.12);
+ --vb-control-primary:linear-gradient(115deg,rgba(234,255,248,.14),transparent 40%,rgba(133,231,198,.08)),linear-gradient(155deg,rgba(38,116,92,.97),rgba(20,81,65,.97));
+ --vb-control-primary-edge:rgba(189,246,220,.46);
+ --vb-control-primary-shadow:inset 0 1px 0 rgba(224,255,242,.36),inset 0 -1px 0 rgba(0,24,16,.32),0 6px 16px rgba(0,0,0,.23);
+ --vb-control-clear-fallback:#294b3e;
+}
+.vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button,.vb-chat-search-toggle){
+ position:relative;isolation:isolate;border-radius:16px;border:1px solid var(--vb-control-edge);
+ background:var(--vb-control-clear);box-shadow:var(--vb-control-shadow);color:var(--vb-accent);
+ -webkit-backdrop-filter:blur(14px) saturate(175%);backdrop-filter:blur(14px) saturate(175%);
+ transition:transform 150ms cubic-bezier(.2,.7,.25,1),box-shadow 150ms ease,border-color 150ms ease,filter 150ms ease;
+}
+.vb-app.vb-app .vb-button.vb-button-primary{
+ background:var(--vb-control-primary);color:#fff;border-color:var(--vb-control-primary-edge);box-shadow:var(--vb-control-primary-shadow);
+}
+.vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button)::before{
+ content:'';position:absolute;inset:1px;z-index:-1;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(120deg,rgba(255,255,255,.11),transparent 46%,rgba(255,255,255,.025));
+}
+@media(hover:hover){
+ .vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button):not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.035);box-shadow:var(--vb-control-shadow),0 6px 16px rgba(30,79,59,.09)}
+ .vb-app.vb-app .vb-button.vb-button-primary:not(:disabled):hover{background:var(--vb-control-primary);box-shadow:var(--vb-control-primary-shadow),0 9px 22px rgba(18,83,61,.13)}
+}
+.vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button):not(:disabled):active{transform:scale(.975);filter:brightness(.98)}
+.vb-app.vb-app .vb-button.vb-button-primary:not(:disabled):active{background:var(--vb-control-primary)}
+.vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button):disabled{opacity:.48;filter:saturate(.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transform:none}
+.vb-app.vb-app .vb-chat-search-toggle:has(input:checked){border-color:color-mix(in srgb,var(--vb-accent) 30%,var(--vb-control-edge));background:linear-gradient(130deg,var(--vb-accent-soft),transparent),var(--vb-control-clear)}
+.vb-app.vb-app .vb-chat-voice-button.is-listening{border-color:var(--vb-danger);color:var(--vb-danger);background:var(--vb-control-clear)}
+.vb-app.vb-app .vb-reset-button{color:var(--vb-danger);border-color:color-mix(in srgb,var(--vb-danger) 45%,var(--vb-control-edge))}
+/* A real moving lens under the diary summary tabs, with the same motion as navigation. */
+.vb-app.vb-app .vb-diary-tabs{isolation:isolate;background:var(--vb-control-clear);border-color:var(--vb-control-edge);border-radius:18px;box-shadow:var(--vb-control-shadow);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.vb-app.vb-app .vb-diary-tabs>button{position:relative;z-index:1;border-radius:14px}
+.vb-segment-liquid{display:none;pointer-events:none}
+.vb-app.vb-app .vb-diary-tabs.has-liquid-highlight>.vb-segment-liquid{display:block;position:absolute;top:0;left:0;z-index:0;pointer-events:none;box-sizing:border-box;transform-origin:top left;background:var(--vb-navigation-lens);border:1px solid var(--vb-navigation-lens-edge);box-shadow:var(--vb-navigation-lens-shadow)}
+.vb-app.vb-app .vb-diary-tabs.has-liquid-highlight>button.selected{background:transparent;border-color:transparent}
+@media(max-width:950px){.vb-app.vb-app .vb-diary-tabs{position:relative}}
+/* One stable sheet surface; no overlapping blur planes on phone compositors. */
+@media(max-width:760px){
+ .vb-app.vb-app .vb-mobile-more-overlay.vb-feature-overlay{background:rgba(23,48,39,.20);--vb-liquid-fill:radial-gradient(ellipse at 0 0,rgba(255,255,255,.52),transparent 65%),linear-gradient(145deg,rgba(230,247,240,.96),rgba(230,243,252,.96));--vb-card-edge:rgba(255,255,255,.88);--vb-card-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 -8px 40px rgba(26,62,47,.16)}
+ .vb-app.vb-app[data-theme="dark"] .vb-mobile-more-overlay.vb-feature-overlay{background:rgba(0,14,9,.38);--vb-liquid-fill:radial-gradient(ellipse at 0 0,rgba(183,222,203,.10),transparent 65%),linear-gradient(145deg,rgba(29,55,44,.98),rgba(28,47,54,.98));--vb-card-edge:rgba(217,244,230,.26);--vb-card-shadow:inset 0 1px 0 rgba(224,255,240,.20),0 -8px 40px rgba(0,0,0,.24)}
+ .vb-app.vb-app .vb-mobile-more-overlay>.vb-feature-dialog{position:relative;border-radius:28px 28px 0 0!important}
+ .vb-app.vb-app .vb-mobile-more-overlay>.vb-feature-dialog::before{content:'';position:absolute;top:8px;left:calc(50% - 17px);width:34px;height:4px;border-radius:8px;background:color-mix(in srgb,var(--vb-muted) 25%,transparent);pointer-events:none;z-index:3}
+ .vb-app.vb-app .vb-mobile-more-overlay>.vb-feature-dialog>header{padding:20px 18px 12px;border-bottom-color:var(--vb-line)}
+ .vb-app.vb-app .vb-mobile-more-overlay> .vb-feature-dialog>header h2{font-size:18px;letter-spacing:-.02em;color:var(--vb-ink)}
+ .vb-app.vb-app .vb-mobile-more-overlay .vb-feature-dialog-body{padding-top:6px}
+ .vb-app.vb-app .vb-mobile-more-links{gap:8px}
+ .vb-app.vb-app .vb-mobile-more-links>button{position:relative;isolation:isolate;min-height:50px;border-radius:18px;background:var(--vb-control-clear);border-color:var(--vb-control-edge);box-shadow:var(--vb-control-shadow);color:var(--vb-ink);transition:transform 150ms ease,box-shadow 150ms ease,background-color 150ms ease;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app .vb-mobile-more-links>button>svg:first-child{color:var(--vb-accent)}
+ .vb-app.vb-app .vb-mobile-more-links>button>svg:last-child{color:var(--vb-muted);opacity:.75}
+ .vb-app.vb-app .vb-mobile-more-links>button.is-active{background:var(--vb-control-primary);border-color:var(--vb-control-primary-edge);box-shadow:var(--vb-control-primary-shadow);color:#fff;font-weight:600}
+ .vb-app.vb-app .vb-mobile-more-links>button.is-active>svg{color:#fff;opacity:1}
+ .vb-app.vb-app .vb-mobile-more-links>button:active{transform:scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){.vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button,.vb-mobile-more-links>button){transition:none;transform:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button,.vb-chat-search-toggle,.vb-diary-tabs){background:var(--vb-control-clear-fallback)}
+ .vb-app.vb-app .vb-button.vb-button-primary,.vb-app.vb-app .vb-mobile-more-links>button.is-active{background:var(--vb-control-primary-fallback)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button,.vb-chat-search-toggle,.vb-diary-tabs){background:var(--vb-control-clear-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app .vb-button.vb-button-primary,.vb-app.vb-app .vb-mobile-more-links>button.is-active{background:var(--vb-control-primary-fallback)}
+ .vb-app.vb-app .vb-diary-tabs.has-liquid-highlight>.vb-segment-liquid{background:var(--vb-navigation-lens-fallback)}
+}
+@media(forced-colors:active){
+ .vb-app.vb-app :is(.vb-button,.vb-photo-button,.vb-chat-voice-button,.vb-chat-search-toggle,.vb-diary-tabs,.vb-mobile-more-links>button){background:ButtonFace;color:ButtonText;border-color:ButtonText;box-shadow:none;filter:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app .vb-button.vb-button-primary{background:ButtonFace;color:ButtonText;border-color:ButtonText}
+ .vb-app.vb-app .vb-diary-tabs.has-liquid-highlight>button.selected,.vb-app.vb-app .vb-mobile-more-links>button.is-active{background:Highlight;color:HighlightText;border-color:Highlight}
+ .vb-app.vb-app .vb-segment-liquid,.vb-app.vb-app .vb-button::before,.vb-app.vb-app .vb-photo-button::before,.vb-app.vb-app .vb-chat-voice-button::before{display:none}
+ .vb-app.vb-app .vb-mobile-more-overlay.vb-feature-overlay{--vb-liquid-fill:Canvas}
+}
+/* Topbar actions share the same clear lens material; circles keep their shape. */
+.vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar){
+ position:relative;isolation:isolate;background:var(--vb-control-clear);color:var(--vb-accent);
+ border:1px solid var(--vb-control-edge);box-shadow:var(--vb-control-shadow);
+ -webkit-backdrop-filter:blur(14px) saturate(175%);backdrop-filter:blur(14px) saturate(175%);
+ transition:transform 150ms cubic-bezier(.2,.7,.25,1),box-shadow 150ms ease,border-color 150ms ease,filter 150ms ease;
+}
+.vb-app.vb-app .vb-topbar-actions>.vb-account-trigger{border-radius:16px}
+.vb-app.vb-app .vb-topbar-actions>:is(.vb-theme-button,.vb-avatar){border-radius:50%}
+.vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar)::before{
+ content:'';position:absolute;inset:1px;z-index:-1;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(120deg,rgba(255,255,255,.17),transparent 46%,rgba(255,255,255,.03));
+}
+@media(hover:hover){
+ .vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar):not(:disabled):hover{
+  background:var(--vb-control-clear);color:var(--vb-accent);border-color:var(--vb-control-edge);
+  transform:translateY(-1px);filter:brightness(1.035);box-shadow:var(--vb-control-shadow),0 6px 16px rgba(30,79,59,.09);
+ }
+}
+.vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar):not(:disabled):active{background:var(--vb-control-clear);transform:scale(.975);filter:brightness(.98)}
+@media(prefers-reduced-motion:reduce){.vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar){transition:none;transform:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar){background:var(--vb-control-clear-fallback)}}
+@media(prefers-reduced-transparency:reduce){.vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar){background:var(--vb-control-clear-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(forced-colors:active){
+ .vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar){background:ButtonFace;color:ButtonText;border-color:ButtonText;box-shadow:none;filter:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app .vb-topbar-actions>:is(.vb-account-trigger,.vb-theme-button,.vb-avatar)::before{display:none}
+}

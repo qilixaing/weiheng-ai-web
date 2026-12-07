@@ -31,13 +31,14 @@ test('overview carousel renders calculated preview without saving it, changes im
   const {default:Overview}=await import(pathToFileURL(join(dir,'OverviewPage.mjs')).href);
   const node=(tag,text='')=>({tag,text,props:{},children:[],parent:null,contains(other){return this===other||this.children.some(c=>c.contains(other));},scrollIntoView(){},matches(){return false;}});
   const renderer=createRenderer({createElement:tag=>node(tag),createText:t=>node('#text',t),createComment:t=>node('#comment',t),setText:(el,t)=>el.text=t,setElementText:(el,t)=>{el.text=t;el.children=[];},parentNode:el=>el.parent,nextSibling:el=>el.parent?.children[el.parent.children.indexOf(el)+1]||null,patchProp:(el,k,_o,v)=>el.props[k]=v,insert(el,parent,anchor){if(el.parent){const i=el.parent.children.indexOf(el);if(i>=0)el.parent.children.splice(i,1);}el.parent=parent;const i=parent.children.indexOf(anchor);if(i<0)parent.children.push(el);else parent.children.splice(i,0,el);},remove(el){if(el.parent){const i=el.parent.children.indexOf(el);if(i>=0)el.parent.children.splice(i,1);}}});
-  const profile=ref({}),records=ref([]),root=node('root');app=renderer.createApp({render:()=>h(Overview,{profile:profile.value,records:records.value,reports:[],recordCount:records.value.length,deferIntake:true})});app.mount(root);await nextTick();
+  const profile=ref({}),guest=ref(true),records=ref([]),root=node('root');app=renderer.createApp({render:()=>h(Overview,{guest:guest.value,profile:profile.value,records:records.value,reports:[],recordCount:records.value.length,deferIntake:true})});app.mount(root);await nextTick();
   const all=el=>[el,...el.children.flatMap(all)],text=el=>el.text+el.children.map(text).join('');
   const carousel=()=>all(root).find(el=>el.props['aria-label']==='三大营养素每日参考');
   const current=()=>all(carousel()).find(el=>el.tag==='article'&&el.props['aria-hidden']==='false');
   const button=label=>all(carousel()).find(el=>el.tag==='button'&&el.props['aria-label']===label);
   const format=n=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(n);
   const sample=calculateNutrition(OVERVIEW_EXAMPLE_PROFILE);assert.ok(text(root).includes('示例档案 175cm'));assert.ok(text(current()).includes(format(sample.macros[0].grams)));assert.equal(writes,0);assert.equal(Object.keys(profile.value).length,0);
+  const presetNotice='当前为预设档案，点击铅笔填写你的身体数据。';assert.ok(text(root).includes(presetNotice));guest.value=false;await nextTick();assert.ok(!text(root).includes(presetNotice),'signed-in users do not receive the guest preset prompt');guest.value=true;await nextTick();
   const profileHint=()=>all(root).find(el=>el.props['aria-label']==='身体档案参数');
   profileHint().props.onPointerenter({pointerType:'mouse'});await nextTick();
   assert.match(text(profileHint()),/年龄：25 岁\n身高：175 cm\n体重：65 kg\n活动水平：轻度活动/);
@@ -65,7 +66,7 @@ test('overview carousel renders calculated preview without saving it, changes im
   assert.doesNotMatch(text(emptyTrend),/暂无数据|不补零|真实记录/);
   assert.equal(all(emptyTrend).filter(n=>n.tag==='text').length,7,'empty trend retains all seven date labels');
   assert.equal(all(emptyTrend).filter(n=>String(n.props.class).includes('od-trend-point')).length,7,'all seven demo points render without creating saved records');assert.equal(records.value.length,0);assert.equal(writes,0);
-  const actual={sex:'female',age:35,height:160,weight:55,activity:'light'};profile.value=actual;await nextTick();assert.ok(!text(root).includes('示例档案 175cm'));assert.ok(text(current()).includes(format(calculateNutrition(actual).macros[1].grams)));assert.equal(writes,0);assert.deepEqual(profile.value,actual);
+  const actual={sex:'female',age:35,height:160,weight:55,activity:'light'};profile.value=actual;await nextTick();assert.ok(!text(root).includes('示例档案 175cm'));assert.ok(text(current()).includes(format(calculateNutrition(actual).macros[1].grams)));assert.equal(writes,0);assert.deepEqual(profile.value,actual);assert.ok(text(root).includes(presetNotice),'unconfirmed prefilled guest data still invites entry');profile.value={...actual,updatedAt:'2026-12-07T01:00:00.000Z'};await nextTick();assert.ok(!text(root).includes(presetNotice),'saving the profile hides the preset prompt without requiring login');
   profileHint().props.onPointerenter({pointerType:'mouse'});await nextTick();assert.match(text(profileHint()),/年龄：35 岁\n身高：160 cm\n体重：55 kg/);profileHint().props.onPointerleave({pointerType:'mouse'});
   for(const m of media){m.matches=true;m.changed();}await nextTick();assert.equal(intervals.size,0);button('下一张营养卡片').props.onClick();await nextTick();assert.ok(text(current()).includes('碳水化合物'));
   profile.value={};await nextTick();assert.ok(text(root).includes('示例档案 175cm'));assert.equal(writes,0);

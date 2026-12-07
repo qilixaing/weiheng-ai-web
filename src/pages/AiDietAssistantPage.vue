@@ -2,6 +2,7 @@
 import { appStorage, accountUser, currentActor, chatSyncStatus, clearSyncedChat, syncChat } from '../lib/storageScope.js';
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import AppIcon from '../components/AppIcon.vue';
+import RecentConversations from '../components/RecentConversations.vue';
 import SpeechPlayback from '../components/SpeechPlayback.vue';
 import {stopSpeechOutput} from '../lib/speechOutput.js';
 import CreditCostHint from '../components/CreditCostHint.vue';
@@ -17,6 +18,8 @@ import { aiDisplayName } from '../lib/aiBranding.js';
 import { appendPendingAssistantMessage } from '../lib/aiChatState.js';
 import {requestedDocumentFormat} from '../lib/chatDocumentIntent.js';
 import {selectChatThreads} from '../lib/chatSelection.js';
+import {recentConversations} from '../lib/recentConversations.js';
+import {chatThreadMetadata,conversationCopyText} from '../lib/chatThreadMetadata.js';
 import { buildConversationMemory } from '../lib/chatMemory.js';
 import { snapshotChatProfile } from '../lib/chatProfile.js';
 import { isAppResetting } from '../lib/appDataReset.js';
@@ -43,6 +46,10 @@ interface ChatThread {
   date: string;
   createdAt: string;
   messages: AiDietChatMessage[];
+  title?: string;
+  pinned?: boolean;
+  titleUpdatedAt?: number;
+  pinUpdatedAt?: number;
 }
 
 const props = withDefaults(defineProps<{
@@ -114,16 +121,17 @@ function normalizeLocalSources(value: unknown): AiLocalSource[] {
   }).slice(0, 3);
 }
 
-function loadStoredState(): { threads: ChatThread[]; activeByDate: Record<string, string>; memoryEnabled: boolean; webSearchEnabled: boolean } {
+function loadStoredState(): { threads: ChatThread[]; activeByDate: Record<string, string>; memoryEnabled: boolean; webSearchEnabled: boolean; deleted: Record<string,number> } {
   try {
     const parsed: unknown = JSON.parse(appStorage.getItem(STORAGE_KEY) || 'null');
-    if (!parsed || typeof parsed !== 'object') return { threads: [], activeByDate: {}, memoryEnabled: true, webSearchEnabled: false };
-    const stored = parsed as { threads?: unknown; activeByDate?: unknown; memoryEnabled?: unknown; webSearchEnabled?: unknown };
+    if (!parsed || typeof parsed !== 'object') return { threads: [], activeByDate: {}, memoryEnabled: true, webSearchEnabled: false, deleted: {} };
+    const stored = parsed as { threads?: unknown; activeByDate?: unknown; memoryEnabled?: unknown; webSearchEnabled?: unknown; deleted?: unknown };
     const threads = Array.isArray(stored.threads) ? stored.threads.flatMap((item): ChatThread[] => {
       if (!item || typeof item !== 'object') return [];
       const thread = item as Partial<ChatThread>;
       if (typeof thread.id !== 'string' || !validDate(thread.date) || !Array.isArray(thread.messages)) return [];
       return [{
+        ...chatThreadMetadata(thread),
         id: thread.id,
         date: thread.date,
         createdAt: typeof thread.createdAt === 'string' ? thread.createdAt : new Date().toISOString(),
@@ -146,14 +154,16 @@ function loadStoredState(): { threads: ChatThread[]; activeByDate: Record<string
     const activeByDate = stored.activeByDate && typeof stored.activeByDate === 'object'
       ? Object.fromEntries(Object.entries(stored.activeByDate as Record<string, unknown>).filter(([date, id]) => validDate(date) && typeof id === 'string'))
       : {};
-    return { threads: threads.slice(-60), activeByDate: activeByDate as Record<string, string>, memoryEnabled: stored.memoryEnabled !== false, webSearchEnabled: stored.webSearchEnabled === true };
+    const deleted:Record<string,number>=stored.deleted&&typeof stored.deleted==='object'?Object.fromEntries(Object.entries(stored.deleted).filter(([id,time])=>id.length<=120&&Number.isFinite(time)&&Number(time)>0)):{};
+    return { deleted, threads: threads.filter(thread=>!deleted[thread.id]).slice(-60), activeByDate: activeByDate as Record<string, string>, memoryEnabled: stored.memoryEnabled !== false, webSearchEnabled: stored.webSearchEnabled === true };
   } catch {
-    return { threads: [], activeByDate: {}, memoryEnabled: true, webSearchEnabled: false };
+    return { threads: [], activeByDate: {}, memoryEnabled: true, webSearchEnabled: false, deleted: {} };
   }
 }
 
 const stored = loadStoredState();
 const threads = ref<ChatThread[]>(stored.threads);
+const deletedThreads=ref<Record<string,number>>(stored.deleted);
 const activeByDate = ref<Record<string, string>>(selectChatThreads(stored,stored.activeByDate));
 const explicitEmptyThreads=new Set<string>();
 const memoryEnabled = ref(stored.memoryEnabled);
@@ -183,6 +193,22 @@ let attachmentBatchVersion = 0;
 const storageError = ref('');
 const notice = ref('');
 const confirmClear = ref(false);
+const historyOpen=ref(false);
+const historyMounted=ref(false);
+onMounted(()=>{historyMounted.value=true;});
+const historyPosition=ref<Record<string,string>>({});
+const chatOptions=ref<HTMLDetailsElement|null>(null);
+function updateHistoryPosition():void{
+ if(!historyOpen.value||!chatRoot.value||!chatHeader.value||!chatComposer.value)return;
+ const root=chatRoot.value.getBoundingClientRect(),header=chatHeader.value.getBoundingClientRect(),composer=chatComposer.value.getBoundingClientRect();
+ historyPosition.value={'--vb-history-left':Math.round(root.left+12)+'px','--vb-history-top':Math.round(header.bottom+12)+'px','--vb-history-bottom':Math.max(12,Math.round(innerHeight-composer.top+12))+'px'};
+}
+function toggleHistory():void{if(chatOptions.value)chatOptions.value.open=false;historyOpen.value=!historyOpen.value;}
+watch(historyOpen,open=>{if(open)void nextTick(updateHistoryPosition);});
+onMounted(()=>window.addEventListener('resize',updateHistoryPosition));
+onBeforeUnmount(()=>window.removeEventListener('resize',updateHistoryPosition));
+watch(()=>props.active,active=>{if(!active)historyOpen.value=false;});
+function chooseHistory(id:string){openRecentThread(id);historyOpen.value=false;}
 const chatRoot = ref<HTMLElement | null>(null);
 const chatHeader = ref<HTMLElement | null>(null);
 const chatComposer = ref<HTMLElement | null>(null);
@@ -206,7 +232,31 @@ const dateThreads = computed(() => threads.value
   .sort((left, right) => right.createdAt.localeCompare(left.createdAt)));
 
 const historyThreads=computed(()=>threads.value.filter(t=>t.messages.length).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));
-function openHistory(event:Event){const id=(event.target as HTMLSelectElement).value,thread=threads.value.find(t=>t.id===id);if(thread){date.value=thread.date;activeByDate.value[thread.date]=thread.id;}}
+function openRecentThread(id:string){if(!props.active||sending.value)return;const thread=threads.value.find(t=>t.id===id);if(thread){date.value=thread.date;activeByDate.value[thread.date]=thread.id;}}
+function openHistory(event:Event){openRecentThread((event.target as HTMLSelectElement).value);}
+const recentItems=computed(()=>recentConversations(threads.value));
+async function manageRecentThread(action:{id:string;action:string;title?:string}){
+ if(!props.active||sending.value)return;
+ const thread=threads.value.find(item=>item.id===action.id);if(!thread)return;
+ if(action.action==='rename'){
+  const title=action.title?.trim().slice(0,80);if(!title)return;
+  thread.title=title;thread.titleUpdatedAt=Date.now();
+ }else if(action.action==='pin'){
+  thread.pinned=!thread.pinned;thread.pinUpdatedAt=Date.now();
+ }else if(action.action==='copy'){
+  try{await navigator.clipboard.writeText(conversationCopyText(thread));notice.value='对话文字已复制。';}
+  catch{notice.value='暂时无法访问剪贴板，可在回复下方使用导出。';}return;
+ }else if(action.action==='delete'){
+  deletedThreads.value[thread.id]=Date.now();
+  threads.value=threads.value.filter(item=>item.id!==thread.id);
+  const retained=new Set(threads.value.flatMap(item=>item.messages.flatMap(message=>message.attachments||[])).map(file=>file.id));
+  discardAttachments(thread.messages.map(message=>({...message,attachments:message.attachments?.filter(file=>!retained.has(file.id))})));
+  for(const [day,id] of Object.entries(activeByDate.value))if(id===thread.id)delete activeByDate.value[day];
+  explicitEmptyThreads.delete(thread.id);ensureThread(date.value);notice.value='这段对话已删除。';
+ }else return;
+ persistState();
+}
+defineExpose({openRecentThread,manageRecentThread});
 function exportQuestion(messageId:string){const list=currentMessages.value,index=list.findIndex(m=>m.id===messageId);return list.slice(0,index).reverse().find(m=>m.role==='user')?.content||'';}
 function attachmentMeta(value: ChatAttachment): ChatAttachmentMeta {
   const { id, kind, name, size, mimeType } = value;
@@ -346,7 +396,7 @@ watch(date, (value) => {
 let applyingRemote=false,pendingRemoteChat=false;
 function applyRemoteChat(){
  if(sending.value){pendingRemoteChat=true;return;}
- pendingRemoteChat=false;applyingRemote=true;const next=loadStoredState();threads.value=next.threads;activeByDate.value=selectChatThreads(next,activeByDate.value,[...explicitEmptyThreads]);memoryEnabled.value=next.memoryEnabled;webSearchEnabled.value=next.webSearchEnabled;
+ pendingRemoteChat=false;applyingRemote=true;const next=loadStoredState();threads.value=next.threads;deletedThreads.value=next.deleted;activeByDate.value=selectChatThreads(next,activeByDate.value,[...explicitEmptyThreads]);memoryEnabled.value=next.memoryEnabled;webSearchEnabled.value=next.webSearchEnabled;
  ensureThread(date.value);
  void nextTick(()=>{applyingRemote=false;});
 }
@@ -359,7 +409,7 @@ function persistState(): void {
   persistTimer = undefined;
   if (isAppResetting()) return;
   try {
-    appStorage.setItem(STORAGE_KEY, JSON.stringify({ threads: threads.value, activeByDate: activeByDate.value, memoryEnabled: memoryEnabled.value, webSearchEnabled: webSearchEnabled.value }));
+    appStorage.setItem(STORAGE_KEY, JSON.stringify({ deleted:deletedThreads.value,threads: threads.value, activeByDate: activeByDate.value, memoryEnabled: memoryEnabled.value, webSearchEnabled: webSearchEnabled.value }));
     storageError.value = '';
   } catch {
     storageError.value = '浏览器未能保存对话记录；请检查本地存储空间或隐私设置。';
@@ -374,7 +424,7 @@ function schedulePersist(): void {
   persistTimer = setTimeout(persistState, 160);
 }
 
-watch([threads, activeByDate, memoryEnabled, webSearchEnabled], schedulePersist, { deep: true });
+watch([threads, deletedThreads, activeByDate, memoryEnabled, webSearchEnabled], schedulePersist, { deep: true });
 
 function handlePageHide(): void {
   // Save the latest partial response before a real tab close or reload.
@@ -657,7 +707,8 @@ function clearLocalHistory(): void {
           <input v-model="date" type="date" :max="todayDate()" :disabled="sending" aria-label="选择饮食日期" />
         </label>
         <button type="button" class="vb-simple-new" @click="startNewConversation"><AppIcon name="plus" :size="16" />新对话</button>
-        <details class="vb-simple-options">
+        <button type="button" class="vb-simple-history-button" aria-label="历史对话" aria-haspopup="dialog" :aria-expanded="historyOpen" title="历史对话" @click="toggleHistory"><AppIcon name="list" :size="18" /></button>
+        <details ref="chatOptions" class="vb-simple-options" @keydown.esc.prevent="chatOptions?.removeAttribute('open')">
           <summary aria-label="对话选项">更多<AppIcon name="chevron" :size="14" /></summary>
           <div class="vb-simple-options-panel">
             <label v-if="historyThreads.length" class="vb-simple-history">
@@ -678,6 +729,7 @@ function clearLocalHistory(): void {
       </div>
     </header>
 
+    <Teleport v-if="historyMounted" to=".vb-app"><Transition name="vb-history-reveal"><ModalShell v-if="active&&historyOpen" title="历史对话" class="vb-chat-history-modal" :style="historyPosition" @close="historyOpen=false"><div class="vb-chat-history-dialog-body"><RecentConversations :items="recentItems" :active-id="currentThread?.id" :busy="sending" @select="chooseHistory" @action="manageRecentThread" /></div></ModalShell></Transition></Teleport>
     <div ref="conversation" class="vb-simple-scroll" @scroll.passive="onScroll" @load.capture="onContentLoad" :class="{ 'is-empty': !currentMessages.length }" role="log" aria-live="polite" aria-relevant="additions text">
       <div v-if="!currentMessages.length" ref="conversationContent" class="vb-simple-welcome">
         <h2>今天想聊些什么？</h2>
@@ -1064,4 +1116,12 @@ summary::-webkit-details-marker { display: none; }
  .vb-simple-send>span{display:none}
  .vb-simple-send>svg{margin:0}
 }
+.vb-simple-history-button{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;min-height:40px;padding:0;border:1px solid rgba(170,207,190,.48);border-radius:50%;background:var(--vb-liquid-fill);color:var(--vb-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 14px rgba(28,63,49,.07);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);transition:background 160ms,box-shadow 160ms,transform 160ms}
+.vb-simple-history-button:hover,.vb-simple-history-button[aria-expanded="true"]{background:var(--vb-accent-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 18px rgba(28,63,49,.13)}
+.vb-simple-history-button:active{transform:scale(.96)}
+.vb-chat-history-dialog-body{height:min(520px,calc(100dvh - 200px));min-height:160px}
+@media(min-width:1080px){.vb-simple-history-button{position:absolute;left:16px;top:calc(100% + 16px)}}
+@media(prefers-reduced-motion:reduce){.vb-simple-history-button{transition:none}.vb-simple-history-button:active{transform:none}}
+@media(max-width:380px){.vb-simple-actions{gap:4px}.vb-simple-date input{width:90px}.vb-simple-new{padding-inline:8px}}
+@media(max-width:360px){.vb-simple-new>svg{display:none}}
 </style>

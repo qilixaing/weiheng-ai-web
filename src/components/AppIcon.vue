@@ -1,6 +1,9 @@
 <script setup>
 defineProps({ name: { type: String, default: 'leaf' }, size: { type: [Number, String], default: 20 } });
 const paths = {
+  pin: ['m16 3 5 5-4 1-4 6-4-4 6-4 1-4ZM9 11l-3 3 4 4 3-3M8 16l-5 5'],
+  copy: ['M8 8h13v13H8V8ZM16 8V3H3v13h5'],
+  trash: ['M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'],
   speaker: ['M11 5 6 9H3v6h3l5 4V5ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14'],
   microphone: ['M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V5ZM5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'],
   stop: ['M6 6h12v12H6z'],

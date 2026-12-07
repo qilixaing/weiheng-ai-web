@@ -99,7 +99,7 @@ export const CHAT_ATTACHMENT_ACCEPT='',MAX_CHAT_ATTACHMENTS=3,MAX_HISTORY_ATTACH
   code=code.replace(/from (['"])([^'"]+)\1/g,(whole,quote,path)=>{
    if(path==='vue')return 'from '+JSON.stringify(vueUrl);
    if(!path.startsWith('.'))return whole;
-   if(path.endsWith('/voiceMeal.js')||path.endsWith('/foodNutrition.js'))return 'from '+JSON.stringify(new URL('../src/pages/'+path,import.meta.url).href);
+   if(path.endsWith('/voiceMeal.js')||path.endsWith('/foodNutrition.js')||path.endsWith('/recentConversations.js')||path.endsWith('/chatThreadMetadata.js'))return 'from '+JSON.stringify(new URL('../src/pages/'+path,import.meta.url).href);
    return 'from '+JSON.stringify(stubUrl);
   });
   await writeFile(join(directory,'assistant.mjs'),code);
@@ -119,6 +119,13 @@ export const CHAT_ATTACHMENT_ACCEPT='',MAX_CHAT_ATTACHMENTS=3,MAX_HISTORY_ATTACH
   setup.draft='一个鸡腿';stub.setPhase('listening');setup.recordVoiceDraft();assert.equal(proposals.length,2,'recording must finish before parsing');stub.setPhase('idle');setup.recordVoiceDraft();await settle();proposals[2].onSaved();assert.equal(setup.draft,'','saving clears only the unchanged text explicitly submitted for recognition');
   stub.deliver('我今天蛋白质够不够？');stub.deliver('明天计划吃两个鸡蛋');await settle();assert.equal(proposals.length,3,'questions and future plans do not open consumed-food cards');
   date.value='2026-12-01';await settle();assert.ok(cancellations.length);const cancellationsBefore=cancellations.length;stub.actor.value='other-isolated-test';await settle();assert.ok(cancellations.length>cancellationsBefore,'account change closes a pending proposal');
+  const history={id:'sidebar-fixture',date:'2026-12-02',createdAt:'2026-12-02T08:00:00Z',messages:[{id:'sidebar-q',role:'user',content:'我的午餐记录',createdAt:'2026-12-02T08:00:00Z'}]};
+  assert.equal(setup.historyOpen,false,'history starts collapsed');setup.toggleHistory();await settle();assert.equal(setup.historyOpen,true);setup.toggleHistory();await settle();assert.equal(setup.historyOpen,false,'the same icon toggles history closed');
+  setup.threads.push(history);setup.historyOpen=true;setup.chooseHistory(history.id);await settle();assert.equal(setup.historyOpen,false,'selecting history closes the overlay');setup.draft='尚未发送的草稿';setup.openRecentThread(history.id);await settle();assert.equal(setup.currentThread.id,history.id);assert.equal(setup.date,history.date);assert.equal(setup.draft,'尚未发送的草稿','switching recent conversations preserves the unsent draft');
+  await setup.manageRecentThread({id:history.id,action:'rename',title:'改过的标题'});await setup.manageRecentThread({id:history.id,action:'pin'});await settle();
+  const persisted=JSON.parse(stub.writes.get('weiheng.ai-diet-chat.v1')).threads.find(t=>t.id===history.id);assert.equal(persisted.title,'改过的标题');assert.equal(persisted.pinned,true);assert.equal(persisted.messages[0].content,'我的午餐记录');
+  setup.currentThread.messages.push({id:'pending-sidebar',role:'assistant',content:'',status:'sending'});await setup.manageRecentThread({id:history.id,action:'delete'});assert.ok(setup.threads.some(t=>t.id===history.id),'context actions are blocked while a response is streaming');setup.currentThread.messages.pop();
+  await setup.manageRecentThread({id:history.id,action:'delete'});await settle();assert.ok(!setup.threads.some(t=>t.id===history.id));assert.ok(JSON.parse(stub.writes.get('weiheng.ai-diet-chat.v1')).deleted[history.id]>0,'deleting a recent conversation persists its sync tombstone');assert.notEqual(setup.currentThread.id,history.id,'deleting the active conversation selects a valid replacement');
   active.value=false;await settle();const lastDraft=setup.draft;stub.deliver('100克米饭');setup.recordVoiceDraft();await settle();assert.equal(proposals.length,3);assert.equal(setup.draft,lastDraft,'late speech after navigation must be ignored');
   assert.ok(stub.counters.cancel>0);assert.ok([...stub.writes.keys()].every(key=>key==='weiheng.ai-diet-chat.v1'),'no nutrition record writes before confirmation');
  }finally{app?.unmount();Object.assign(globalThis,original);assert.ok(resolve(directory).startsWith(resolve(tmpdir())+'\\'));await rm(directory,{recursive:true,force:true});}

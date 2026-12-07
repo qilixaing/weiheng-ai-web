@@ -1,0 +1,67 @@
+/* Navigation material and shared moving lenses; page dimensions stay unchanged. */
+.vb-app.vb-app{
+ --vb-navigation-glass:radial-gradient(ellipse at 0 0,rgba(255,255,255,.62),transparent 65%),linear-gradient(155deg,rgba(239,251,246,.42),rgba(218,239,237,.25) 55%,rgba(233,245,255,.37));
+ --vb-navigation-ink:#284e43;--vb-navigation-muted:#4b6b60;
+ --vb-navigation-edge:rgba(255,255,255,.76);
+ --vb-navigation-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset -1px 0 0 rgba(255,255,255,.22),0 8px 30px rgba(34,76,63,.09);
+ --vb-navigation-lens:linear-gradient(120deg,rgba(255,255,255,.64),rgba(237,255,248,.26) 46%,rgba(220,245,247,.34));
+ --vb-navigation-lens-edge:rgba(255,255,255,.92);
+ --vb-navigation-lens-shadow:inset 0 1px 1px rgba(255,255,255,.96),inset 1px 0 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(114,170,151,.16),0 4px 14px rgba(37,89,70,.10);
+ --vb-navigation-fallback:#e5f2ec;--vb-navigation-lens-fallback:#d0e7dc;
+}
+.vb-app.vb-app[data-theme="dark"]{
+ --vb-navigation-glass:linear-gradient(145deg,rgba(39,70,60,.66),rgba(19,42,36,.54) 56%,rgba(32,57,66,.63));
+ --vb-navigation-ink:#e5f4ec;--vb-navigation-muted:#bdd5c9;
+ --vb-navigation-edge:rgba(218,244,232,.24);
+ --vb-navigation-shadow:inset 0 1px 0 rgba(232,255,244,.17),inset -1px 0 0 rgba(232,255,244,.06),0 8px 30px rgba(0,0,0,.18);
+ --vb-navigation-lens:linear-gradient(135deg,rgba(211,245,229,.25),rgba(146,204,184,.13) 52%,rgba(208,239,246,.19));
+ --vb-navigation-lens-edge:rgba(224,250,237,.43);
+ --vb-navigation-lens-shadow:inset 0 1px 1px rgba(238,255,247,.32),inset 0 -1px 1px rgba(173,224,205,.09),0 3px 12px rgba(0,0,0,.17);
+ --vb-navigation-fallback:#203d33;--vb-navigation-lens-fallback:#3c6151;
+}
+.vb-app.vb-app .vb-sidebar,.vb-app.vb-app .vb-mobile-tabs{
+ background:var(--vb-navigation-glass);color:var(--vb-navigation-ink);border-color:var(--vb-navigation-edge);
+ box-shadow:var(--vb-navigation-shadow);-webkit-backdrop-filter:blur(28px) saturate(175%);backdrop-filter:blur(28px) saturate(175%);
+}
+.vb-app.vb-app .vb-sidebar :is(.vb-brand strong,.vb-nav-button){color:var(--vb-navigation-ink)}
+.vb-app.vb-app .vb-sidebar :is(.vb-brand small,.vb-nav-caption,.vb-sidebar-bottom,.vb-sidebar-bottom small){color:var(--vb-navigation-muted)}
+.vb-app.vb-app .vb-sidebar-bottom{border-color:var(--vb-line)}
+.vb-app.vb-app .vb-nav-marker{background:var(--vb-accent)}
+.vb-app.vb-app .vb-sidebar .vb-nav-button.is-active,.vb-app.vb-app .vb-mobile-tabs>button.is-active{color:var(--vb-accent);font-weight:600}
+.vb-app.vb-app .vb-sidebar .vb-nav-button{border-radius:16px;transition:color 160ms ease,background-color 160ms ease}
+.vb-app.vb-app .vb-sidebar nav.has-liquid-highlight>.vb-nav-liquid,.vb-app.vb-app .vb-mobile-tabs.has-liquid-highlight>.vb-mobile-liquid{
+ display:block;position:absolute;top:0;left:0;z-index:0;box-sizing:border-box;pointer-events:none;transform-origin:top left;
+ background:var(--vb-navigation-lens);border:1px solid var(--vb-navigation-lens-edge);box-shadow:var(--vb-navigation-lens-shadow);
+ -webkit-backdrop-filter:blur(12px) saturate(190%);backdrop-filter:blur(12px) saturate(190%);
+}
+.vb-app.vb-app .vb-sidebar nav.has-liquid-highlight>.vb-nav-liquid::after,.vb-app.vb-app .vb-mobile-tabs.has-liquid-highlight>.vb-mobile-liquid::after{
+ content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 45%,rgba(255,255,255,.07));
+}
+.vb-app.vb-app .vb-sidebar nav.has-liquid-highlight>.vb-nav-button.is-active,.vb-app.vb-app .vb-mobile-tabs.has-liquid-highlight>button.is-active{background:transparent;border-color:transparent;box-shadow:none}
+.vb-app.vb-app .vb-sidebar .vb-nav-button:focus-visible,.vb-app.vb-app .vb-mobile-tabs>button:focus-visible{outline:2px solid var(--vb-accent);outline-offset:-3px}
+@media(hover:hover){.vb-app.vb-app .vb-sidebar .vb-nav-button:hover,.vb-app.vb-app .vb-mobile-tabs>button:hover{color:var(--vb-accent);background-color:var(--vb-accent-soft);transform:none}}
+.vb-mobile-liquid{display:none;pointer-events:none}
+@media(max-width:760px){
+ .vb-app.vb-app .vb-mobile-tabs{isolation:isolate}
+ .vb-app.vb-app .vb-mobile-tabs>button{position:relative;z-index:1;color:var(--vb-navigation-ink)}
+ .vb-app.vb-app .vb-mobile-tabs>button.is-active{color:var(--vb-accent)}
+ .vb-app.vb-app .vb-mobile-tabs>button:active{background:transparent;transform:none}
+ .vb-app.vb-app .vb-mobile-tabs>button:active>:is(svg,span){transform:scale(.96)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .vb-app.vb-app :is(.vb-sidebar,.vb-mobile-tabs){background:var(--vb-navigation-fallback)}
+ .vb-app.vb-app .vb-sidebar nav.has-liquid-highlight>.vb-nav-liquid,.vb-app.vb-app .vb-mobile-tabs.has-liquid-highlight>.vb-mobile-liquid{background:var(--vb-navigation-lens-fallback)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .vb-app.vb-app :is(.vb-sidebar,.vb-mobile-tabs){background:var(--vb-navigation-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app .vb-sidebar nav.has-liquid-highlight>.vb-nav-liquid,.vb-app.vb-app .vb-mobile-tabs.has-liquid-highlight>.vb-mobile-liquid{background:var(--vb-navigation-lens-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){.vb-app.vb-app .vb-mobile-tabs>button{transition:none}.vb-app.vb-app .vb-mobile-tabs>button:active>:is(svg,span){transform:none}}
+@media(forced-colors:active){
+ .vb-app.vb-app :is(.vb-sidebar,.vb-mobile-tabs){background:Canvas;color:CanvasText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .vb-app.vb-app .vb-sidebar :is(button,small,p,span),.vb-app.vb-app .vb-mobile-tabs>button{color:CanvasText}
+ .vb-app.vb-app .vb-sidebar .vb-nav-button.is-active,.vb-app.vb-app .vb-mobile-tabs>button.is-active{color:HighlightText;background:Highlight;border-color:Highlight}
+ .vb-app.vb-app .vb-sidebar nav.has-liquid-highlight>.vb-nav-button.is-active,.vb-app.vb-app .vb-mobile-tabs.has-liquid-highlight>button.is-active{color:HighlightText;background:Highlight;border-color:Highlight}
+ .vb-app.vb-app :is(.vb-nav-liquid,.vb-mobile-liquid){visibility:hidden}
+}

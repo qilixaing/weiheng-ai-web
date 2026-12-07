@@ -11,9 +11,10 @@ import DataHint from '../components/DataHint.vue';
 import {OVERVIEW_EXAMPLE_PROFILE,overviewDisplayProfile} from '../lib/overviewPreview.js';
 const IntakeAnalysis = defineAsyncComponent(() => import('../components/IntakeAnalysis.vue'));
 import SourcesNote from '../components/SourcesNote.vue';
-const props = defineProps({ profile: Object, nutrition: Object, recordCount: Number, records: Array, reports: Array, deferIntake: Boolean });
+const props = defineProps({ profile: Object, nutrition: Object, recordCount: Number, records: Array, reports: Array, deferIntake: Boolean, guest: { type: Boolean, default: true } });
 const displayProfile=computed(()=>overviewDisplayProfile(props.profile));
 const isExample=computed(()=>displayProfile.value===OVERVIEW_EXAMPLE_PROFILE);
+const showPresetNotice=computed(()=>props.guest&&(isExample.value||!props.profile?.updatedAt));
 const microTable=ref(null);
 const microTableOpen=ref(false);
 const overviewDate=ref(todayDate());
@@ -185,7 +186,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
   <section class="vb-glass vb-profile-strip vb-overview-profile-strip" aria-label="你的身体档案">
     <div v-if="isExample" class="vb-overview-preview-note" role="note"><p>示例档案 175cm · 65kg · 男 · 轻度活动（活动系数 1.375），用于预览；填写后即为你的数据</p><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','profile')">填写我的档案</button></div>
     <span class="vb-profile-symbol" aria-hidden="true">{{ displayProfile.sex === 'male' ? '♂' : displayProfile.sex === 'female' ? '♀' : '·' }}</span>
-    <DataHint class="vb-profile-title" :text="profileHint" aria-label="身体档案参数"><strong>{{ isExample?'示例身体档案':'你的身体档案' }}</strong><small>{{ displayProfile.sex === 'male' ? '男性' : displayProfile.sex === 'female' ? '女性' : '性别未填写' }} · {{ getAgeBand(displayProfile.age) }}</small></DataHint>
+    <DataHint class="vb-profile-title" :text="profileHint" aria-label="身体档案参数"><span class="vb-overview-profile-name"><strong>{{ isExample?'示例身体档案':'你的身体档案' }}</strong><span v-if="showPresetNotice" class="vb-profile-preset-notice" role="note">当前为预设档案，点击铅笔填写你的身体数据。</span></span><small>{{ displayProfile.sex === 'male' ? '男性' : displayProfile.sex === 'female' ? '女性' : '性别未填写' }} · {{ getAgeBand(displayProfile.age) }}</small></DataHint>
     <DataHint as="dl" :text="profileHint" align="end" aria-label="年龄、身高、体重和活动水平">
       <div><dt>年龄</dt><dd>{{ profileValue(displayProfile.age, '岁') }}</dd></div>
       <div><dt>身高</dt><dd>{{ profileValue(displayProfile.height, 'cm') }}</dd></div>
@@ -270,4 +271,9 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
 .vb-overview-reference-pair .vb-micro-card{min-width:0}
 @media(max-width:1079px){.vb-overview-reference-pair{grid-template-columns:1fr;gap:18px}}
 @media(max-width:760px){.vb-overview-reference-pair .vb-micro-grid{grid-template-columns:1fr}.vb-reference-heading{min-height:0;margin-bottom:10px}.vb-reference-heading h2{font-size:18px}.vb-overview-reference-pair :deep(.lc-stage){min-height:278px}}
+.vb-overview-profile-strip .vb-profile-title{min-width:0}
+.vb-overview-profile-name{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.vb-overview-profile-name>strong{flex:none}
+.vb-profile-preset-notice{max-width:310px;color:var(--vb-muted);font-size:12px;font-weight:400;line-height:1.6;white-space:normal}
+@media(max-width:760px){.vb-profile-preset-notice{font-size:11px;max-width:230px}}
 </style>

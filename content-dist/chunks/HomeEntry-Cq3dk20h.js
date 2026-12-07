@@ -1,6 +1,6 @@
-import { S as q, T as F, _ as S, U as H, V as J } from "./useThemeTransition-BLN8NJlo.js";
-import { a as h, d as P, i as L } from "./main-D_rDIgS1.js";
-import { w as M, h as Z, x as G, o as d, l as C, N as K, d as N, i as y, e as t, p as w, t as m, u as T, j, r as n, O as Q, P as W, a as X } from "./vue-runtime-BsJZZWx1.js";
+import { T as q, U as F, _ as C, V as H, W as J } from "./useThemeTransition-Dj1bBCei.js";
+import { a as h, d as P, k as L } from "./main-CT84bJZQ.js";
+import { w as M, h as Q, x as W, o as d, l as S, O as Z, d as T, i as y, e as t, p as w, t as m, u as $, j, r as n, P as G, Q as K, a as X } from "./vue-runtime-CpDxI7PM.js";
 async function Y() {
   try {
     const k = await fetch("/content-dist/app-preload.json", { cache: "no-cache" });
@@ -27,7 +27,7 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
 }, ce = { role: "status" }, ve = { class: "vb-footer" }, be = {
   __name: "HomeEntry",
   setup(k) {
-    const i = W(null), l = n(!1), o = n({}), r = n(0), u = n(/^\/backend(?:\/|$)/.test(window.location.pathname) ? "backend" : /^\/membership\/?$/.test(window.location.pathname) ? "membership" : "overview"), $ = n(!1), p = n(!1), c = n("light"), _ = { overview: "概览", dietAssistant: "维衡 AI 助手", diary: "饮食记录", mealplan: "膳食方案", assessment: "营养分析", food: "食物浏览", profile: "个人档案", about: "关于", backend: "后端管理", membership: "会员" }, v = n(""), A = n(!1), x = n(!1), E = n(!1), { toggleTheme: O } = q(c);
+    const i = K(null), l = n(!1), o = n({}), r = n(0), u = n(/^\/backend(?:\/|$)/.test(window.location.pathname) ? "backend" : /^\/membership\/?$/.test(window.location.pathname) ? "membership" : "overview"), N = n(!1), p = n(!1), c = n("light"), _ = { overview: "概览", dietAssistant: "维衡 AI 助手", diary: "饮食记录", mealplan: "膳食方案", assessment: "营养分析", food: "食物浏览", profile: "个人档案", about: "关于", backend: "后端管理", membership: "会员" }, v = n(""), A = n(!1), x = n(!1), E = n(!1), { toggleTheme: O } = q(c);
     M(c, (a) => {
       if (l.value)
         try {
@@ -69,8 +69,8 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
           if (await L(), g) return;
           l.value = !0, B(), E.value && (p.value = !0);
         }
-        const e = await V(import("./App-C_IwRRNz.js").then((s) => s.A), 3e4);
-        !g && a === f && (i.value = Q(e.default));
+        const e = await V(import("./App-CX5RgMKg.js").then((s) => s.A), 3e4);
+        !g && a === f && (i.value = G(e.default));
       } catch {
         !g && a === f && (v.value = l.value ? "部分功能暂未载入，首页仍可查看。" : "账号连接暂未完成，首页仍可查看，已有数据会保留。");
       } finally {
@@ -81,20 +81,20 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
       Object.hasOwn(_, a) && (u.value = a, x.value = a !== "overview", b(), window.scrollTo({ top: 0, behavior: "auto" }));
     }
     function R() {
-      $.value = !0, x.value = !0, b();
+      N.value = !0, x.value = !0, b();
     }
     function U() {
       l.value ? p.value = !0 : (E.value = !0, x.value = !0, b());
     }
-    return Z(() => {
+    return Q(() => {
       Y(), b();
-    }), G(() => {
+    }), W(() => {
       g = !0, f++;
-    }), (a, e) => i.value && !p.value ? (d(), C(K(i.value), {
+    }), (a, e) => i.value && !p.value ? (d(), S(Z(i.value), {
       key: 0,
       "initial-page": u.value,
-      "initial-editor": $.value
-    }, null, 8, ["initial-page", "initial-editor"])) : (d(), N("div", {
+      "initial-editor": N.value
+    }, null, 8, ["initial-page", "initial-editor"])) : (d(), T("div", {
       key: 1,
       class: "vb-app",
       "data-theme": c.value
@@ -118,13 +118,13 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
             t("button", {
               class: "vb-account-trigger vb-topbar-account",
               onClick: U
-            }, m(T(P) ? "账号" : "登录"), 1),
+            }, m($(P) ? "账号" : "登录"), 1),
             t("button", {
               class: "vb-theme-button",
               "aria-label": c.value === "light" ? "切换至深色模式" : "切换至浅色模式",
-              onClick: e[0] || (e[0] = (...s) => T(O) && T(O)(...s))
+              onClick: e[0] || (e[0] = (...s) => $(O) && $(O)(...s))
             }, [
-              y(S, {
+              y(C, {
                 name: c.value === "light" ? "moon" : "sun",
                 size: 19
               }, null, 8, ["name"])
@@ -134,7 +134,7 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
               "aria-label": "查看个人档案",
               onClick: e[1] || (e[1] = (s) => I("profile"))
             }, [
-              y(S, {
+              y(C, {
                 name: "person",
                 size: 18
               })
@@ -142,14 +142,14 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
           ])
         ]),
         t("main", ie, [
-          v.value ? (d(), N("p", re, [
+          v.value ? (d(), T("p", re, [
             w(m(v.value), 1),
             t("button", {
               class: "vb-text-button",
               onClick: b
             }, "重试")
           ])) : j("", !0),
-          u.value === "overview" ? (d(), C(H, {
+          u.value === "overview" ? (d(), S(H, {
             key: 1,
             profile: o.value,
             records: [],
@@ -157,14 +157,14 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
             "defer-intake": "",
             onNavigate: I,
             onEdit: R
-          }, null, 8, ["profile", "record-count"])) : (d(), N("section", ue, [
+          }, null, 8, ["profile", "record-count"])) : (d(), T("section", ue, [
             t("div", null, [
               t("h1", null, m(_[u.value]), 1),
               t("p", ce, m(v.value ? "请重试加载此页面。" : "正在载入…"), 1)
             ])
           ])),
           t("footer", ve, [
-            y(S, {
+            y(C, {
               name: "leaf",
               size: 14
             }),
@@ -173,7 +173,7 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
           ])
         ])
       ]),
-      p.value ? (d(), C(J, {
+      p.value ? (d(), S(J, {
         key: 0,
         onClose: e[2] || (e[2] = (s) => p.value = !1)
       })) : j("", !0)

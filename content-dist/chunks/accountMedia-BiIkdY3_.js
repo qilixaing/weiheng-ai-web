@@ -1,5 +1,5 @@
-import { q as y, t as f, c } from "./main-D_rDIgS1.js";
-import { r as m } from "./vue-runtime-BsJZZWx1.js";
+import { v as y, t as f, c } from "./main-CT84bJZQ.js";
+import { r as m } from "./vue-runtime-CpDxI7PM.js";
 const a = m("synced"), o = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map();
 let u = 0, s = !1;
 const w = (i, t, e) => `${i}:${t}:${e}`;
@@ -37,7 +37,7 @@ async function g(i, t) {
   });
   return r.set(n, d), d;
 }
-async function v(i, t) {
+async function I(i, t) {
   const e = c();
   if (e === "guest" || s) return null;
   const n = await fetch(`/api/media?kind=${encodeURIComponent(i)}&id=${encodeURIComponent(t)}`, { headers: { "X-Sync-User": e }, cache: "no-store", signal: f(15e3) });
@@ -55,7 +55,7 @@ async function C(i, t) {
 }
 export {
   C as deleteAccountImage,
-  v as fetchAccountImage,
+  I as fetchAccountImage,
   a as mediaSyncStatus,
   g as uploadAccountImage
 };

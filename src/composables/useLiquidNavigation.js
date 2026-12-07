@@ -1,45 +1,65 @@
 import {ref,watch,nextTick,onMounted,onBeforeUnmount} from 'vue';
 
-// One decorative layer; buttons keep their DOM, hit areas and keyboard behavior.
-export function useLiquidNavigation(active){
+// A single lens follows selection; real buttons retain focus, hit areas and semantics.
+export function useLiquidNavigation(active,{media='(min-width:761px)',selector='.vb-nav-button.is-active',axis='y'}={}){
  const navRoot=ref(null),highlight=ref(null),liquidReady=ref(false);
- let motion=null,resizeObserver=null,frame=0,desktop,reduced,disposed=false;
+ let motion=null,resizeObserver=null,frame=0,enabled,reduced,disposed=false;
  function place(animate=false){
   const nav=navRoot.value,layer=highlight.value;
-  if(!nav||!layer)return;
-  if(!desktop.matches){motion?.cancel();motion=null;liquidReady.value=false;return;}
-  const selected=nav.querySelector('.vb-nav-button.is-active');
-  if(!selected){liquidReady.value=false;return;}
+  if(!nav||!layer||!enabled)return;
+  if(!enabled.matches){motion?.cancel();motion=null;liquidReady.value=false;return;}
+  const selected=nav.querySelector(selector);
+  if(!selected){motion?.cancel();motion=null;liquidReady.value=false;return;}
   const navRect=nav.getBoundingClientRect(),target=selected.getBoundingClientRect();
-  const previous=liquidReady.value?layer.getBoundingClientRect():target;
+  // Read the in-flight position before cancelling, including during rapid switching.
+  const wasReady=liquidReady.value,previous=wasReady?layer.getBoundingClientRect():target;
+  const navStyle=getComputedStyle(nav);
+  const layoutWidth=navStyle.boxSizing==='border-box'?parseFloat(navStyle.width):nav.offsetWidth;
+  const layoutHeight=navStyle.boxSizing==='border-box'?parseFloat(navStyle.height):nav.offsetHeight;
+  const sx=navRect.width/layoutWidth||1,sy=navRect.height/layoutHeight||1;
+  // Computed borders retain fractional device pixels; clientLeft rounds them.
+  const borderX=parseFloat(navStyle.borderLeftWidth)||nav.clientLeft,borderY=parseFloat(navStyle.borderTopWidth)||nav.clientTop;
+  const x=(target.left-navRect.left)/sx-borderX+nav.scrollLeft;
+  const y=(target.top-navRect.top)/sy-borderY+nav.scrollTop;
+  const fromX=(previous.left-navRect.left)/sx-borderX+nav.scrollLeft;
+  const fromY=(previous.top-navRect.top)/sy-borderY+nav.scrollTop;
+  const width=target.width/sx,height=target.height/sy,dx=x-fromX,dy=y-fromY;
   motion?.cancel();motion=null;
-  const y=target.top-navRect.top+nav.scrollTop,x=target.left-navRect.left;
-  const from=previous.top-navRect.top+nav.scrollTop,oldHeight=previous.height;
-  const height=target.height,distance=y-from;
-  layer.style.width=target.width+'px';layer.style.height=height+'px';layer.style.left=x+'px';
-  layer.style.borderRadius=getComputedStyle(selected).borderRadius;
-  layer.style.transform=`translate3d(0,${y}px,0)`;
-  const wasReady=liquidReady.value;liquidReady.value=true;
-  if(!animate||!wasReady||reduced.matches||Math.abs(distance)<.5||typeof layer.animate!=='function')return;
-  const stretch=1+Math.min(10,Math.abs(distance)*.065)/height;
-  const recoil=Math.sign(distance)*Math.min(3,Math.abs(distance)*.018);
+  const radius=getComputedStyle(selected).borderRadius;
+  Object.assign(layer.style,{width:width+'px',height:height+'px',left:'0px',top:'0px',borderRadius:radius,transform:`translate3d(${x}px,${y}px,0)`});
+  liquidReady.value=true;
+  if(!animate||!wasReady||reduced.matches||Math.hypot(dx,dy)<.5||typeof layer.animate!=='function')return;
+  const horizontal=axis==='x',distance=horizontal?dx:dy,size=horizontal?width:height;
+  const stretch=1+Math.min(12,Math.abs(distance)*.075)/size;
+  const recoil=Math.sign(distance)*Math.min(2.5,Math.abs(distance)*.018);
+  const transform=(px,py,scaleX=1,scaleY=1)=>`translate3d(${px}px,${py}px,0) scale(${scaleX},${scaleY})`;
   motion=layer.animate([
-   {transform:`translate3d(0,${from}px,0) scale(1,${oldHeight/height})`,offset:0},
-   {transform:`translate3d(0,${from+distance*.55}px,0) scale(.982,${stretch})`,borderRadius:'17px / 21px',offset:.43},
-   {transform:`translate3d(0,${y+recoil}px,0) scale(1.006,.975)`,offset:.82},
-   {transform:`translate3d(0,${y}px,0) scale(1,1)`,borderRadius:layer.style.borderRadius,offset:1}
-  ],{duration:380,easing:'cubic-bezier(.22,.68,.3,1)',fill:'none'});
+   {transform:transform(fromX,fromY,previous.width/sx/width,previous.height/sy/height),offset:0},
+   {transform:transform(fromX+dx*.56,fromY+dy*.56,horizontal?stretch:.97,horizontal?.97:stretch),offset:.44},
+   {transform:transform(x+(horizontal?recoil:0),y+(horizontal?0:recoil),horizontal?.98:1.01,horizontal?1.01:.98),offset:.82},
+   {transform:transform(x,y),offset:1}
+  ],{duration:360,easing:'cubic-bezier(.22,.7,.26,1)',fill:'none'});
   motion.finished.catch(()=>{});
  }
- function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>place(false));}
+ function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!disposed)place(false);});}
+ function observe(){
+  resizeObserver?.disconnect();
+  const nav=navRoot.value;
+  if(!nav){liquidReady.value=false;return;}
+  resizeObserver?.observe(nav);
+  for(const item of nav.querySelectorAll('button'))resizeObserver?.observe(item);
+  schedule();
+ }
  watch(active,async()=>{await nextTick();if(!disposed)place(true);},{flush:'post'});
+ // Phone navigation is mounted/unmounted when crossing the breakpoint.
+ watch(navRoot,()=>{if(enabled)observe();},{flush:'post'});
  onMounted(()=>{
-  desktop=matchMedia('(min-width:761px)');reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  desktop.addEventListener('change',schedule);reduced.addEventListener('change',schedule);
-  if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(schedule);resizeObserver.observe(navRoot.value);for(const item of navRoot.value.querySelectorAll('.vb-nav-button'))resizeObserver.observe(item);}
-  window.addEventListener('resize',schedule);place(false);
+  enabled=matchMedia(media);reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  enabled.addEventListener('change',schedule);reduced.addEventListener('change',schedule);
+  if(typeof ResizeObserver!=='undefined')resizeObserver=new ResizeObserver(schedule);
+  observe();window.addEventListener('resize',schedule);place(false);
   document.fonts?.ready.then(()=>{if(!disposed)schedule();});
  });
- onBeforeUnmount(()=>{disposed=true;motion?.cancel();cancelAnimationFrame(frame);resizeObserver?.disconnect();desktop?.removeEventListener('change',schedule);reduced?.removeEventListener('change',schedule);window.removeEventListener('resize',schedule);});
+ onBeforeUnmount(()=>{disposed=true;motion?.cancel();cancelAnimationFrame(frame);resizeObserver?.disconnect();enabled?.removeEventListener('change',schedule);reduced?.removeEventListener('change',schedule);window.removeEventListener('resize',schedule);});
  return {navRoot,highlight,liquidReady};
 }
