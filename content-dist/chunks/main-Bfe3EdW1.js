@@ -241,10 +241,10 @@ async function De() {
       }
       b();
       const a = y("__account_photos_uploaded.v1");
-      globalThis.localStorage.getItem(a) || import("./localDatabase-C9XNJjPL.js").then((l) => l.d).then(async (l) => {
+      globalThis.localStorage.getItem(a) || import("./localDatabase-4UWDYEvs.js").then((l) => l.d).then(async (l) => {
         const o = (await l.localAll("photos")).reduce((d, u) => !d || ce(u) > ce(d) ? u : d, null);
         if (o) {
-          const { uploadAccountImage: d } = await import("./accountMedia-B3fVKxaE.js");
+          const { uploadAccountImage: d } = await import("./accountMedia-BsK80Dzd.js");
           await d("photo", o);
         }
         globalThis.localStorage.setItem(a, (/* @__PURE__ */ new Date()).toISOString());
@@ -450,10 +450,10 @@ function le(e) {
 async function Le() {
   try {
     await De();
-    const { default: e } = await import("./App-D2jK_tLY.js").then((n) => n.A);
+    const { default: e } = await import("./App-BvJHIuME.js").then((n) => n.A);
     le(e);
   } catch {
-    const { default: e } = await import("./HomeEntry-CoyVQzk-.js");
+    const { default: e } = await import("./HomeEntry-BmpzRBh-.js");
     le(e);
   }
 }

@@ -86,3 +86,32 @@
  .vb-app.vb-app .vb-sidebar .vb-brand-logo img{width:40px;height:40px}
  .vb-app.vb-app .vb-sidebar .vb-brand strong{font-size:20px}
 }
+/* The ink texture replaces just the visible glyphs. Native hit boxes and focus rings stay in place. */
+.vb-optical-scene{position:absolute;pointer-events:none;max-width:none;max-height:none;z-index:2;display:none}
+.vb-app nav.vb-refracting>.vb-optical-scene{display:block}
+.vb-app nav.vb-refracting>:is(.vb-mobile-liquid,.vb-nav-liquid){display:none!important}
+.vb-app nav.vb-refracting>button{
+ background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+ transform:none!important;scale:none!important;transition:none!important;
+ -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none
+}
+.vb-app nav.vb-refracting>button>:is(svg,span){
+ opacity:0!important;transform:none!important;scale:none!important;animation:none!important;transition:none!important
+}
+.vb-app nav.vb-refracting>button::before,.vb-app nav.vb-refracting>button::after{content:none!important}
+.vb-app .vb-sidebar nav{position:relative}
+.vb-app .vb-sidebar nav.vb-refracting>button.is-active{touch-action:none;cursor:grab}
+.vb-app .vb-sidebar nav.vb-refracting>button:active{cursor:grabbing}
+.vb-app .vb-sidebar nav.vb-refracting>button:hover:not(.is-active){background:rgba(55,145,118,.065)!important;border-radius:99px}
+@media(max-width:760px){
+ .vb-app.vb-app.vb-app nav.vb-mobile-tabs.vb-refracting{
+  padding:0;overflow:visible;touch-action:none;border-radius:999px;
+  background:linear-gradient(165deg,#f6fffc85,#cbeeea69 54%,#e6f7ff77);
+  box-shadow:inset 0 1px 2px #ffffffd6,inset 0 -1px 2px #63999435,0 5px 14px #164d5724;
+  -webkit-backdrop-filter:blur(8px) saturate(135%);backdrop-filter:blur(8px) saturate(135%)
+ }
+ .vb-app.vb-app.vb-app[data-theme="dark"] nav.vb-mobile-tabs.vb-refracting{background:linear-gradient(155deg,#274b4ed9,#102d33cc)}
+ .vb-app.vb-app.vb-app nav.vb-mobile-tabs.vb-refracting>button{gap:3px;touch-action:none}
+ .vb-app.vb-app.vb-app nav.vb-mobile-tabs.vb-refracting>button>svg{width:22px;height:22px}
+ .vb-app.vb-app.vb-app nav.vb-mobile-tabs.vb-refracting>button>span{font-size:clamp(11px,2.82vw,12px);letter-spacing:-.25px}
+}

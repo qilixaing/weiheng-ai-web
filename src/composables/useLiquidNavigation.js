@@ -1,12 +1,14 @@
+import {dragLens} from './dragLens.js';
 import {ref,watch,nextTick,onMounted,onBeforeUnmount} from 'vue';
 
 // A single lens follows selection; real buttons retain focus, hit areas and semantics.
 export function useLiquidNavigation(active,{media='(min-width:761px)',selector='.vb-nav-button.is-active',axis='y'}={}){
  const navRoot=ref(null),highlight=ref(null),liquidReady=ref(false);
- let motion=null,resizeObserver=null,frame=0,enabled,reduced,disposed=false;
+ let optics;let motion=null,resizeObserver=null,frame=0,enabled,reduced,disposed=false;
  function place(animate=false){
   const nav=navRoot.value,layer=highlight.value;
   if(!nav||!layer||!enabled)return;
+  if(optics){optics.measure();liquidReady.value=nav.classList.contains("vb-refracting");return;}
   if(!enabled.matches){motion?.cancel();motion=null;liquidReady.value=false;return;}
   const selected=nav.querySelector(selector);
   if(!selected){motion?.cancel();motion=null;liquidReady.value=false;return;}
@@ -44,7 +46,7 @@ export function useLiquidNavigation(active,{media='(min-width:761px)',selector='
  // Horizontal scrubbing previews the destination without changing the route.
  let drag=null,blockClick=false;
  function startDrag(event){
-  if(!event.isPrimary||event.button!==0||!liquidReady.value)return;
+  if(optics||!event.isPrimary||event.button!==0||!liquidReady.value)return;
   blockClick=false;
   drag={id:event.pointerId,start:event.clientX,active:false};
  }
@@ -84,10 +86,11 @@ export function useLiquidNavigation(active,{media='(min-width:761px)',selector='
   clickCapture(event){if(blockClick&&event.detail!==0){event.preventDefault();event.stopPropagation();blockClick=false;}}};
  function schedule(){if(drag?.active){drag=null;blockClick=true;}cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!disposed)place(false);});}
  function observe(){
-  resizeObserver?.disconnect();
+  resizeObserver?.disconnect();optics?.dispose();optics=null;
   const nav=navRoot.value;
   drag=null;
   if(!nav){liquidReady.value=false;return;}
+  if(typeof Path2D!=="undefined" && window.PointerEvent)optics=dragLens(nav,axis==="x",reduced);
   resizeObserver?.observe(nav);
   for(const item of nav.querySelectorAll('button'))resizeObserver?.observe(item);
   schedule();
@@ -102,6 +105,7 @@ export function useLiquidNavigation(active,{media='(min-width:761px)',selector='
   observe();window.addEventListener('resize',schedule);place(false);
   document.fonts?.ready.then(()=>{if(!disposed)schedule();});
  });
- onBeforeUnmount(()=>{disposed=true;motion?.cancel();cancelAnimationFrame(frame);resizeObserver?.disconnect();enabled?.removeEventListener('change',schedule);reduced?.removeEventListener('change',schedule);window.removeEventListener('resize',schedule);});
+ onBeforeUnmount(()=>{disposed=true;motion?.cancel();cancelAnimationFrame(frame);resizeObserver?.disconnect();optics?.dispose();optics=null;enabled?.removeEventListener('change',schedule);reduced?.removeEventListener('change',schedule);window.removeEventListener('resize',schedule);});
  return {navRoot,highlight,liquidReady,dragEvents};
 }
+
