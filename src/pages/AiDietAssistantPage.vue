@@ -6,7 +6,7 @@ import RecentConversations from '../components/RecentConversations.vue';
 import SpeechPlayback from '../components/SpeechPlayback.vue';
 import {stopSpeechOutput} from '../lib/speechOutput.js';
 import CreditCostHint from '../components/CreditCostHint.vue';
-import {insufficientCredits} from '../lib/creditClient';
+import {currentCreditCost,insufficientCredits} from '../lib/creditClient';
 import {createSpeechInput,appendSpeechDraft} from '../lib/speechInput.js';
 import ChatMessageExport from '../components/ChatMessageExport.vue';
 import SafeMarkdown from '../components/SafeMarkdown.js';
@@ -664,6 +664,31 @@ function handleInputKey(event: KeyboardEvent): void {
   }
 }
 
+const copiedId=ref('');
+const repeatId=ref('');
+let copiedTimer:ReturnType<typeof setTimeout> | undefined;
+async function copyReply(message:AiDietChatMessage){
+ try {
+  await navigator.clipboard.writeText(message.content);
+  copiedId.value=message.id;
+  clearTimeout(copiedTimer);
+  copiedTimer=setTimeout(()=>{copiedId.value='';},1800);
+ } catch {
+  notice.value='无法访问剪贴板，请选中回答文字手动复制。';
+ }
+}
+onBeforeUnmount(()=>clearTimeout(copiedTimer));
+watch([()=>props.active,()=>currentThread.value?.id,()=>currentMessages.value.at(-1)?.id],()=>{repeatId.value='';});
+function repeatReply(id:string){
+ const messages=currentMessages.value;
+ const previous=messages.at(-2);
+ if(repeatId.value!==id || messages.at(-1)?.id!==id || previous?.role!=='user'||sending.value||voiceBusy.value)return;
+ repeatId.value='';
+ if(previous.attachments?.length){notice.value='请重新添加原文件并发送问题，确保使用正确的附件。';return;}
+ if(insufficientCredits('chat')){notice.value='积分不足，请先前往会员中心。';return;}
+ void sendQuestion(previous.content);
+}
+
 function retry(messageId: string): void {
   const index = currentMessages.value.findIndex((item) => item.id === messageId);
   const previous = currentMessages.value[index - 1];
@@ -744,7 +769,7 @@ function clearLocalHistory(): void {
       <div v-else ref="conversationContent" class="vb-simple-thread">
         <article v-for="message in currentMessages" :key="message.id" class="vb-simple-message" :class="[`is-${message.role}`, `is-${message.status}`]">
           <span v-if="message.role === 'assistant'" class="vb-simple-avatar" aria-label="维衡 AI"><AppIcon name="sparkles" :size="18" /></span>
-          <div class="vb-simple-message-body">
+          <div class="vb-simple-message-body" :aria-busy="message.status==='sending'">
             <div v-if="message.attachments?.length" class="vb-chat-sent-attachments">
               <button v-for="attachment in message.attachments" :key="attachment.id" type="button" class="vb-chat-file" :aria-label="'查看附件：' + attachment.name" @click="previewFile(attachment)">
                 <img v-if="attachment.kind === 'image' && attachmentCache[attachment.id]?.dataUrl" :src="attachmentCache[attachment.id].dataUrl" :alt="attachment.name" />
@@ -752,7 +777,7 @@ function clearLocalHistory(): void {
                 <span><strong>{{ attachment.name }}</strong><small>{{ attachment.kind === 'image' ? '照片' : '文件文字' }} · {{ formatFileSize(attachment.size) }}</small></span>
               </button>
             </div>
-            <div v-if="message.status === 'sending' && !message.content" class="vb-simple-loading"><span class="vb-loading-ring" /><span>{{ message.webSearchStatus || '正在回复…' }}</span></div>
+            <div v-if="message.status === 'sending' && !message.content" class="vb-simple-loading" role="status"><span class="vb-stream-dots" aria-hidden="true"><i/><i/><i/></span><span>{{ message.webSearchStatus || '正在回复…' }}</span></div>
             <div v-else-if="message.status === 'sending'" class="vb-simple-text"><SafeMarkdown :content="message.content" /><span class="vb-chat-stream-cursor" aria-label="正在生成">▍</span></div>
             <template v-else-if="message.status === 'failed'">
               <SafeMarkdown v-if="message.content" class="vb-simple-text" :content="message.content" />
@@ -782,7 +807,24 @@ function clearLocalHistory(): void {
                 </li>
               </ol>
             </details>
-            <SpeechPlayback v-if="message.role==='assistant'&&message.status==='complete'&&message.content.trim()" :text="message.content" :active="active" />
+            <div v-if="message.role==='assistant'&&message.status==='complete'&&message.content.trim()" class="vb-answer-actions">
+              <SpeechPlayback :text="message.content" :active="active" />
+              <button type="button" class="vb-text-button" @click="copyReply(message)" aria-live="polite">
+                <AppIcon :name="copiedId===message.id?'check':'copy'" :size="15" />{{ copiedId===message.id?'已复制':'复制回答' }}
+              </button>
+              <button v-if="currentMessages.at(-1)?.id===message.id && currentMessages.at(-2)?.role==='user'" type="button"
+                class="vb-text-button" :aria-expanded="repeatId===message.id" :disabled="sending||voiceBusy"
+                @click="repeatId=repeatId===message.id?'':message.id"><AppIcon name="activity" :size="15" />重新生成</button>
+              <div v-if="repeatId===message.id" class="vb-repeat-prompt" @keydown.esc="repeatId=''">
+                <p v-if="currentMessages.at(-2)?.attachments?.length">这条问题包含附件，请重新添加文件后再发送。</p>
+                <p v-else-if="insufficientCredits('chat')">积分不足，请先前往会员中心。</p>
+                <template v-else>
+                  <p>按当前设置再次提问，保留原回答。将消耗 {{ currentCreditCost('chat') }} 积分。</p>
+                  <button type="button" class="vb-button vb-button-soft" @click="repeatReply(message.id)">确认生成</button>
+                </template>
+                <button type="button" class="vb-text-button" @click="repeatId=''">取消</button>
+              </div>
+            </div>
             <small v-if="message.status === 'complete'" class="vb-simple-message-meta">
               {{ formatMessageTime(message.createdAt) }}<template v-if="message.role === 'assistant'"> · {{ aiDisplayName(message.model) }}</template>
             </small>

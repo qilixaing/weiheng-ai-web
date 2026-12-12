@@ -13,7 +13,7 @@ const emit=defineEmits(['navigate','help']);
 const mobileQuery=matchMedia('(max-width:760px)'),isMobile=ref(mobileQuery.matches),moreOpen=ref(false);
 const primaryPage=()=>MOBILE_TABS.some(([key])=>key===props.active);
 const mobileSelection=computed(()=>moreOpen.value||!primaryPage()?'more':props.active);
-const {navRoot:mobileNavRoot,highlight:mobileHighlight,liquidReady:mobileLiquidReady}=useLiquidNavigation(mobileSelection,{media:'(max-width:760px)',selector:'button.is-active',axis:'x'});
+const {navRoot:mobileNavRoot,highlight:mobileHighlight,liquidReady:mobileLiquidReady,dragEvents}=useLiquidNavigation(mobileSelection,{media:'(max-width:760px)',selector:'button.is-active',axis:'x'});
 function resizeNavigation(){isMobile.value=mobileQuery.matches;if(!isMobile.value)moreOpen.value=false;}
 function chooseMore(key){moreOpen.value=false;if(key==='help')emit('help');else emit('navigate',key);}
 watch(()=>props.active,()=>{moreOpen.value=false;});
@@ -40,7 +40,7 @@ const menu = [
     <div class="vb-sidebar-bottom"><AppIcon name="lock" :size="17" /><span>{{ accountUser ? '账号数据同步' : '游客本地保存' }}<small>{{ accountUser ? '文字聊天、档案与记录按账号保存' : '登录可同步文字聊天、档案与记录' }}</small></span><i /></div>
   </aside>
   <div v-if="isMobile" class="vb-mobile-navigation" :class="{'is-more-open':moreOpen}">
-    <nav ref="mobileNavRoot" class="vb-mobile-tabs" :class="{'has-liquid-highlight':mobileLiquidReady}" aria-label="手机主导航">
+    <nav v-on="dragEvents" ref="mobileNavRoot" class="vb-mobile-tabs" :class="{'has-liquid-highlight':mobileLiquidReady}" aria-label="手机主导航">
       <span ref="mobileHighlight" class="vb-mobile-liquid" aria-hidden="true" />
       <button v-for="[key,label,icon] in MOBILE_TABS" :key="key" type="button" :class="{'is-active':active===key}" :aria-current="active===key?'page':undefined" @click="$emit('navigate',key)"><AppIcon :name="icon" :size="20" /><span>{{ label }}</span></button>
       <button type="button" :class="{'is-active':moreOpen||!primaryPage()}" aria-haspopup="dialog" :aria-expanded="moreOpen" aria-controls="vb-mobile-more" @click="moreOpen=true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>更多</span></button>

@@ -614,8 +614,8 @@
     ]
   },
   "hashes": {
-    "src/pages/AboutPage.vue": "e7e044212a9daa1cd9ab5bc4c2c4692ed3f3c3c078eb2fe5eaa4aabbb7247368",
-    "src/pages/AiDietAssistantPage.vue": "7a72b8e163db49af43db695a4d6bcc756f613bd823ec5c6202d05c8321c9260d",
+    "src/pages/AboutPage.vue": "e5aac4a9a5795e6ce1df3175796201d167074c78e990f279124b265375fa75ad",
+    "src/pages/AiDietAssistantPage.vue": "684944df8e38ebd84328ace5228ebe4f72ddc8ecb8a45292c83719c196aa8205",
     "src/pages/AiNutritionAssessmentPage.vue": "f5a6d0bdd48286146236d2aed59f5cd8680619a801e7e58306783119c95346a9",
     "src/pages/AssessmentPage.vue": "503ed44e320ac20c56ede62f46a4b52b6d17ea0b589c5b80968e9227b3fa1d7e",
     "src/pages/BackendPage.vue": "965c2137324f2bb8e4a74cef11f968aa5cffa05269cd88e32bc94542732cf5b4",
@@ -624,7 +624,7 @@
     "src/pages/MealplanPage.vue": "34691eecefa7fca3f427512ceec999306dc5617d0fa812cd5ec471c5b772d01f",
     "src/pages/MembershipPage.vue": "3ba011f513f383e8f0e82bcf98c5f026f3e1a4b3668cb09e4cc9d757cbec56d0",
     "src/pages/OverviewPage.vue": "9b758ac480e1d5c1d895ced922fc6bd95370cf632b05bbd4a7671f4b0adcfed9",
-    "src/pages/ProfilePage.vue": "46e84342df8053e6ad56b437f49915cd5a3e99d0e00099f7c84b5a6c2c29ced9",
+    "src/pages/ProfilePage.vue": "3f59074d5605a920b3336a3ae5cef69882b9ba1f86f3307b535ebfa6239d8b02",
     "src/pages/ReportsPage.vue": "946a923fee164506f692b8f0a583cafde964a03797c1d94678f2bf0f3bf6d4e5",
     "src/pages/SafetyPage.vue": "58734975b5327b52ab4dc172dc0d8d13492abccc983f5f550f01413a3739724a",
     "src/pages/SubmissionGuidePage.vue": "c1920cde69f83c8681fcf3ad8d293de6b2b98774942c6d284f22e1a02a21cbf7",

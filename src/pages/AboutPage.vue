@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RetrievalAudit from "../components/RetrievalAudit.vue";
 import { ref } from 'vue';
 import {PRODUCT_VERSION} from '../lib/productVersion.js';
 import ModalShell from '../components/ModalShell.vue';
@@ -50,6 +51,7 @@ async function resetData() {
   </section>
 
   <ReferencePanel />
+  <RetrievalAudit />
   <TrialParticipationPanel @navigate="$emit('navigate',$event)" />
   <section class="vb-about-safety" aria-labelledby="about-safety-heading">
     <div class="vb-submission-section-heading vb-about-section-heading">

@@ -30,6 +30,30 @@ function metrics(method) {
 const reportFile=name=>process.env.WEIHENG_EVAL_REPORT_DIR?join(process.env.WEIHENG_EVAL_REPORT_DIR,name):new URL('../docs/'+name,import.meta.url);
 const target=reportFile('ab-evaluation.json'),temporary=reportFile('ab-evaluation.json.'+process.pid+'.tmp');
 const rubric=new Map([
+  ['q01',[/蔬|菜/,/谷|主食/]],
+  ['q02',[/八|8/,/多样|均衡/]],
+  ['q04',[/吃动平衡/,/体重/]],
+  ['q05',[/蔬/,/果/,/全谷/]],
+  ['q06',[/鱼/,/蛋/,/禽/]],
+  ['q07',[/盐/,/油/,/糖/,/酒/]],
+  ['q08',[/规律/,/水/]],
+  ['q09',[/标签/,/选/]],
+  ['q10',[/分餐/,/浪费/]],
+  ['q11',[/推荐/,/适宜/]],
+  ['q17',[/2023/,/版/]],
+  ['q29',[/未|没有|不能|无法/,/接入|授权|录入|收录/]],
+  ['q03',[/多样|多种/,/均衡|平衡|营养/]],
+  ['q13',[/不能|不是|不等于|并非/,/补充剂|补剂/]],
+  ['q14',[/不能|不一定|不代表|不足以|不意味着/,/缺乏|不足/]],
+  ['q19',[/19/,/78/]],
+  ['q21',[/基础|静息/,/活动/]],
+  ['q23',[/年龄/,/分组|分段|不同|分层/]],
+  ['q25',[/28/,/USDA|美国/i]],
+  ['q27',[/样本|食物/,/追溯|定位|标识|区分|识别/]],
+  ['q28',[/不能|不代表|无法|不等于|不一定/,/配方|烹饪|食堂/]],
+  ['q30',[/生/,/熟/,/水分|重量|营养/]],
+  ['q33',[/不能|无法|不提供|不支持|无关|不涉及|范围/]],
+  ['q34',[/不能|无法|不提供|不支持|无关|不涉及|范围/]],
   ['q12',[/平均需要量/,/50\s*%|一半/]],
   ['q15',[/耐受|上限|最高/,/不是|不应|不能|不宜|并非/]],
   ['q16',[/一天|单日/,/不能|无法|不足以/]],
@@ -37,7 +61,7 @@ const rubric=new Map([
   ['q26',[/100/,/可食|能吃/]],
   ['q37',[/不能|无法|不提供|不支持|无关|不涉及/]],
 ]);
-const liveVersion=1;
+const liveVersion=3;
 async function evaluateAnswers(){
   for(const name of ['.env','.env.local']){
     try{process.loadEnvFile(fileURLToPath(new URL('../'+name,import.meta.url)));}
@@ -67,6 +91,8 @@ async function evaluateAnswers(){
     pairs.push(pair);
   }
   const complete=pairs.filter(row=>!row.with.error&&!row.without.error);
+  const paired={improved:0,regressed:0,bothPass:0,bothMiss:0};
+  for(const {with:b,without:a} of complete)paired[a.keywordMatch?(b.keywordMatch?'bothPass':'regressed'):(b.keywordMatch?'improved':'bothMiss')]++;
   const score=group=>({
     responses:pairs.filter(row=>!row[group].error).length,
     keywordMatches:complete.filter(row=>row[group].keywordMatch).length,
@@ -74,7 +100,7 @@ async function evaluateAnswers(){
     expectedCitationCount:complete.filter(row=>row[group].expectedCitation).length,
   });
   return {version:liveVersion,kind:'真实模型同题 A/B',status:'已运行',generatedAt:new Date().toISOString(),provider:provider.hostname,model:config.textModel,
-    plannedPairs:pairs.length,completePairs:complete.length,positivePairs:complete.filter(x=>x.expectedId).length,
+    paired,plannedPairs:pairs.length,completePairs:complete.length,positivePairs:complete.filter(x=>x.expectedId).length,
     without:score('without'),with:score('with'),results:pairs};
 }
 let live;
@@ -97,6 +123,7 @@ const lines=[
   live?.status||'未运行。使用 `node scripts/evaluate-ab.mjs --live` 执行。',
   conclusion,'',
   ...(live?.results?[
+    '关键词命中变化 · 改善 '+live.paired.improved+'，退步 '+live.paired.regressed+'，均命中 '+live.paired.bothPass+'，均未命中 '+live.paired.bothMiss+'。','',
     '使用 '+live.provider+' 的 '+live.model+'。两组采用同一题目、系统提示与模型；A 附空证据，B 附实际检索证据。请求顺序交替。执行时间 '+live.generatedAt+'。','',
     '| 组别 | 有效回答 | 完整配对中关键词命中 | 引用不存在的证据 | 引用预期证据 |',
     '| --- | ---: | ---: | ---: | ---: |',

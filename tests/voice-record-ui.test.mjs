@@ -87,7 +87,7 @@ export {appendSpeechDraft} from ${JSON.stringify(new URL('../src/lib/speechInput
 export default {render:()=>null};
 export const writes=new Map(),actor=ref('isolated-test'),accountUser=ref(null),chatSyncStatus=ref('guest');
 export const appStorage={getItem:key=>writes.get(key)||null,setItem:(key,value)=>writes.set(key,value)};
-export const currentActor=()=>actor.value,clearSyncedChat=()=>{},syncChat=()=>{},stopSpeechOutput=()=>{},insufficientCredits=()=>false;
+export const currentActor=()=>actor.value,clearSyncedChat=()=>{},syncChat=()=>{},stopSpeechOutput=()=>{},insufficientCredits=()=>false,currentCreditCost=()=>10;
 let options;export const counters={cancel:0};export function createSpeechInput(value){options=value;return {start(){},stop(){},cancel(){counters.cancel++;},dispose(){}};}export const deliver=text=>options.onTranscript(text),setPhase=phase=>options.onState({phase,interim:'',message:'',error:false});
 export const useChatScroll=()=>({showJump:ref(false),onScroll(){},onContentLoad(){},jumpToLatest(){}}),useChatGlassLayout=()=>{};
 export const selectChatThreads=(_stored,active)=>({...active}),isAppResetting=()=>false;

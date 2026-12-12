@@ -134,7 +134,7 @@ try{
  const loginBody={email:'navigation-judge@example.test',password:judgePassword,acceptTerms:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION};
  const loginStatus=await evaluate("fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:"+JSON.stringify(JSON.stringify(loginBody))+"}).then(r=>r.status)");
  assert.equal(loginStatus,200);
- await cdp('Page.reload');await until(()=>evaluate("document.querySelector('.vb-topbar-account')?.textContent==='账号'&&!document.getElementById('boot-screen')"),'judge authenticated');
+ await cdp('Page.reload');await until(()=>evaluate("document.querySelector('.vb-topbar-account')?.textContent==='已登录'&&!document.getElementById('boot-screen')"),'judge authenticated');
  await evaluate("document.querySelector('[aria-controls=vb-mobile-more]').click()");
  await until(()=>evaluate("[...document.querySelectorAll('.vb-mobile-more-links button')].some(b=>b.textContent.includes('后端管理'))"),'judge backend entry');
  assert.equal(await evaluate("[...document.querySelectorAll('.vb-topbar-actions button')].filter(b=>b.getClientRects().length).length"),2);

@@ -22,7 +22,7 @@ test('overview carousel renders calculated preview without saving it, changes im
   globalThis.window={matchMedia(query){const m={matches:false,addEventListener(_k,f){this.changed=f;},removeEventListener(){}};if(query.includes('reduced-motion'))media.push(m);return m;}};
   globalThis.setInterval=(fn,delay)=>{const id=++sequence;intervals.set(id,{fn,delay});return id;};globalThis.clearInterval=id=>intervals.delete(id);
   globalThis.setTimeout=(fn,delay)=>{const id=++sequence;timeouts.set(id,{fn,delay});return id;};globalThis.clearTimeout=id=>timeouts.delete(id);
-  for(const relative of ['components/AppIcon','components/DataHint','components/SourcesNote','components/MacroCarousel','components/OverviewDataCards','pages/OverviewPage']){
+  for(const relative of ['components/AppIcon','components/DataHint','components/SourcesNote','components/MacroCarousel','components/MotionNumber','components/OverviewDataCards','pages/OverviewPage']){
    const source=new URL('../src/'+relative+'.vue',import.meta.url),{descriptor}=parse(await readFile(source,'utf8'));
    let code=compileScript(descriptor,{id:'carousel-test',inlineTemplate:true}).content.replace(/^import ['"][^'"]+\.css['"];?$/gm,'').replace(/from (["'])vue\1/g,'from '+JSON.stringify(vueUrl));
    code=code.replace(/(['"])(\.\.?\/[^'"]+)\1/g,(_m,_q,p)=>JSON.stringify(p.endsWith('.vue')?pathToFileURL(join(dir,p.split('/').at(-1).replace('.vue','.mjs'))).href:new URL(p,source).href));

@@ -37,6 +37,7 @@ const launch=defineProps({
 });
 const effectiveProfile=computed(()=>state.flags.includes('孕期或哺乳期')?{...state.profile,physiologicalStage:'special'}:(state.profile||{}));
 const routePaths={overview:'/',dietAssistant:'/chat',diary:'/diary',mealplan:'/plan',assessment:'/analysis',food:'/foods',profile:'/profile',about:'/about',membership:'/membership',backend:'/backend'};
+import {useWorkspaceMotion} from './composables/useWorkspaceMotion.js';
 const active=ref(location.pathname==='/'?(launch.initialPage??pageFromLocation()):pageFromLocation()),wizardOpen=ref(launch.initialEditor),accountOpen=ref(false),helpOpen=ref(false),toast=ref(null),content=ref(null),detailFood=ref(null),diaryDate=ref(todayDate()),saving=ref(false);
 const topbar=ref(null),mainShell=ref(null);
 useStickyTopbar(topbar,mainShell,active);
@@ -56,6 +57,7 @@ function pageFromLocation(){
  if(/^\/backend(?:\/|$)/.test(location.pathname))return 'backend';
  return Object.entries(routePaths).find(([,path])=>path===location.pathname.replace(/\/$/,'')||path===location.pathname)?.[0]||'overview';
 }
+useWorkspaceMotion(active,content);
 function focusRoute(){
  nextTick(()=>{content.value?.focus({preventScroll:true});let anchor='';try{anchor=decodeURIComponent(location.hash.slice(1));}catch{}if(anchor)document.getElementById(anchor)?.scrollIntoView({block:'start'});else{content.value?.closest?.('.vb-main')?.scrollTo?.({top:0,behavior:'auto'});window.scrollTo({top:0,behavior:'auto'});}});
 }
@@ -107,7 +109,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
  <div class="vb-app" :class="{'is-diary':active==='diary','is-chat':active==='dietAssistant','is-admin':active==='backend'}" :data-theme="theme">
   <div :inert="accountOpen||wizardOpen||detailFood||reportDate||helpOpen||undefined">
    <AppSidebar v-if="active!=='backend'" :active="active" @navigate="navigate" @help="helpOpen=true" />
-   <div ref="mainShell" class="vb-main"><header v-if="active!=='backend'" ref="topbar" class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{ titles[active] }}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{ storageLabel }}</span><button class="vb-account-trigger vb-topbar-help" aria-label="使用帮助" @click="helpOpen=true">帮助</button><button class="vb-account-trigger vb-topbar-membership" @click="navigate('membership')">会员</button><button v-if="accountUser?.role==='judge'" class="vb-account-trigger" @click="navigate('backend')">后端管理</button><button class="vb-account-trigger vb-topbar-account" @click="openAccount">{{ accountUser ? '账号' : '登录' }}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
+   <div ref="mainShell" class="vb-main"><header v-if="active!=='backend'" ref="topbar" class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{ titles[active] }}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{ storageLabel }}</span><button class="vb-account-trigger vb-topbar-help" aria-label="使用帮助" @click="helpOpen=true">帮助</button><button class="vb-account-trigger vb-topbar-membership" @click="navigate('membership')">会员</button><button v-if="accountUser?.role==='judge'" class="vb-account-trigger" @click="navigate('backend')">后端管理</button><button class="vb-account-trigger vb-topbar-account" @click="openAccount">{{ accountUser ? '已登录' : '登录' }}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
     <main ref="content" class="vb-content" tabindex="-1"><p v-if="storageError||reportStorageError" class="vb-storage-error" role="alert">{{ storageError||reportStorageError }}</p><template v-if="true">
      <!-- Keep the chat page mounted while navigating so an in-flight SSE request survives route changes. -->
      <AiDietAssistantPage v-show="active==='dietAssistant'" :active="active==='dietAssistant'" :records="state.records" :targets="nutrition" :profile="effectiveProfile" :initial-date="diaryDate" @propose-voice-record="proposeVoiceRecord" @cancel-voice-record="closeVoiceRecord" />
@@ -130,7 +132,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
   <FoodDetailModal v-if="detailFood" :food-id="detailFood.key" @close="detailFood=null" @add="addFood" />
   <AiReportModal v-if="reportDate" :report="report" :record="reportRecord" :stale="report?isStale(report,reportRecord,effectiveProfile):false" :error="analysisError" :date="reportDate" @record="recordForDate(reportDate)" @close="reportDate='';reportId=''" @retry="retryAnalysis()" />
   <ModalShell v-if="helpOpen" title="使用帮助" @close="helpOpen=false"><p>当前页面：{{ titles[active] }}</p><ul><li v-for="tip in helpTips" :key="tip">{{ tip }}</li></ul><h3>快捷键</h3><ul><li>Ctrl/Cmd+K：搜索食物</li><li>Ctrl/Cmd+S：保存饮食记录</li><li>Ctrl/Cmd+Z：撤销最近一次移除或删除</li><li>?：打开帮助；Esc：关闭弹窗</li></ul><h3>常见问题</h3><ul><li>未知值不会按零计算。</li><li>AI 估算与数据库值分开标记。</li><li>照片识别结果请核对食物与克数。</li><li>导出前确认记录和日期。</li></ul><div class="vb-reset-actions"><button class="vb-button vb-button-soft" @click="openHelpSection('reference-title')">数据依据</button><button class="vb-button vb-button-soft" @click="openHelpSection('about-safety-heading')">安全中心</button><button class="vb-button vb-button-soft" @click="openHelpSection('about-reset-heading')">隐私与使用说明</button></div></ModalShell>
-  <div v-if="toast" class="vb-toast" role="status"><AppIcon name="check" :size="17" /><span>{{ toast.message }}</span><button v-if="toast.credits" @click="openMembership">前往会员中心</button><button v-if="toast.undo" @click="toast.undo">撤销</button><button class="vb-toast-close" aria-label="关闭通知" @click="toast=null"><AppIcon name="close" :size="15" /></button></div>
+  <div v-if="toast" :key="toast.message" class="vb-toast" role="status"><AppIcon name="check" :size="17" /><span>{{ toast.message }}</span><button v-if="toast.credits" @click="openMembership">前往会员中心</button><button v-if="toast.undo" @click="toast.undo">撤销</button><button class="vb-toast-close" aria-label="关闭通知" @click="toast=null"><AppIcon name="close" :size="15" /></button></div>
  </div>
 </template>
 <style scoped>

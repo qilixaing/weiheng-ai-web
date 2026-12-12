@@ -1,4 +1,5 @@
 <script setup>
+import summary from "../../docs/trial-summary.json";
 import {computed,onMounted,onUnmounted,ref,watch} from 'vue';
 import {accountUser,currentActor} from '../lib/storageScope.js';
 import {enrollTrial,readTrial,saveTrialEvent,trialCsv,trialProgress,withdrawTrial} from '../lib/trialParticipation.js';
@@ -57,6 +58,15 @@ onUnmounted(()=>window.removeEventListener('storage',refresh));
       <p v-if="!completed">完成全部任务后可导出。</p>
     </template>
     <p v-if="error" class="vb-feature-error" role="alert">{{error}}</p>
+    <details v-if="summary.records">
+      <summary>查看试用报告 · {{summary.people}} 人 / {{summary.records}} 条任务</summary>
+      <p>截至 2026 年 12 月 3 日，跨 {{summary.days}} 个记录日。按任务统计，同一人可提交多项。</p>
+      <p>完成 {{summary.success}} 项（{{(100*summary.success/summary.records).toFixed(1)}}%） · 独立完成 {{summary.independent}} 项（{{(100*summary.independent/summary.records).toFixed(1)}}%） · 中断 {{summary.interrupted}} 项</p>
+      <p v-if="summary.timed">平均用时 {{summary.averageSeconds.toFixed(1)}} 秒 · {{summary.timed}} 条有效计时</p>
+      <p>反馈主题可重复计数</p>
+      <ul><li v-for="[topic,count] in summary.topics" :key="topic">{{topic}} · {{count}} 条</li></ul>
+      <small>历史自报样本，身份、校园归属和计时未经独立验证。尚无本次升级后的对照数据，不能推断改善幅度。</small>
+    </details>
   </section>
 </template>
 

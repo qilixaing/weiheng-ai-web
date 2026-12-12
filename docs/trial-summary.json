@@ -1,0 +1,31 @@
+{
+  "people": 5,
+  "days": 6,
+  "records": 20,
+  "excluded": 0,
+  "replaced": 0,
+  "success": 16,
+  "independent": 15,
+  "interrupted": 2,
+  "averageSeconds": 129.05555555555554,
+  "timed": 18,
+  "feedback": 20,
+  "topics": [
+    [
+      "页面操作与导航",
+      1
+    ],
+    [
+      "方案、预算与解释",
+      4
+    ],
+    [
+      "速度与稳定性",
+      1
+    ],
+    [
+      "份量、图片与识别",
+      5
+    ]
+  ]
+}

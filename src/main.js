@@ -8,6 +8,7 @@ import './styles/cursor-tooltips.css';
 import './styles/sticky-topbar.css';
 import './styles/chat-glass.css';
 import './styles/control-glass.css';
+import './styles/glass-finish.css';
 import {installCursorTooltips} from './lib/cursorTooltips.js';
 // Mount the real workspace once. The HTML preloads its code without evaluating
 // account storage; identity must be confirmed before App reads that storage.

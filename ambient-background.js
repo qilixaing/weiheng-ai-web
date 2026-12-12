@@ -75,9 +75,12 @@ const DISPLAY = `
     float diagonal = clamp((refracted.x + 1.0-refracted.y) * 0.5, 0.0, 1.0);
     vec3 base = mix(vec3(0.965,0.985,1.0), vec3(0.908,0.950,0.985), diagonal);
     float shade = clamp(dot(slope, vec2(-0.65,0.76)) * 26.0, -0.22, 0.22);
-    vec3 color = mix(base, vec3(0.55,0.80,0.95), min(max(-shade,0.0)*0.86,0.15));
-    color += max(shade,0.0) * vec3(0.20,0.16,0.08);
-    color = mix(color, vec3(0.66,0.87,0.96), min(abs(h)*0.65,0.08));
+    // Jade troughs (#258D85) and pearl highlights fade to the original still water.
+    vec3 jade = vec3(37.0, 141.0, 133.0) / 255.0;
+    float trough = smoothstep(0.0, 0.25, max(-shade, 0.0));
+    float crest = smoothstep(0.0, 0.23, max(shade, 0.0));
+    vec3 color = mix(base, jade, 0.30 * trough + min(abs(h) * 0.70, 0.048));
+    color = mix(color, vec3(1.0, 1.0, 0.994), crest * 0.94);
     gl_FragColor = vec4(clamp(color,0.0,1.0),1.0);
   }
 `;

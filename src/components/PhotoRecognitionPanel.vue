@@ -1,4 +1,12 @@
 <script setup>
+import PhotoCorrection from './PhotoCorrection.vue';
+function applyCorrection(index,item){
+ const review=recognition.value;
+ if(!review||review.confirmed||props.confirming||review.estimationStatus==='pending')return;
+ if(index<0)review.items.push(item);
+ else review.items.splice(index,1,item);
+ if(!item.foodId)openSelection(item);
+}
 import {ref,computed,watch,onMounted,onUnmounted} from 'vue';
 import {FOOD_BY_ID,searchFoods,ensureFoodDetails} from '../data/catalogue.js';
 import {portion} from '../lib/foodNutrition.js';
@@ -144,6 +152,7 @@ function estimateText(item){const values=item.aiEstimate?.values;if(!values)retu
       <small v-if="recognition.model" class="vb-recognition-meta">由 {{ aiDisplayName(recognition.model) }} 识别<span v-if="recognitionTime"> · {{ recognitionTime }}</span></small>
       <p v-if="recognition.estimationStatus==='pending'" class="vb-data-note" role="status">正在自动补估缺失营养…</p>
       <p v-if="recognition.estimationStatus==='failed'" class="vb-feature-error" role="alert">补估未完成：{{ recognition.estimationError }}<button type="button" class="vb-text-button" @click="supplement">重试补估</button></p>
+      <PhotoCorrection v-if="!recognition.confirmed&&!confirming&&recognition.estimationStatus!=='pending'" :key="recognition.requestId||draft.photoId" :items="recognition.items" @apply="applyCorrection" />
       <div class="vb-recognized-list">
         <div v-for="(item,index) in recognition.items" :key="item.id" class="vb-recognized-item">
           <div>

@@ -13,7 +13,7 @@ test('empty and existing users enter the normal overview without the first-visit
  const directory=await mkdtemp(join(tmpdir(),'weiheng-overview-entry-'));
  const vueUrl=pathToFileURL(createRequire(import.meta.url).resolve('vue')).href;
  try{
-  for(const relative of ['components/AppIcon','components/DataHint','components/SourcesNote','components/MacroCarousel','components/OverviewDataCards','pages/OverviewPage']){
+  for(const relative of ['components/AppIcon','components/DataHint','components/SourcesNote','components/MacroCarousel','components/MotionNumber','components/OverviewDataCards','pages/OverviewPage']){
    const sourceUrl=new URL('../src/'+relative+'.vue',import.meta.url);
    const {descriptor}=parse(await readFile(sourceUrl,'utf8'));
    let code=compileScript(descriptor,{id:'overview-entry',inlineTemplate:true}).content;
