@@ -1,9 +1,9 @@
 import { r as E, a as K, b as Rt, w as pe, o as s, d as l, e, F as z, f as G, n as Ht, g as Se, h as Oe, i as L, j as C, k as Pe, t as o, l as fe, m as ie, v as ke, p as O, u as g, q as Je, s as Le, x as Ee, y as Ye, z as wt, T as Vs, A as Ct, B as Zn, C as Re, D as mt, E as Fa, G as za, H as ks, I as Bs, J as La, K as jn, L as qa, M as Va, N as ws } from "./vue-runtime-DKvuWrwv.js";
-import { v as tt, t as Me, F as de, c as Wt, r as pt, m as Js, n as Ba, a as Bn, b as Jt, A as es, d as Gs, e as it, f as Hs, g as Gt, M as ft, h as ts, i as fn, j as ns, _ as H, p as Ja, s as Ws, k as qt, l as $s, N as Ga, o as yt, q as Qe, L as Ks, u as Ha, w as Fe, C as Nn, G as Ys, x as Jn, y as lt, z as Cn, B as Wa, D as Ka, E as Rn, P as Tn, R as Ya, H as Pn, I as Xa, J as Cs, K as Nt, O as Xs, Q as ss, S as as, T as Qa, U as Za, V as eo, W as to } from "./useThemeTransition-CUojwmIl.js";
-import { a as qe, t as Qs, b as no, c as we, s as so, d as Te, e as ao, f as oo, g as lo, h as io, i as ro, j as dn } from "./main-Bfe3EdW1.js";
-import { i as St, l as uo, a as Gn, b as co, c as vo, r as mo } from "./localDatabase-4UWDYEvs.js";
-import { _ as os, a as po } from "./IntakeAnalysis-DdTka0Mh.js";
-import { deleteAccountImage as fo, fetchAccountImage as bo, uploadAccountImage as go } from "./accountMedia-BsK80Dzd.js";
+import { v as tt, t as Me, F as de, c as Wt, r as pt, m as Js, n as Ba, a as Bn, b as Jt, A as es, d as Gs, e as it, f as Hs, g as Gt, M as ft, h as ts, i as fn, j as ns, _ as H, p as Ja, s as Ws, k as qt, l as $s, N as Ga, o as yt, q as Qe, L as Ks, u as Ha, w as Fe, C as Nn, G as Ys, x as Jn, y as lt, z as Cn, B as Wa, D as Ka, E as Rn, P as Tn, R as Ya, H as Pn, I as Xa, J as Cs, K as Nt, O as Xs, Q as ss, S as as, T as Qa, U as Za, V as eo, W as to } from "./useThemeTransition-BiwhZn4d.js";
+import { a as qe, t as Qs, b as no, c as we, s as so, d as Te, e as ao, f as oo, g as lo, h as io, i as ro, j as dn } from "./main-BlVW66fz.js";
+import { i as St, l as uo, a as Gn, b as co, c as vo, r as mo } from "./localDatabase-CIiFIU0V.js";
+import { _ as os, a as po } from "./IntakeAnalysis-DwkC7URH.js";
+import { deleteAccountImage as fo, fetchAccountImage as bo, uploadAccountImage as go } from "./accountMedia-CasnqWCR.js";
 function ho(t, a) {
   if (!a || !tt(a.date) || a.date > Me() || !["breakfast", "lunch", "dinner", "snack", "unspecified"].includes(a.meal) || !Array.isArray(a.items) || !a.items.length || a.items.length > 12 || !/^[a-f0-9-]{36}$/i.test(a.confirmationId || "")) throw Error("请核对语音记录的日期、餐次和食物。");
   if (t && t.date !== a.date) throw Error("记录日期已变化，请重新确认。");
@@ -7558,7 +7558,7 @@ const rg = { class: "vb-glass weekly" }, ug = { class: "metrics" }, dg = { class
       ])
     ])) : C("", !0);
   }
-}, Rg = /* @__PURE__ */ Fe(Ng, [["__scopeId", "data-v-41d7d117"]]), Tg = "3.2.0", Pg = {
+}, Rg = /* @__PURE__ */ Fe(Ng, [["__scopeId", "data-v-41d7d117"]]), Tg = "3.3.0", Pg = {
   version: Tg
 }, Og = `v${Pg.version.replace(/\.0$/, "")}`, Fg = {
   key: 0,
@@ -8853,7 +8853,7 @@ const Ty = ["data-theme"], Py = ["inert"], Oy = { class: "vb-breadcrumb" }, Fy =
     initialEditor: Boolean
   },
   setup(t) {
-    const a = Va(() => import("./BackendPage-DVjq4k4B.js")), { state: n, theme: i, nutrition: d, records: r, storageError: u, updateProfile: c, saveRecord: m, saveVoiceRecord: v, clearDraftAfterSave: f, addToDraft: h, addPlanToDraft: $, toggleHabit: p } = In(), { toggleTheme: w } = Qa(i), { reports: b, reportStorageError: y, loadReports: k, latestReport: S, isStale: R, generateReport: D } = rs();
+    const a = Va(() => import("./BackendPage-PvrLYEpF.js")), { state: n, theme: i, nutrition: d, records: r, storageError: u, updateProfile: c, saveRecord: m, saveVoiceRecord: v, clearDraftAfterSave: f, addToDraft: h, addPlanToDraft: $, toggleHabit: p } = In(), { toggleTheme: w } = Qa(i), { reports: b, reportStorageError: y, loadReports: k, latestReport: S, isStale: R, generateReport: D } = rs();
     k();
     const A = t, M = K(() => n.flags.includes("孕期或哺乳期") ? { ...n.profile, physiologicalStage: "special" } : n.profile || {}), j = { overview: "/", dietAssistant: "/chat", diary: "/diary", mealplan: "/plan", assessment: "/analysis", food: "/foods", profile: "/profile", about: "/about", membership: "/membership", backend: "/backend" }, q = E(location.pathname === "/" ? A.initialPage ?? P() : P()), re = E(A.initialEditor), he = E(!1), ee = E(!1), W = E(null), ne = E(null), me = E(null), Ie = E(Me()), se = E(!1), Ve = E(null), oe = E(null);
     Ny(Ve, oe, q);
