@@ -29,7 +29,7 @@ function add(){if(valid.value)emit('add',{foodId:food.value.key,grams:Number(gra
 </script>
 <template><ModalShell v-if="food" title="食物详情" wide @close="$emit('close')">
  <div class="vb-food-detail-top"><figure><FoodImage :food="food" :photo="photo" :loading="photoLoading" :failed="photoFailed" :label="false" :lazy="false" class="vb-food-detail-image" /></figure><div><p class="vb-eyebrow">{{ food.categoryName }}</p><h1>{{ sampleLabel(food.key)||foodTitle(food) }}</h1><p class="vb-food-state">{{ foodState(food) }}</p><span class="vb-pill">{{ food.source?'数据库':aiEstimate?'AI估算':'数据不完整' }}</span>
- <label v-if="choices.length" class="vb-field">选择营养样本<select v-model="selectedId" aria-label="选择营养样本"><option v-if="!choices.some(c=>c.id===props.foodId)" :value="props.foodId">当前食物 · {{ FOOD_BY_ID[props.foodId]?.source?'数据库':'通用估算' }}</option><option v-for="c in choices" :key="c.id" :value="c.id">{{ c.label }}</option></select><small>按实际品种和做法选择，不同样本分别计算。</small></label>
+ <label v-if="choices.length" class="vb-field">选择营养样本<select v-model="selectedId" aria-label="选择营养样本"><option v-if="!choices.some(c=>c.id===props.foodId)" :value="props.foodId">当前食物 · {{ FOOD_BY_ID[props.foodId]?.source?'数据库':'通用估算' }}</option><option v-for="c in choices" :key="c.id" :value="c.id">{{ c.label }}</option></select><small>选择相符的品种和做法，分别查看营养成分。</small></label>
  </div></div>
  <details v-if="needsEstimate&&!food.__summary" class="vb-intake-more"><summary>查看估算依据与调整</summary><FoodNutritionEstimate :food="food" @resolved="aiEstimate=$event" /></details>
  <p v-if="detailsError" class="vb-feature-error">{{detailsError}} <button type="button" class="vb-text-button" @click="loadDetails">重试</button></p>

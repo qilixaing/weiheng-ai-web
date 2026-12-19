@@ -233,7 +233,7 @@ const tierRows=computed(()=>Object.entries(data.value?.tiers||{}).map(([id,value
         <nav class="admin-tabs" aria-label="用户详情"><button v-for="(label,key) in userTabs" :key="key" :aria-pressed="userTab===key" @click="setTab(key)">{{label}}</button></nav>
         <template v-if="userTab==='profile'&&data">
           <dl v-if="data.profile" class="admin-kv"><template v-for="(value,key) in data.profile" :key="key"><dt>{{profileLabels[key]||key}}</dt><dd>{{value??'—'}}</dd></template></dl>
-          <div v-else class="admin-filters"><p>该用户尚未同步档案。可选择账号核对。</p><button @click="go('users')">返回用户列表</button></div><p v-if="data.preferences">偏好：{{data.preferences}}</p><p v-if="data.flags.length">备注标记：{{data.flags.join('、')}}</p>
+          <div v-else class="admin-filters"><p>该账号还未同步档案，可切换账号查看。</p><button @click="go('users')">返回用户列表</button></div><p v-if="data.preferences">偏好：{{data.preferences}}</p><p v-if="data.flags.length">备注标记：{{data.flags.join('、')}}</p>
         </template>
         <template v-if="userTab==='records'">
           <label>按月筛选 <input v-model="month" type="month" @change="page=1" /></label>
@@ -243,7 +243,7 @@ const tierRows=computed(()=>Object.entries(data.value?.tiers||{}).map(([id,value
           </AdminTable>
         </template>
         <template v-if="userTab==='chats'&&data">
-          <div v-if="!tableRows.length" class="admin-filters"><p>该用户尚未同步对话。可查看其他账号。</p><button @click="go('users')">返回用户列表</button></div>
+          <div v-if="!tableRows.length" class="admin-filters"><p>该账号还未同步对话，可切换账号查看。</p><button @click="go('users')">返回用户列表</button></div>
           <details v-for="thread in tableRows" :key="thread.id" class="admin-panel"><summary>{{formatTime(thread.createdAt)}} · {{thread.messages?.length||0}} 条消息</summary><div v-for="message in thread.messages" :key="message.id" class="admin-message"><small>{{message.role==='user'?'用户':'维衡 AI'}} · {{formatTime(message.createdAt)}}</small><p>{{message.content}}</p></div></details>
         </template>
         <template v-if="userTab==='photos'&&data">

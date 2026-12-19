@@ -1,5 +1,5 @@
-import { T as q, U as F, _ as C, V as H, W as J } from "./useThemeTransition-BiwhZn4d.js";
-import { a as h, d as P, k as L } from "./main-BlVW66fz.js";
+import { T as q, U as F, _ as C, V as H, W as J } from "./useThemeTransition-Bwof6bv5.js";
+import { a as h, d as P, k as L } from "./main-s7S2a6vt.js";
 import { w as M, h as Q, x as W, o as d, l as S, O as Z, d as T, i as y, e as t, p as w, t as m, u as N, j, r as s, P as G, Q as K, a as X } from "./vue-runtime-DKvuWrwv.js";
 async function Y() {
   try {
@@ -69,7 +69,7 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
           if (await L(), g) return;
           l.value = !0, B(), E.value && (p.value = !0);
         }
-        const e = await V(import("./App-C0KLmjxu.js").then((o) => o.A), 3e4);
+        const e = await V(import("./App-D6acUBbU.js").then((o) => o.A), 3e4);
         !g && a === f && (i.value = G(e.default));
       } catch {
         !g && a === f && (v.value = l.value ? "部分功能暂未载入，首页仍可查看。" : "账号连接暂未完成，首页仍可查看，已有数据会保留。");
@@ -168,8 +168,8 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
               name: "leaf",
               size: 14
             }),
-            e[6] || (e[6] = w("维衡 AI · 把健康，放进每一餐", -1)),
-            e[7] || (e[7] = t("span", null, "营养信息仅供一般参考 · © 2026 维衡 AI 版权所有", -1))
+            e[6] || (e[6] = w("维衡 AI · 个人营养管理", -1)),
+            e[7] || (e[7] = t("span", null, "© 2026 维衡 AI 版权所有", -1))
           ])
         ])
       ]),

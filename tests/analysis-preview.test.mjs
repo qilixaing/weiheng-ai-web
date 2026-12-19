@@ -36,11 +36,11 @@ test('analysis shares the render-only 175cm preview and available nutrient refer
    all(root).find(n=>n.tag==='button'&&text(n)===section).props.onClick();await nextTick();
    const expected=nutrientRows([],OVERVIEW_EXAMPLE_PROFILE).find(r=>r.id===id);
    if(expected.reference)assert.ok(text(card(id)).includes(formatNutrient(expected.reference.value)));else assert.ok(text(card(id)).includes('暂无适用参考'));
-   assert.ok(text(card(id)).includes('暂无数据'));
+   assert.ok(text(card(id)).includes('—'));assert.doesNotMatch(text(card(id)),/暂无数据|尚无摄入数值/);
   }
   all(note()).find(n=>n.tag==='button').props.onClick();assert.equal(navigated,'profile');
   const actual={sex:'female',age:40,height:160,weight:55,activity:'moderate'};profile.value=actual;await nextTick();assert.equal(note(),undefined);
-  all(root).find(n=>n.tag==='button'&&text(n)==='主要营养').props.onClick();await nextTick();const expected=nutrientRows([],actual).find(r=>r.id==='energy');assert.ok(text(card('energy')).includes(formatNutrient(expected.reference.value)));assert.ok(text(card('energy')).includes('暂无数据'));
+  all(root).find(n=>n.tag==='button'&&text(n)==='主要营养').props.onClick();await nextTick();const expected=nutrientRows([],actual).find(r=>r.id==='energy');assert.ok(text(card('energy')).includes(formatNutrient(expected.reference.value)));assert.ok(text(card('energy')).includes('—'));assert.doesNotMatch(text(card('energy')),/暂无数据|尚无摄入数值/);
   const entry={id:'test-record',foodId:'banana',name:'香蕉',grams:100,source:'catalogue',meal:'lunch',referenceConfirmed:true};records.value=[{date:todayDate(),entries:[entry]}];await nextTick();assert.ok(text(card('energy')).includes(formatNutrient(calculateIntake([entry]).totals.energy.value)));assert.deepEqual(records.value[0].entries,[entry]);
   profile.value={height:175};await nextTick();assert.ok(note());assert.deepEqual(profile.value,{height:175});assert.equal(writes,0);
  }finally{app?.unmount();globalThis.localStorage=savedStorage;await rm(dir,{recursive:true,force:true});}

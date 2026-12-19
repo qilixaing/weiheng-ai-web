@@ -54,7 +54,7 @@ const changeMetric = event => emit('update:metric', event.target.value);
   <section class="vb-daily-chart" aria-labelledby="vb-daily-chart-title">
     <div class="vb-daily-chart__heading">
       <div>
-        <p class="vb-eyebrow">按日查看 · 仅汇总已有记录</p>
+        <p class="vb-eyebrow">按天查看饮食记录</p>
         <h3 id="vb-daily-chart-title">近 7 日每日营养摄入</h3>
         <p class="vb-daily-chart__summary">
           {{ days }}/7 天有食物记录；{{ completeDays }} 天该指标数据完整<span v-if="mean !== null">，完整记录日均 {{ formatNutrient(mean) }} {{ info.unit }}</span>。
@@ -86,7 +86,7 @@ const changeMetric = event => emit('update:metric', event.target.value);
       <span><i class="is-estimated"></i>含 AI 估算</span>
       <span><i class="is-partial"></i>已知小计</span>
     </div>
-    <p class="vb-daily-chart__note">条形长度按这 7 天内的最高显示值缩放，不代表达标率；“含 AI 估算”按估算值展示，未知项仍保留未知。单日记录不代表全天或长期摄入。</p>
+    <p class="vb-daily-chart__note">柱形长度按近 7 天的最高值显示，缺少数据的日期留空。</p>
   </section>
 </template>
 

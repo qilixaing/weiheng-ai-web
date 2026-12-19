@@ -32,7 +32,7 @@ async function confirm(){
 </script>
 <template>
  <ModalShell title="语音待确认记录" wide @close="$emit('close')">
-  <p class="vb-voice-card-intro">核对后才写入日记。按个、碗换算的重量是估算；未选择具体目录食物时，营养成分保持未知。</p>
+  <p class="vb-voice-card-intro">确认后写入日记。按个或碗填写时，可调整换算后的重量。未匹配食物时，营养成分显示为未知。</p>
   <label class="vb-voice-transcript">识别原文<textarea v-model="text" maxlength="1200" rows="2" :disabled="busy" aria-label="修正语音识别原文" /></label>
   <button type="button" class="vb-text-button" :disabled="busy" @click="parse">按修正文字重新解析</button>
   <p v-if="transcriptChanged" role="status">识别原文已修改，请先重新解析后确认，避免写入旧候选。</p>

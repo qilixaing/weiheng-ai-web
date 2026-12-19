@@ -50,7 +50,7 @@ async function apply() {
    <strong>{{ sample ? '示例 · 白米饭换成什么？' : '替换 '+original.name }}</strong>
    <button v-if="!sample" type="button" class="vb-text-button" @click="emit('close')">取消</button>
   </div>
-  <p v-if="sample">以白米饭为对照，试算单份差异。仅在本机计算，不消耗积分。</p>
+  <p v-if="sample">以一份白米饭为例比较营养差异。本机计算，不消耗积分。</p>
   <label v-if="sample">白米饭可食部（克）<input v-model.number="amount" @keydown.enter.prevent type="number" min="0.1" max="5000" step="0.1"></label>
   <p v-else>原份量 {{ items[index].grams }} 克 · 其余菜品保持不变</p>
   <input v-model.trim="query" type="search" aria-label="筛选替换食物" placeholder="按食物名筛选，如糙米饭" @keydown.enter.prevent>

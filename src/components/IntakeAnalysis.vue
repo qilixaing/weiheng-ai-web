@@ -28,8 +28,8 @@ const mean=computed(()=>completeDays.value.length?completeDays.value.reduce((s,d
 </script>
 <template>
  <section class="vb-glass vb-intake-analysis">
-  <div class="vb-section-heading"><div><p class="vb-eyebrow">实际摄入 · 与身体需求分别展示</p><h2>{{ compact?'已记录的营养摄入':'当日营养摄入' }}</h2></div><label class="vb-date-input">日期<input :value="date" @change="changeDate" type="date" :max="todayDate()" aria-label="营养摄入日期" /></label></div>
-  <p class="vb-data-note">{{ entries.length?`${entries.length}项食物 · ${meals} · ${intake.knownEnergyCount}/${entries.length}项有热量数据${report?'（已合并AI估算）':''}`:'尚未记录；未记录不按摄入为0处理。' }}</p>
+  <div class="vb-section-heading"><div><p class="vb-eyebrow">当日摄入与每日需求</p><h2>{{ compact?'已记录的营养摄入':'当日营养摄入' }}</h2></div><label class="vb-date-input">日期<input :value="date" @change="changeDate" type="date" :max="todayDate()" aria-label="营养摄入日期" /></label></div>
+  <p class="vb-data-note">{{ entries.length?`${entries.length}项食物 · ${meals} · ${intake.knownEnergyCount}/${entries.length}项有热量数据${report?'（已合并AI估算）':''}`:'当天还没有饮食记录。' }}</p>
   <NutrientSummary v-if="entries.length&&compact" :entries="entries" :estimating="pendingReport" compact chart />
   <template v-if="!compact">
    <div v-if="isExample" class="vb-analysis-preview-note" role="note" data-reference-profile="example"><p>示例参考：175cm · 65kg · 男性 · 25 岁 · 轻度活动（活动系数 1.375）。填写档案后即使用你的参考值；实际摄入仅来自已保存的饮食记录。</p><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','profile')">填写我的档案</button></div>

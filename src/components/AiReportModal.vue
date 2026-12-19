@@ -49,7 +49,7 @@ const estimateAssumption = (food) => {
 <template>
   <ModalShell title="AI 营养分析" wide @close="$emit('close')">
     <div class="vb-report-heading">
-      <div><span class="vb-small-label">{{ report?.date || record?.date || date }}</span><h3>读懂这一天的饮食</h3></div>
+      <div><span class="vb-small-label">{{ report?.date || record?.date || date }}</span><h3>当天饮食分析</h3></div>
       <span class="vb-pill">{{ report?.status === 'complete' ? '分析完成' : report?.status === 'pending' ? '分析中' : ['failed','interrupted'].includes(report?.status) || error ? '未完成' : record ? '尚未生成' : '无饮食记录' }}</span>
     </div>
     <p v-if="record" class="vb-data-note">饮食记录已保存，保存后自动生成 AI 分析；失败时可在这里重试。</p>

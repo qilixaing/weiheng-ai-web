@@ -10,6 +10,6 @@ export function overviewDashboard(profile,records=[],reports=[],date){
  const record=records.find(r=>r.date===date),entries=recordEntriesWithAiEstimates(record,reports),intake=calculateIntake(entries),preview=entries.length===0;
  const macros=(nutrition?.macros||[]).map(m=>({...m,id:m.id==='carbohydrate'?'carbs':m.id,value:preview?m.grams:value(intake.totals[m.id]),target:typeof m.grams==='number'?m.grams:null}));
  const energy=preview?nutrition?.tdee??null:value(intake.totals.energy);
- const status=preview?(displayProfile===OVERVIEW_EXAMPLE_PROFILE?'示例档案参考 · 非实际摄入':'当前档案参考 · 非实际摄入'):intake.totals.energy.range?'已记录摄入 · 含 AI 估算':intake.totals.energy.complete?'已记录摄入 · 数据库合计':'已记录摄入 · 已知小计';
+ const status=preview?(displayProfile===OVERVIEW_EXAMPLE_PROFILE?'示例档案 · 每日参考':'个人档案 · 每日参考'):intake.totals.energy.range?'已记录摄入 · 含 AI 估算':intake.totals.energy.complete?'当日摄入合计':'已记录摄入 · 已知小计';
  return {displayProfile,nutrition,macros,preview,energy,status,entryCount:entries.length,trend:energyTrendRows(records,date,7,reports)};
 }

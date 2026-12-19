@@ -42,7 +42,7 @@ onBeforeUnmount(()=>{document.removeEventListener('pointerdown',dismiss);window.
   <ol v-if="items.length" class="vb-recent-chat-list">
    <li v-for="item in items" :key="item.id"><button type="button" :class="{'is-current':item.id===activeId}" :aria-current="item.id===activeId?'true':undefined" :aria-label="'继续对话：'+item.title" aria-haspopup="menu" :disabled="busy" @click="$emit('select',item.id)" @contextmenu.prevent="openMenu($event,item)" @keydown.shift.f10.prevent="openMenu($event,item)" @keydown.contextmenu.prevent="openMenu($event,item)"><span class="vb-recent-chat-title"><AppIcon v-if="item.pinned" name="pin" :size="12" />{{ item.title }}</span><time :datetime="item.updatedAt||undefined">{{ recentConversationTime(item.updatedAt) }}</time><i v-if="item.id===activeId" aria-hidden="true" /></button><button type="button" class="vb-recent-more" :aria-label="'对话操作：'+item.title" aria-haspopup="menu" :disabled="busy" @click.stop="openMenu($event,item)"><span aria-hidden="true">···</span></button></li>
   </ol>
-  <p v-else class="vb-recent-chat-empty">开始聊天后，对话会显示在这里。</p>
+  <p v-else class="vb-recent-chat-empty">开始聊天后，可在这里查看最近对话。</p>
  </section>
  <Teleport v-if="menu||renameItem||deleteItem" to=".vb-app">
   <div v-if="menu" ref="menuPanel" class="vb-recent-menu" role="menu" aria-label="对话操作" :style="{left:menu.x+'px',top:menu.y+'px'}" @keydown="menuKeys" @contextmenu.prevent>

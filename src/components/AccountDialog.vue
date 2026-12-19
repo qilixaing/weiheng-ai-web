@@ -122,7 +122,7 @@ async function logout() {
 <template>
   <div class="vb-dialog-overlay vb-account-overlay">
     <section class="vb-account-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-account-title">
-      <header class="vb-account-heading"><div><p class="vb-eyebrow">游客可继续直接使用</p><h2 id="vb-account-title">{{ accountUser ? '账号与数据' : mode==='reset'?'找回密码':'登录' }}</h2></div><button class="vb-icon-button" aria-label="关闭账号面板" @click="emit('close')"><AppIcon name="close" :size="24" /></button></header>
+      <header class="vb-account-heading"><div><p class="vb-eyebrow">游客可直接使用</p><h2 id="vb-account-title">{{ accountUser ? '账号与数据' : mode==='reset'?'找回密码':'登录' }}</h2></div><button class="vb-icon-button" aria-label="关闭账号面板" @click="emit('close')"><AppIcon name="close" :size="24" /></button></header>
 
       <template v-if="accountUser">
         <p class="vb-account-email">当前登录：{{ accountUser.role==='judge' ? '测试账号' : accountUser.email }}</p>

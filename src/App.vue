@@ -123,7 +123,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
      <BackendPage v-else-if="active==='backend'&&accountUser?.role==='judge'" @exit="navigate('overview')" @navigate="navigate" />
      <MembershipPage v-else-if="active==='membership'" />
      <section v-else-if="active==='backend'" role="alert"><h1>404</h1><p>页面不存在。</p></section>
-    </template><footer v-if="active!=='backend'" class="vb-footer"><AppIcon name="leaf" :size="14" />维衡 AI · 把健康，放进每一餐<span>营养信息仅供一般参考 · © 2026 维衡 AI 版权所有</span></footer></main>
+    </template><footer v-if="active!=='backend'" class="vb-footer"><AppIcon name="leaf" :size="14" />维衡 AI · 个人营养管理<span>© 2026 维衡 AI 版权所有</span></footer></main>
    </div>
   </div>
   <VoiceRecordCard v-if="voiceRecordCard" :transcript="voiceRecordCard.transcript" :date="voiceRecordCard.date" @close="closeVoiceRecord" @confirm="confirmVoiceRecord" @saved="savedVoiceRecord" />

@@ -26,10 +26,10 @@ test('zero and insufficient credits show a membership action without blocking re
    const app=createSSRApp(Hint,{kind});app.provide('openMembership',()=>{});return renderToString(app);
   };
   for(const kind of ['chat','photo','plan']){
-   const html=await render(kind,0);assert.match(html,/当前暂无积分/);assert.match(html,/可领取今日免费积分/);assert.match(html,/<button[^>]*>前往会员中心<\/button>/);
+   const html=await render(kind,0);assert.match(html,/积分已用完/);assert.match(html,/可领取今日免费积分/);assert.match(html,/<button[^>]*>前往会员中心<\/button>/);
   }
   const trial=await render('photo',0,2);assert.match(trial,/本次消耗 0 分/);assert.match(trial,/前往会员中心/);assert.equal(insufficientCredits('photo'),false);
-  assert.match(await render('plan',30),/当前积分不足以完成本次操作/);
-  assert.doesNotMatch(await render('chat',200),/当前暂无积分|前往会员中心/);
+  assert.match(await render('plan',30),/本次操作积分不足/);
+  assert.doesNotMatch(await render('chat',200),/积分已用完|前往会员中心/);
  }finally{creditState.value=saved;await rm(dir,{recursive:true,force:true});}
 });

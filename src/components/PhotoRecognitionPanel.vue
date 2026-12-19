@@ -132,7 +132,7 @@ function estimateText(item){const values=item.aiEstimate?.values;if(!values)retu
 </script>
 <template>
   <section class="vb-glass vb-photo-card">
-    <div class="vb-aside-heading"><div><h2>这一餐的照片</h2><p>拍一餐，核对后再记入。</p></div><span class="vb-photo-badge"><AppIcon name="camera" :size="16" /></span></div>
+    <div class="vb-aside-heading"><div><h2>这一餐的照片</h2><p>拍照识别这一餐的食物。</p></div><span class="vb-photo-badge"><AppIcon name="camera" :size="16" /></span></div>
     <p class="vb-photo-disclosure">选择照片后自动识别食物、估算重量，并补估缺失营养。压缩照片会经后端发送给维衡 AI。{{ accountUser ? '最新一张饮食照片与草稿识别结果按账号同步。' : '照片与识别结果保存在当前浏览器。' }}</p>
     <CreditCostHint kind="photo" /><small class="vb-data-note">一次识别包含食物、重量、营养补估及保存后的首次 AI 营养报告，只计费一次；报告失败可重试，不重复扣分。游客免费次数按当前浏览器累计。</small>
     <DiaryPhotoPicker :model-value="photo" @update:model-value="updatePhoto" @selected="selected" />
@@ -148,7 +148,7 @@ function estimateText(item){const values=item.aiEstimate?.values;if(!values)retu
     </div>
     <button v-if="photo&&!recognition" type="button" class="vb-button vb-button-quiet" @click="recognize()" :disabled="insufficientCredits('photo')">开始 AI 识别</button>
     <div v-if="recognition?.status==='complete'" class="vb-recognition-results">
-      <p class="vb-data-note">食物与重量由 AI 估算，可直接修改，核对后确认加入。照片估重仅供参考。</p>
+      <p class="vb-data-note">可修改识别出的食物和重量，确认后再添加。</p>
       <small v-if="recognition.model" class="vb-recognition-meta">由 {{ aiDisplayName(recognition.model) }} 识别<span v-if="recognitionTime"> · {{ recognitionTime }}</span></small>
       <p v-if="recognition.estimationStatus==='pending'" class="vb-data-note" role="status">正在自动补估缺失营养…</p>
       <p v-if="recognition.estimationStatus==='failed'" class="vb-feature-error" role="alert">补估未完成：{{ recognition.estimationError }}<button type="button" class="vb-text-button" @click="supplement">重试补估</button></p>

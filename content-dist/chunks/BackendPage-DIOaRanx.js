@@ -1,6 +1,6 @@
-import { B as dt, o as n, d as s, R as Pe, e as l, F as d, f as k, t as a, u as h, j as r, p, w as xe, h as vt, x as pt, m as U, v as Ae, q as Z, n as Le, l as z, y as v, i as D, k as ct, g as mt, J as Ne, r as m, a as L, N as bt } from "./vue-runtime-DKvuWrwv.js";
-import { w as Fe } from "./useThemeTransition-BiwhZn4d.js";
-import { C as Ve, M as kt } from "./App-C0KLmjxu.js";
+import { B as dt, o as n, d as s, R as Pe, e as l, F as d, f as k, t as a, u as h, j as r, p as c, w as xe, h as vt, x as ct, m as U, v as Ae, q as Z, n as Le, l as z, y as v, i as D, k as pt, g as mt, J as Ne, r as m, a as L, N as bt } from "./vue-runtime-DKvuWrwv.js";
+import { w as Fe } from "./useThemeTransition-Bwof6bv5.js";
+import { C as Ve, M as kt } from "./App-D6acUBbU.js";
 const yt = {
   key: 0,
   class: "admin-empty"
@@ -32,7 +32,7 @@ const yt = {
               key: C.key
             }, [
               Pe(J.$slots, C.key, { row: R }, () => [
-                p(a(R[C.key] ?? "—"), 1)
+                c(a(R[C.key] ?? "—"), 1)
               ], !0)
             ]))), 128))
           ]))), 128))
@@ -102,7 +102,7 @@ const Ct = { class: "admin-shell" }, ht = {
 }, ol = { class: "admin-photos" }, il = ["onClick"], rl = ["src"], dl = {
   class: "admin-tabs",
   "aria-label": "运行记录"
-}, vl = ["aria-pressed"], pl = ["aria-pressed"], cl = {
+}, vl = ["aria-pressed"], cl = ["aria-pressed"], pl = {
   key: 0,
   class: "admin-metrics"
 }, ml = ["onClick"], bl = {
@@ -152,11 +152,11 @@ const Ct = { class: "admin-shell" }, ht = {
 }, va = {
   key: 3,
   class: "admin-json"
-}, Be = 20, pa = {
+}, Be = 20, ca = {
   __name: "BackendPage",
   emits: ["exit", "navigate"],
   setup(P) {
-    const j = { overview: "仪表盘", users: "用户管理", agent: "AI 运行监控", rag: "评估中心", membership: "会员与积分", foods: "内容数据", audit: "审计日志", system: "系统" }, J = { profile: "档案", records: "饮食记录", chats: "对话", photos: "照片", usage: "积分与审计" }, V = () => new URLSearchParams(location.search).get("section"), R = () => /^\/backend\/users\/([a-z0-9-]+)\/?$/i.exec(location.pathname)?.[1] || "", y = m("overview"), C = m(""), T = m("profile"), b = m(""), g = m(1), B = m(""), K = m(""), Q = m(""), W = m(""), G = m(""), X = m(""), Y = m(""), ee = m(""), u = m(null), M = m(null), _ = m(""), H = m(!1), f = m(!1), A = m(null), te = m(""), ve = m(!1), pe = m([]), ue = m({}), F = m(null), le = m(null), $ = L(() => u.value?.items || []), $e = L(() => Math.max(1, Math.ceil((u.value?.total || 0) / Be))), ae = L(() => C.value ? `users/${C.value}/${T.value}` : b.value || y.value), ce = L(() => y.value === "users" && !C.value), w = (i) => i ? new Date(i).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" }) : "—", we = (i) => i >= 1048576 ? `${(i / 1048576).toFixed(2)} MB` : `${(i / 1024).toFixed(1)} KB`, ne = (i, t) => t ? `${(i / t * 100).toFixed(1)}%` : "—", _e = (i) => i == null ? "未生成" : ne(i, 1), me = (i) => JSON.stringify(i, null, 2), ze = L(() => me(F.value).split(/("(?:[^"\\]|\\.)*"|\b(?:true|false|null)\b|[-]?\b\d+(?:\.\d+)?\b)/g).map((i, t) => {
+    const j = { overview: "仪表盘", users: "用户管理", agent: "AI 运行监控", rag: "评估中心", membership: "会员与积分", foods: "内容数据", audit: "审计日志", system: "系统" }, J = { profile: "档案", records: "饮食记录", chats: "对话", photos: "照片", usage: "积分与审计" }, V = () => new URLSearchParams(location.search).get("section"), R = () => /^\/backend\/users\/([a-z0-9-]+)\/?$/i.exec(location.pathname)?.[1] || "", y = m("overview"), C = m(""), T = m("profile"), b = m(""), g = m(1), B = m(""), K = m(""), Q = m(""), W = m(""), G = m(""), X = m(""), Y = m(""), ee = m(""), u = m(null), M = m(null), _ = m(""), H = m(!1), f = m(!1), A = m(null), te = m(""), ve = m(!1), ce = m([]), ue = m({}), F = m(null), le = m(null), $ = L(() => u.value?.items || []), $e = L(() => Math.max(1, Math.ceil((u.value?.total || 0) / Be))), ae = L(() => C.value ? `users/${C.value}/${T.value}` : b.value || y.value), pe = L(() => y.value === "users" && !C.value), w = (i) => i ? new Date(i).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" }) : "—", we = (i) => i >= 1048576 ? `${(i / 1048576).toFixed(2)} MB` : `${(i / 1024).toFixed(1)} KB`, ne = (i, t) => t ? `${(i / t * 100).toFixed(1)}%` : "—", _e = (i) => i == null ? "未生成" : ne(i, 1), me = (i) => JSON.stringify(i, null, 2), ze = L(() => me(F.value).split(/("(?:[^"\\]|\\.)*"|\b(?:true|false|null)\b|[-]?\b\d+(?:\.\d+)?\b)/g).map((i, t) => {
       const e = t % 2 === 0 ? "plain" : i.startsWith('"') ? "string" : "scalar";
       return { part: i, kind: e };
     })), S = (...i) => i.map(([t, e]) => ({ key: t, label: e })), De = S(["email", "邮箱"], ["role", "角色"], ["tier", "档位"], ["createdAt", "注册时间"], ["lastActiveAt", "最近活跃"], ["records", "记录"], ["chats", "对话"], ["controls", "操作"]), Se = S(["at", "时间"], ["actorEmail", "操作者"], ["action", "动作"], ["targetEmail", "对象"], ["detail", "明细"]), Je = S(["at", "时间"], ["userId", "账号 ID"], ["steps", "步骤"], ["repairs", "修复"], ["durationMs", "耗时"], ["success", "结果"], ["failureCode", "失败码"], ["controls", "明细"]), Ge = S(["at", "时间"], ["userId", "账号 ID"], ["kind", "请求"], ["model", "模型"], ["durationMs", "耗时（毫秒）"], ["success", "结果"]), He = S(["date", "日期"], ["entries", "食物及克数"], ["updatedAt", "记录时间"], ["notes", "备注"]), Ze = S(["id", "食物 ID"], ["name", "名称"], ["groupName", "分类"], ["source", "来源"], ["controls", "明细"]), Ke = S(["name", "数据文件"], ["bytes", "大小"]), Qe = S(["id", "编号"], ["question", "问题"], ["expectedId", "预期证据"], ["returned", "检索结果"], ["rank", "命中位次"], ["negativeRejected", "拒检"]), We = S(["id", "编号"], ["question", "问题"], ["expectedId", "预期证据"], ["baseline", "字面检索"], ["rag", "RAG"]), Xe = S(["email", "账号"], ["tier", "档位"], ["balance", "积分余额"], ["controls", "操作"]), Ie = S(["at", "时间"], ["email", "账号"], ["reason", "事由"], ["delta", "积分变动"], ["balanceAfter", "变动后余额"]), Te = { evidenceCount: "证据条数", questionCount: "题目数", positiveCount: "正样本", negativeCount: "负样本", hitAt1: "Hit@1", hitAt3: "Hit@3", mrr: "MRR", citationCompleteness: "引用完整率", negativeRejectionRate: "负样本拒检率", baseline: "字面检索", rag: "RAG" }, Re = { judge: "评委", user: "用户" }, Ye = { breakfast: "早餐", lunch: "午餐", dinner: "晚餐", snack: "加餐", unspecified: "未分类" }, et = { photo: "照片识别", catalogue: "目录", manual: "手动录入", ai: "AI 估算", agent: "膳食助手" }, tt = { sex: "性别", age: "年龄", ageMonths: "月龄", height: "身高（厘米）", weight: "体重（千克）", activity: "活动水平", physiologicalStage: "生理阶段", updatedAt: "更新时间" }, se = { "user-view-detail": "打开用户详情", "user-view-profile": "查看档案", "user-view-records": "查看饮食记录", "user-view-chats": "查看对话", "user-view-photos": "查看照片", "user-view-usage": "查看额度与审计", "user-tier": "调整档位", "user-tier-demo": "演示切档", "user-disable": "禁用账号", "user-enable": "启用账号", "evaluation-run": "开始评估", "evaluation-complete": "评估完成", "evaluation-failed": "评估失败", "mcp-call": "调用 MCP", "mcp-readonly-check": "查看 MCP", "backup-export": "导出备份" };
@@ -200,7 +200,7 @@ const Ct = { class: "admin-shell" }, ht = {
           const o = await N("users/" + t, {}, { signal: i.signal });
           i.signal.aborted || (M.value = o.user);
         }
-        ae.value === "mcp" && (pe.value = e.listed || []), e.state?.status === "running" && lt();
+        ae.value === "mcp" && (ce.value = e.listed || []), e.state?.status === "running" && lt();
       } catch (e) {
         i.signal.aborted || (_.value = e.message);
       } finally {
@@ -216,7 +216,7 @@ const Ct = { class: "admin-shell" }, ht = {
       g.value = 1, clearTimeout(ge), ge = setTimeout(x, 220);
     }), vt(() => {
       re(), ae.value === "overview" && x(), window.addEventListener("popstate", re);
-    }), pt(() => {
+    }), ct(() => {
       window.removeEventListener("popstate", re), ye?.abort(), oe?.abort(), clearTimeout(ie), clearTimeout(ge);
     });
     async function he(i, t, e = {}) {
@@ -224,10 +224,10 @@ const Ct = { class: "admin-shell" }, ht = {
       const o = new AbortController();
       oe = o, A.value = { title: t, value: null }, te.value = "", ve.value = !0;
       try {
-        const c = await N(i, e, { signal: o.signal });
-        o.signal.aborted || (A.value = { title: t, value: c });
-      } catch (c) {
-        o.signal.aborted || (te.value = c.message);
+        const p = await N(i, e, { signal: o.signal });
+        o.signal.aborted || (A.value = { title: t, value: p });
+      } catch (p) {
+        o.signal.aborted || (te.value = p.message);
       } finally {
         o.signal.aborted || (ve.value = !1);
       }
@@ -271,9 +271,9 @@ const Ct = { class: "admin-shell" }, ht = {
         f.value = !0, _.value = "", F.value = null;
         try {
           const t = {};
-          for (const [o, c] of Object.entries(i.inputSchema.properties)) {
+          for (const [o, p] of Object.entries(i.inputSchema.properties)) {
             const E = (ue.value[i.name]?.[o] || "").trim();
-            E && (t[o] = c.type === "string" ? E : JSON.parse(E));
+            E && (t[o] = p.type === "string" ? E : JSON.parse(E));
           }
           F.value = await N("mcp/call", { name: i.name, args: JSON.stringify(t) });
           const e = F.value?.content?.[0]?.text;
@@ -322,7 +322,7 @@ const Ct = { class: "admin-shell" }, ht = {
             key: o,
             type: "button",
             "aria-current": y.value === o ? "page" : void 0,
-            onClick: (c) => O(o)
+            onClick: (p) => O(o)
           }, a(e), 9, At)), 64))
         ]),
         l("button", {
@@ -332,9 +332,9 @@ const Ct = { class: "admin-shell" }, ht = {
       ]),
       l("div", $t, [
         l("div", wt, [
-          p("后端管理 / " + a(j[y.value]), 1),
+          c("后端管理 / " + a(j[y.value]), 1),
           C.value ? (n(), s(d, { key: 0 }, [
-            p(" / 用户详情")
+            c(" / 用户详情")
           ], 64)) : r("", !0)
         ]),
         l("header", _t, [
@@ -347,7 +347,7 @@ const Ct = { class: "admin-shell" }, ht = {
         ]),
         _.value ? (n(), s("p", It, a(_.value), 1)) : r("", !0),
         H.value ? (n(), s("p", Tt, "正在读取…")) : r("", !0),
-        ce.value || y.value === "membership" ? (n(), s("div", Rt, [
+        pe.value || y.value === "membership" ? (n(), s("div", Rt, [
           U(l("input", {
             "onUpdate:modelValue": t[1] || (t[1] = (e) => B.value = e),
             placeholder: "按邮箱搜索",
@@ -368,7 +368,7 @@ const Ct = { class: "admin-shell" }, ht = {
           ], 544), [
             [Z, K.value]
           ]),
-          ce.value ? U((n(), s("select", {
+          pe.value ? U((n(), s("select", {
             key: 0,
             "onUpdate:modelValue": t[4] || (t[4] = (e) => Q.value = e),
             "aria-label": "账号角色",
@@ -474,13 +474,13 @@ const Ct = { class: "admin-shell" }, ht = {
             ])
           ])
         ], 64)) : r("", !0),
-        ce.value && u.value ? (n(), z(I, {
+        pe.value && u.value ? (n(), z(I, {
           key: 4,
           columns: h(De),
           rows: $.value
         }, {
           role: v(({ row: e }) => [
-            p(a(Re[e.role] || e.role), 1)
+            c(a(Re[e.role] || e.role), 1)
           ]),
           tier: v(({ row: e }) => [
             l("select", {
@@ -489,17 +489,17 @@ const Ct = { class: "admin-shell" }, ht = {
               disabled: f.value,
               onChange: (o) => je(e, "tier", o.target.value)
             }, [
-              (n(!0), s(d, null, k(be.value, (o, c) => (n(), s("option", {
-                key: c,
-                value: c
+              (n(!0), s(d, null, k(be.value, (o, p) => (n(), s("option", {
+                key: p,
+                value: p
               }, a(o.label), 9, zt))), 128))
             ], 40, Ft)
           ]),
           createdAt: v(({ row: e }) => [
-            p(a(w(e.createdAt)), 1)
+            c(a(w(e.createdAt)), 1)
           ]),
           lastActiveAt: v(({ row: e }) => [
-            p(a(w(e.lastActiveAt)), 1)
+            c(a(w(e.lastActiveAt)), 1)
           ]),
           controls: v(({ row: e }) => [
             l("div", Dt, [
@@ -528,7 +528,7 @@ const Ct = { class: "admin-shell" }, ht = {
             (n(), s(d, null, k(J, (e, o) => l("button", {
               key: o,
               "aria-pressed": T.value === o,
-              onClick: (c) => Ee(o)
+              onClick: (p) => Ee(o)
             }, a(e), 9, Qt)), 64))
           ]),
           T.value === "profile" && u.value ? (n(), s(d, { key: 0 }, [
@@ -538,7 +538,7 @@ const Ct = { class: "admin-shell" }, ht = {
                 l("dd", null, a(e ?? "—"), 1)
               ], 64))), 128))
             ])) : (n(), s("div", Xt, [
-              t[59] || (t[59] = l("p", null, "该用户尚未同步档案。可选择账号核对。", -1)),
+              t[59] || (t[59] = l("p", null, "该账号还未同步档案，可切换账号查看。", -1)),
               l("button", {
                 onClick: t[11] || (t[11] = (e) => O("users"))
               }, "返回用户列表")
@@ -548,7 +548,7 @@ const Ct = { class: "admin-shell" }, ht = {
           ], 64)) : r("", !0),
           T.value === "records" ? (n(), s(d, { key: 1 }, [
             l("label", null, [
-              t[60] || (t[60] = p("按月筛选 ", -1)),
+              t[60] || (t[60] = c("按月筛选 ", -1)),
               U(l("input", {
                 "onUpdate:modelValue": t[12] || (t[12] = (e) => X.value = e),
                 type: "month",
@@ -564,28 +564,28 @@ const Ct = { class: "admin-shell" }, ht = {
             }, {
               entries: v(({ row: e }) => [
                 e.entries?.length ? (n(), s("ul", tl, [
-                  (n(!0), s(d, null, k(e.entries, (o, c) => (n(), s("li", {
-                    key: o.id || c
+                  (n(!0), s(d, null, k(e.entries, (o, p) => (n(), s("li", {
+                    key: o.id || p
                   }, [
-                    p(a(o.name || o.foodId) + " · " + a(o.grams) + " 克 · " + a(Ye[o.meal] || o.meal || "未分类") + " · " + a(et[o.source] || o.source || "未标明来源") + " ", 1),
+                    c(a(o.name || o.foodId) + " · " + a(o.grams) + " 克 · " + a(Ye[o.meal] || o.meal || "未分类") + " · " + a(et[o.source] || o.source || "未标明来源") + " ", 1),
                     o.updatedAt || o.createdAt ? (n(), s("small", ll, " · " + a(w(o.updatedAt || o.createdAt)), 1)) : r("", !0)
                   ]))), 128))
                 ])) : e.foods ? (n(), s("dl", al, [
-                  (n(!0), s(d, null, k(e.foods, (o, c) => (n(), s(d, { key: c }, [
-                    l("dt", null, a(c), 1),
+                  (n(!0), s(d, null, k(e.foods, (o, p) => (n(), s(d, { key: p }, [
+                    l("dt", null, a(p), 1),
                     l("dd", null, a(o) + " 克", 1)
                   ], 64))), 128))
                 ])) : (n(), s("span", nl, "—"))
               ]),
               updatedAt: v(({ row: e }) => [
-                p(a(w(e.updatedAt || e.savedAt || e.createdAt)), 1)
+                c(a(w(e.updatedAt || e.savedAt || e.createdAt)), 1)
               ]),
               _: 1
             }, 8, ["columns", "rows"])) : r("", !0)
           ], 64)) : r("", !0),
           T.value === "chats" && u.value ? (n(), s(d, { key: 2 }, [
             $.value.length ? r("", !0) : (n(), s("div", sl, [
-              t[61] || (t[61] = l("p", null, "该用户尚未同步对话。可查看其他账号。", -1)),
+              t[61] || (t[61] = l("p", null, "该账号还未同步对话，可切换账号查看。", -1)),
               l("button", {
                 onClick: t[14] || (t[14] = (e) => O("users"))
               }, "返回用户列表")
@@ -626,7 +626,7 @@ const Ct = { class: "admin-shell" }, ht = {
           ], 64)) : r("", !0),
           T.value === "usage" && u.value ? (n(), s(d, { key: 4 }, [
             l("p", null, [
-              t[63] || (t[63] = p("当前余额 ", -1)),
+              t[63] || (t[63] = c("当前余额 ", -1)),
               l("strong", null, a(u.value.credits.balance) + " 分", 1)
             ]),
             t[64] || (t[64] = l("h2", null, "最近积分流水", -1)),
@@ -635,13 +635,13 @@ const Ct = { class: "admin-shell" }, ht = {
               rows: u.value.credits.ledger
             }, {
               at: v(({ row: e }) => [
-                p(a(w(e.at)), 1)
+                c(a(w(e.at)), 1)
               ]),
               reason: v(({ row: e }) => [
-                p(a(h(Ve)[e.reason] || e.reason), 1)
+                c(a(h(Ve)[e.reason] || e.reason), 1)
               ]),
               delta: v(({ row: e }) => [
-                p(a(e.delta > 0 ? "+" : "") + a(e.delta), 1)
+                c(a(e.delta > 0 ? "+" : "") + a(e.delta), 1)
               ]),
               _: 1
             }, 8, ["columns", "rows"]),
@@ -651,13 +651,13 @@ const Ct = { class: "admin-shell" }, ht = {
               rows: $.value
             }, {
               at: v(({ row: e }) => [
-                p(a(w(e.at)), 1)
+                c(a(w(e.at)), 1)
               ]),
               action: v(({ row: e }) => [
-                p(a(se[e.action] || e.action), 1)
+                c(a(se[e.action] || e.action), 1)
               ]),
               actorEmail: v(({ row: e }) => [
-                p(a(e.actorEmail || e.actorId), 1)
+                c(a(e.actorEmail || e.actorId), 1)
               ]),
               _: 1
             }, 8, ["columns", "rows"])
@@ -672,7 +672,7 @@ const Ct = { class: "admin-shell" }, ht = {
             l("button", {
               "aria-pressed": b.value === "ai-usage",
               onClick: t[16] || (t[16] = (e) => q("ai-usage"))
-            }, "AI 请求", 8, pl)
+            }, "AI 请求", 8, cl)
           ]),
           b.value ? u.value ? (n(), z(I, {
             key: 1,
@@ -680,14 +680,14 @@ const Ct = { class: "admin-shell" }, ht = {
             rows: $.value
           }, {
             at: v(({ row: e }) => [
-              p(a(w(e.at)), 1)
+              c(a(w(e.at)), 1)
             ]),
             success: v(({ row: e }) => [
-              p(a(e.success ? "成功" : "失败"), 1)
+              c(a(e.success ? "成功" : "失败"), 1)
             ]),
             _: 1
           }, 8, ["columns", "rows"])) : r("", !0) : (n(), s(d, { key: 0 }, [
-            u.value?.stats ? (n(), s("div", cl, [
+            u.value?.stats ? (n(), s("div", pl, [
               l("div", null, [
                 t[66] || (t[66] = l("small", null, "总运行", -1)),
                 l("strong", null, a(u.value.stats.total), 1)
@@ -733,13 +733,13 @@ const Ct = { class: "admin-shell" }, ht = {
                 }, "去膳食方案生成"))
               ]),
               at: v(({ row: e }) => [
-                p(a(w(e.at)), 1)
+                c(a(w(e.at)), 1)
               ]),
               durationMs: v(({ row: e }) => [
-                p(a(e.durationMs) + " ms", 1)
+                c(a(e.durationMs) + " ms", 1)
               ]),
               success: v(({ row: e }) => [
-                p(a(e.success ? "成功" : "失败"), 1)
+                c(a(e.success ? "成功" : "失败"), 1)
               ]),
               controls: v(({ row: e }) => [
                 l("button", {
@@ -784,9 +784,9 @@ const Ct = { class: "admin-shell" }, ht = {
               (n(!0), s(d, null, k(u.value.metrics, (e, o) => (n(), s("div", { key: o }, [
                 l("small", null, a(Te[o] || o), 1),
                 typeof e != "object" ? (n(), s("strong", _l, a(e ?? "—"), 1)) : (n(), s("dl", Sl, [
-                  (n(!0), s(d, null, k(e, (c, E) => (n(), s(d, { key: E }, [
+                  (n(!0), s(d, null, k(e, (p, E) => (n(), s(d, { key: E }, [
                     l("dt", null, a(Te[E] || E), 1),
-                    l("dd", null, a(c == null ? "—" : (c * 100).toFixed(1) + "%"), 1)
+                    l("dd", null, a(p == null ? "—" : (p * 100).toFixed(1) + "%"), 1)
                   ], 64))), 128))
                 ]))
               ]))), 128))
@@ -798,42 +798,42 @@ const Ct = { class: "admin-shell" }, ht = {
             }, null, 8, ["columns", "rows"])) : r("", !0)
           ], 64)) : r("", !0),
           u.value && b.value === "mcp" ? (n(), s(d, { key: 1 }, [
-            pe.value.length ? r("", !0) : (n(), s("div", Il, [
+            ce.value.length ? r("", !0) : (n(), s("div", Il, [
               t[73] || (t[73] = l("p", null, "当前没有可调用的 MCP 工具。", -1)),
               l("button", {
                 onClick: t[24] || (t[24] = (e) => O("system"))
               }, "去系统页自检")
             ])),
-            (n(!0), s(d, null, k(pe.value, (e) => (n(), s("form", {
+            (n(!0), s(d, null, k(ce.value, (e) => (n(), s("form", {
               key: e.name,
               class: "admin-panel",
-              onSubmit: ct((o) => st(e), ["prevent"])
+              onSubmit: pt((o) => st(e), ["prevent"])
             }, [
               l("h2", null, a(e.name), 1),
               l("p", null, a(e.description), 1),
               l("div", Rl, [
-                (n(!0), s(d, null, k(e.inputSchema.properties, (o, c) => (n(), s("label", { key: c }, [
-                  p(a(c), 1),
+                (n(!0), s(d, null, k(e.inputSchema.properties, (o, p) => (n(), s("label", { key: p }, [
+                  c(a(p), 1),
                   o.type === "array" || o.type === "object" ? (n(), s("textarea", {
                     key: 0,
-                    required: e.inputSchema.required.includes(c),
+                    required: e.inputSchema.required.includes(p),
                     placeholder: o.type === "array" ? "JSON 数组" : "JSON 对象",
-                    value: ue.value[e.name]?.[c] || "",
-                    onInput: (E) => Oe(e.name, c, E.target.value)
+                    value: ue.value[e.name]?.[p] || "",
+                    onInput: (E) => Oe(e.name, p, E.target.value)
                   }, null, 40, El)) : (n(), s("input", {
                     key: 1,
                     type: o.type === "integer" ? "number" : "text",
-                    required: e.inputSchema.required.includes(c),
-                    value: ue.value[e.name]?.[c] || "",
-                    onInput: (E) => Oe(e.name, c, E.target.value)
+                    required: e.inputSchema.required.includes(p),
+                    value: ue.value[e.name]?.[p] || "",
+                    onInput: (E) => Oe(e.name, p, E.target.value)
                   }, null, 40, Ml))
                 ]))), 128)),
                 l("button", { disabled: f.value }, "调用", 8, ql)
               ])
             ], 40, Tl))), 128)),
             F.value ? (n(), s("pre", jl, [
-              (n(!0), s(d, null, k(ze.value, ({ part: e, kind: o }, c) => (n(), s("span", {
-                key: c,
+              (n(!0), s(d, null, k(ze.value, ({ part: e, kind: o }, p) => (n(), s("span", {
+                key: p,
                 class: mt("json-" + o)
               }, a(e), 3))), 128))
             ])) : r("", !0)
@@ -872,7 +872,7 @@ const Ct = { class: "admin-shell" }, ht = {
               rows: $.value
             }, {
               tier: v(({ row: e }) => [
-                p(a(ke(e.tier)), 1)
+                c(a(ke(e.tier)), 1)
               ]),
               controls: v(({ row: e }) => [
                 l("button", {
@@ -895,7 +895,7 @@ const Ct = { class: "admin-shell" }, ht = {
               "aria-label": "流水类型",
               onChange: t[29] || (t[29] = (e) => g.value = 1)
             }, [...t[78] || (t[78] = [
-              Ne('<option value="" data-v-913f577a>全部流水</option><option value="grants" data-v-913f577a>积分发放</option><option value="spend" data-v-913f577a>积分消耗</option><option value="refund" data-v-913f577a>失败退回</option><option value="topup" data-v-913f577a>微信充值</option>', 5)
+              Ne('<option value="" data-v-e02dde5c>全部流水</option><option value="grants" data-v-e02dde5c>积分发放</option><option value="spend" data-v-e02dde5c>积分消耗</option><option value="refund" data-v-e02dde5c>失败退回</option><option value="topup" data-v-e02dde5c>微信充值</option>', 5)
             ])], 544), [
               [Z, ee.value]
             ]),
@@ -905,13 +905,13 @@ const Ct = { class: "admin-shell" }, ht = {
               rows: $.value
             }, {
               at: v(({ row: e }) => [
-                p(a(w(e.at)), 1)
+                c(a(w(e.at)), 1)
               ]),
               reason: v(({ row: e }) => [
-                p(a(h(Ve)[e.reason] || e.reason), 1)
+                c(a(h(Ve)[e.reason] || e.reason), 1)
               ]),
               delta: v(({ row: e }) => [
-                p(a(e.delta > 0 ? "+" : "") + a(e.delta), 1)
+                c(a(e.delta > 0 ? "+" : "") + a(e.delta), 1)
               ]),
               _: 1
             }, 8, ["columns", "rows"])) : r("", !0)
@@ -958,7 +958,7 @@ const Ct = { class: "admin-shell" }, ht = {
               rows: $.value
             }, {
               source: v(({ row: e }) => [
-                p(a(e.source?.name || "未标注"), 1)
+                c(a(e.source?.name || "未标注"), 1)
               ]),
               controls: v(({ row: e }) => [
                 l("button", {
@@ -995,7 +995,7 @@ const Ct = { class: "admin-shell" }, ht = {
             "aria-label": "审计动作筛选",
             onChange: t[36] || (t[36] = (e) => g.value = 1)
           }, [...t[81] || (t[81] = [
-            Ne('<option value="" data-v-913f577a>所有动作</option><option value="user-view" data-v-913f577a>查看个人数据</option><option value="user-tier" data-v-913f577a>切换档位</option><option value="user-disable" data-v-913f577a>禁用账号</option><option value="user-enable" data-v-913f577a>启用账号</option><option value="evaluation" data-v-913f577a>运行评估</option><option value="mcp-" data-v-913f577a>MCP 操作</option><option value="backup-" data-v-913f577a>备份</option>', 8)
+            Ne('<option value="" data-v-e02dde5c>所有动作</option><option value="user-view" data-v-e02dde5c>查看个人数据</option><option value="user-tier" data-v-e02dde5c>切换档位</option><option value="user-disable" data-v-e02dde5c>禁用账号</option><option value="user-enable" data-v-e02dde5c>启用账号</option><option value="evaluation" data-v-e02dde5c>运行评估</option><option value="mcp-" data-v-e02dde5c>MCP 操作</option><option value="backup-" data-v-e02dde5c>备份</option>', 8)
           ])], 544), [
             [Z, G.value]
           ]),
@@ -1005,16 +1005,16 @@ const Ct = { class: "admin-shell" }, ht = {
             rows: $.value
           }, {
             at: v(({ row: e }) => [
-              p(a(w(e.at)), 1)
+              c(a(w(e.at)), 1)
             ]),
             action: v(({ row: e }) => [
-              p(a(se[e.action] || e.action), 1)
+              c(a(se[e.action] || e.action), 1)
             ]),
             actorEmail: v(({ row: e }) => [
-              p(a(e.actorEmail || e.actorId), 1)
+              c(a(e.actorEmail || e.actorId), 1)
             ]),
             targetEmail: v(({ row: e }) => [
-              p(a(e.targetEmail || e.targetId || "—"), 1)
+              c(a(e.targetEmail || e.targetId || "—"), 1)
             ]),
             _: 1
           }, 8, ["columns", "rows"])) : r("", !0)
@@ -1053,7 +1053,7 @@ const Ct = { class: "admin-shell" }, ht = {
             rows: u.value.files
           }, {
             bytes: v(({ row: e }) => [
-              p(a(we(e.bytes)), 1)
+              c(a(we(e.bytes)), 1)
             ]),
             _: 1
           }, 8, ["columns", "rows"]),
@@ -1097,7 +1097,7 @@ const Ct = { class: "admin-shell" }, ht = {
       ])
     ]));
   }
-}, ka = /* @__PURE__ */ Fe(pa, [["__scopeId", "data-v-913f577a"]]);
+}, ka = /* @__PURE__ */ Fe(ca, [["__scopeId", "data-v-e02dde5c"]]);
 export {
   ka as default
 };

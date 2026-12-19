@@ -38,7 +38,7 @@ test('overview carousel renders calculated preview without saving it, changes im
   const button=label=>all(carousel()).find(el=>el.tag==='button'&&el.props['aria-label']===label);
   const format=n=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(n);
   const sample=calculateNutrition(OVERVIEW_EXAMPLE_PROFILE);assert.ok(text(root).includes('示例档案 175cm'));assert.ok(text(current()).includes(format(sample.macros[0].grams)));assert.equal(writes,0);assert.equal(Object.keys(profile.value).length,0);
-  const presetNotice='当前为预设档案，点击铅笔填写你的身体数据。';assert.ok(text(root).includes(presetNotice));guest.value=false;await nextTick();assert.ok(!text(root).includes(presetNotice),'signed-in users do not receive the guest preset prompt');guest.value=true;await nextTick();
+  const presetNotice='正在展示示例档案，点铅笔填写个人信息。';assert.ok(text(root).includes(presetNotice));guest.value=false;await nextTick();assert.ok(!text(root).includes(presetNotice),'signed-in users do not receive the guest preset prompt');guest.value=true;await nextTick();
   const profileHint=()=>all(root).find(el=>el.props['aria-label']==='身体档案参数');
   profileHint().props.onPointerenter({pointerType:'mouse'});await nextTick();
   assert.match(text(profileHint()),/年龄：25 岁\n身高：175 cm\n体重：65 kg\n活动水平：轻度活动/);
@@ -62,7 +62,7 @@ test('overview carousel renders calculated preview without saving it, changes im
   assert.ok(showTrend(),'the seven-day trend remains available without records');
   showTrend().props.onClick();await nextTick();
   const emptyTrend=all(emptyReference).find(n=>n.tag==='article'&&n.props['aria-hidden']==='false');
-  assert.match(text(emptyTrend),/近 7 日摄入变化/);assert.match(text(emptyTrend),/登录后即可同步使用你的饮食记录与营养数据/);assert.equal(text(emptyTrend).match(/模拟数据/g)?.length,1,'demo status appears once in the card');
+  assert.match(text(emptyTrend),/近 7 日摄入变化/);assert.match(text(emptyTrend),/登录后可同步饮食记录和营养数据/);assert.equal(text(emptyTrend).match(/模拟数据/g)?.length,1,'demo status appears once in the card');
   assert.doesNotMatch(text(emptyTrend),/暂无数据|不补零|真实记录/);
   assert.equal(all(emptyTrend).filter(n=>n.tag==='text').length,7,'empty trend retains all seven date labels');
   assert.equal(all(emptyTrend).filter(n=>String(n.props.class).includes('od-trend-point')).length,7,'all seven demo points render without creating saved records');assert.equal(records.value.length,0);assert.equal(writes,0);

@@ -31,8 +31,8 @@ const path = [
   <div v-if="!embedded" class="vb-page-title vb-submission-title">
     <div>
       <p class="vb-eyebrow">在线评审入口 · 维衡 AI</p>
-      <h1>把营养建议放回真实的一餐</h1>
-      <p>从可核验的食物数据出发，让 AI 协助理解与规划，并把最终决定留给用户。</p>
+      <h1>饮食记录与膳食规划</h1>
+      <p>查看食物成分，记录每餐份量，再按预算和饮食偏好安排下一餐。</p>
     </div>
     <button class="vb-button vb-button-primary" @click="$emit('navigate', 'mealplan')">
       <AppIcon name="sparkles" :size="17" />体验餐食规划
@@ -43,13 +43,13 @@ const path = [
     <div class="vb-submission-hero-copy">
       <span class="vb-icon-badge"><AppIcon name="leaf" :size="22" /></span>
       <div>
-        <h2>让营养计算有依据，让饮食安排更贴近日常。</h2>
+        <h2>记录每日摄入，按需安排膳食。</h2>
         <p>面向全年龄段，以饮食记录和营养摄入计算为核心。记录食物与份量，查看能量、维生素和矿物质的已知合计与参考依据，再结合预算、忌口和偏好安排下一餐。不同年龄按适用条件分析，缺失值不补0。</p>
       </div>
     </div>
     <div class="vb-submission-stats" aria-label="食物数据审计概况">
       <div><strong>{{ audit.foodCount }}</strong><span>食物目录条目</span></div>
-      <div><strong>{{ audit.sourcedCount }}</strong><span>有核验来源</span></div>
+      <div><strong>{{ audit.sourcedCount }}</strong><span>已关联资料</span></div>
       <div><strong>{{ audit.categories }}</strong><span>食物分类</span></div>
     </div>
   </section>
@@ -68,7 +68,7 @@ const path = [
 
   <div class="vb-submission-columns">
     <section class="vb-glass vb-submission-panel">
-      <h2>哪些由程序决定，哪些由 AI 协助</h2>
+      <h2>营养计算与 AI 分析</h2>
       <div class="vb-submission-boundary">
         <article><span class="vb-icon-badge"><AppIcon name="chart" /></span><div><h3>程序与食物库</h3><p>食物来源、每 100 克可食部营养值、克数换算和已知小计由目录与程序提供。未知数据保持缺失，并明确标注。</p></div></article>
         <article><span class="vb-icon-badge"><AppIcon name="sparkles" /></span><div><h3>AI 的工作</h3><p>AI 用检索证据解释差异、整理餐食方案和提出可读建议。缺失值估算会单独标明为参考范围，不回写食物库。</p></div></article>

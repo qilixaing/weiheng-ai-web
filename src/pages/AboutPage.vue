@@ -38,14 +38,14 @@ async function resetData() {
   <div class="vb-page-title">
     <div>
       <h1>关于维衡 AI <span class="vb-about-version">{{PRODUCT_VERSION}}</span></h1>
-      <p>维衡 AI：面向全年龄段的饮食记录与营养分析工具，帮助用户计算能量、宏量营养素、维生素和矿物质摄入，了解饮食结构，并安排下一餐。</p>
+      <p>维衡 AI 帮你记录日常饮食，查看热量、蛋白质、脂肪、碳水、维生素和矿物质的摄入情况，按自己的口味和需要安排下一餐。</p>
     </div>
     <span class="vb-local-chip"><span class="vb-status-dot" />{{ accountUser ? '账号保存 · AI 按需联网' : '游客本地保存 · AI 按需联网' }}</span>
   </div>
 
   <section aria-labelledby="about-project-heading">
     <div class="vb-submission-section-heading vb-about-section-heading">
-      <div><h2 id="about-project-heading">从食物证据到日常建议</h2></div>
+      <div><h2 id="about-project-heading">食物与营养信息</h2></div>
     </div>
     <SubmissionGuidePage embedded @navigate="$emit('navigate', $event)" />
   </section>
@@ -55,14 +55,14 @@ async function resetData() {
   <TrialParticipationPanel @navigate="$emit('navigate',$event)" />
   <section class="vb-about-safety" aria-labelledby="about-safety-heading">
     <div class="vb-submission-section-heading vb-about-section-heading">
-      <div><h2 id="about-safety-heading">使用边界与隐私</h2></div>
+      <div><h2 id="about-safety-heading">使用说明与隐私</h2></div>
     </div>
     <SafetyPage :flags="flags" embedded />
     <p class="vb-section-note">系统管理员可出于运营与评审目的访问存储数据，访问行为留有审计记录。</p>
   </section>
 
   <section class="vb-glass vb-reset-section" aria-labelledby="about-reset-heading">
-    <div><h2 id="about-reset-heading">导出、清除缓存与数据</h2><p>导出当前空间的档案与食物记录，不包含备注、照片、附件和聊天。{{ accountUser ? ACCOUNT_STORAGE_NOTE : GUEST_STORAGE_NOTE }}</p><button class="vb-text-button" @click="exportRecords">导出档案与食物记录（JSON）</button><p class="vb-section-note">重置会删除当前使用空间的档案、记录、草稿、聊天、照片、报告及设置。已登录时同时清除当前账号服务端数据；共用同一游客空间的使用者都会受影响，其他账号空间不清除。</p><p v-if="resetError" role="alert">{{ resetError }}</p></div>
+    <div><h2 id="about-reset-heading">导出、清除缓存与数据</h2><p>可导出当前档案和饮食记录，不含备注、照片、附件和聊天内容。{{ accountUser ? ACCOUNT_STORAGE_NOTE : GUEST_STORAGE_NOTE }}</p><button class="vb-text-button" @click="exportRecords">导出档案与食物记录（JSON）</button><p class="vb-section-note">重置会删除当前使用空间的档案、记录、草稿、聊天、照片、报告及设置。已登录时同时清除当前账号服务端数据；共用同一游客空间的使用者都会受影响，其他账号空间不清除。</p><p v-if="resetError" role="alert">{{ resetError }}</p></div>
     <button class="vb-button vb-button-quiet vb-reset-button" @click="confirmReset=true">清空数据并重置</button>
   </section>
   <ModalShell v-if="confirmReset" :title="accountUser ? '确认清空当前账号数据？' : '确认清空当前游客数据？'" @close="!resetting && (confirmReset=false)">

@@ -723,7 +723,7 @@ function clearLocalHistory(): void {
     <header ref="chatHeader" class="vb-simple-header">
       <div class="vb-simple-title">
         <h1>维衡 AI 助手</h1>
-        <p>聊聊想法；开启记忆后，也能延续之前的对话。</p>
+        <p>开启对话记忆后，换个对话也能接着聊。</p>
       </div>
       <div class="vb-simple-actions">
         <label class="vb-simple-date">
@@ -745,7 +745,7 @@ function clearLocalHistory(): void {
             </label>
             <label class="vb-memory-toggle">
               <input v-model="memoryEnabled" type="checkbox" />
-              <span><strong>跨对话记忆</strong><small>开启后，新对话会参考近期完整文字交流（不含附件），并随提问发送给 AI。</small></span>
+              <span><strong>跨对话记忆</strong><small>开启后，近期的完整文字对话会随新问题一起发给 AI，不含附件。</small></span>
             </label>
             <p>游客对话保存在当前浏览器，登录后文字对话按账号同步。测试账号为多人共用，其他使用者也能看到该账号的聊天；个人聊天请使用自己的账号。</p>
             <button type="button" :disabled="sending" @click="confirmClear=true">清除本地记录</button>
@@ -758,7 +758,7 @@ function clearLocalHistory(): void {
     <div ref="conversation" class="vb-simple-scroll" @scroll.passive="onScroll" @load.capture="onContentLoad" :class="{ 'is-empty': !currentMessages.length }" role="log" aria-live="polite" aria-relevant="additions text">
       <div v-if="!currentMessages.length" ref="conversationContent" class="vb-simple-welcome">
         <h2>今天想聊些什么？</h2>
-        <p>从一个问题开始，或试试下面的提问。</p>
+        <p>直接输入问题，或选择下方的常用问题。</p>
         <div class="vb-simple-starters">
           <button v-for="question in QUICK_QUESTIONS" :key="question" type="button" @click="sendQuickQuestion(question)">
             <span>{{ question }}</span><AppIcon name="arrow" :size="16" />
@@ -816,7 +816,7 @@ function clearLocalHistory(): void {
                 class="vb-text-button" :aria-expanded="repeatId===message.id" :disabled="sending||voiceBusy"
                 @click="repeatId=repeatId===message.id?'':message.id"><AppIcon name="activity" :size="15" />重新生成</button>
               <div v-if="repeatId===message.id" class="vb-repeat-prompt" @keydown.esc="repeatId=''">
-                <p v-if="currentMessages.at(-2)?.attachments?.length">这条问题包含附件，请重新添加文件后再发送。</p>
+                <p v-if="currentMessages.at(-2)?.attachments?.length">请重新添加这条消息的附件后再发送。</p>
                 <p v-else-if="insufficientCredits('chat')">积分不足，请先前往会员中心。</p>
                 <template v-else>
                   <p>按当前设置再次提问，保留原回答。将消耗 {{ currentCreditCost('chat') }} 积分。</p>
@@ -849,7 +849,7 @@ function clearLocalHistory(): void {
             </div>
           </div>
           <label class="vb-sr-only" for="vb-diet-chat-input">输入你想聊的内容</label>
-          <textarea ref="draftInput" id="vb-diet-chat-input" v-model="draft" rows="1" maxlength="1200" placeholder="问一个问题，或添加照片、文件…" @keydown="handleInputKey" @paste="pasteAttachments" />
+          <textarea ref="draftInput" id="vb-diet-chat-input" v-model="draft" rows="1" maxlength="1200" placeholder="输入问题，或添加照片、文件…" @keydown="handleInputKey" @paste="pasteAttachments" />
           <div class="vb-simple-editor-bottom">
             <div class="vb-chat-input-tools">
               <button type="button" class="vb-chat-attach-button" aria-label="添加照片或文件" title="添加照片或文件：最多 3 个；照片 8 MB，文件 10 MB" @click="fileInput?.click()"><AppIcon name="paperclip" :size="18" /><span>附件</span></button>
@@ -890,7 +890,7 @@ function clearLocalHistory(): void {
             </div>
           </details>
           <span v-if="sending" class="vb-simple-status" role="status">正在回复，发送新消息可打断</span>
-          <span class="vb-chat-footnote-end"><span class="vb-chat-keyboard-hint">Enter 发送 · Shift+Enter 换行</span>{{ draft.length ? `${draft.length}/1200` : 'AI 内容仅供参考' }}</span>
+          <span class="vb-chat-footnote-end"><span class="vb-chat-keyboard-hint">Enter 发送 · Shift+Enter 换行</span>{{ draft.length ? `${draft.length}/1200` : '0/1200' }}</span>
         </div>
       </div>
     </footer>

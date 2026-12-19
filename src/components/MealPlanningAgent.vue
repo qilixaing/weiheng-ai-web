@@ -89,7 +89,7 @@ const spokenPlan=computed(()=>{const value=ready.value;if(!value)return '';retur
 </script>
 <template>
  <section class="vb-glass vb-agent-card" aria-labelledby="meal-agent-title">
-  <header class="vb-agent-heading"><span class="vb-icon-badge"><AppIcon name="sparkles" :size="21" /></span><div><h2 id="meal-agent-title">安排我的下一餐</h2><p>说清预算和回避项，结合你的备选食物检索与计算。方案先核对，实际吃过后再记录。</p></div></header>
+  <header class="vb-agent-heading"><span class="vb-icon-badge"><AppIcon name="sparkles" :size="21" /></span><div><h2 id="meal-agent-title">安排我的下一餐</h2><p>填写预算和忌口，从备选食物中搭配下一餐。用餐后可按实际份量记录。</p></div></header>
   <form class="vb-agent-form" @submit.prevent="generate">   <div class="vb-campus-fields"><label>日期<input v-model="date" type="date" :max="todayDate()" :disabled="busy" /></label><label>餐次<select v-model="meal" :disabled="busy"><option v-for="[id,label] in mealOptions" :key="id" :value="id">{{ label }}</option></select></label><label>预算（元，可选）<input v-model="conditions.budget" type="number" min="0.01" max="1000" step="0.01" placeholder="例如20" :disabled="busy" /></label><label>不吃的食物<input v-model="conditions.avoids" maxlength="300" placeholder="例如花生、香菜，用逗号分开" :disabled="busy" /></label></div><div class="vb-analysis-tabs"><button type="button" class="vb-button vb-button-quiet" :disabled="busy" @click="conditions.budget='15'">预算15元</button><button v-for="p in ['清淡','素食偏好']" :key="p" type="button" class="vb-button vb-button-quiet" :disabled="busy" @click="conditions.preferences=p">{{ p }}</button><span>已选偏好：{{ conditions.preferences||'未设置' }}</span></div>
    <details v-if="!ready" class="vb-more-conditions" @toggle="previewOpen=$event.target.open">
     <summary>换菜试算 · 比较相同重量或相近能量</summary>

@@ -38,17 +38,17 @@ onMounted(refresh);
 
 <template>
   <section class="vb-membership-page">
-    <header class="vb-section-heading"><div><p v-if="!rechargeAvailable" class="vb-eyebrow">微信支付暂未开放</p><h1>会员与积分</h1><p>记录、查看、编辑和食物浏览永久免费。已到账积分可累计。</p></div><button class="vb-button vb-button-soft" :disabled="busy" @click="refresh">刷新积分</button></header>
+    <header class="vb-section-heading"><div><p v-if="!rechargeAvailable" class="vb-eyebrow">微信支付暂未开放</p><h1>会员与积分</h1><p>记录饮食、查看和编辑记录、浏览食物永久免费。积分可累计。</p></div><button class="vb-button vb-button-soft" :disabled="busy" @click="refresh">刷新积分</button></header>
     <p v-if="error" class="vb-feature-error" role="alert">{{error}}</p>
     <p v-if="message" role="status">{{message}}</p>
     <section v-if="state" class="vb-glass vb-membership-current" aria-label="当前积分">
       <div><p>{{state.label}} · 当前积分</p><strong class="vb-credit-balance">{{points(balance??state.balance)}}</strong><span> 分</span>
-      <p v-if="state.guest">游客积分绑定当前浏览器，登录账号可以长期保留账号积分。</p></div>
+      <p v-if="state.guest">游客积分保存在当前浏览器，登录后账号积分可长期保留。</p></div>
       <div v-if="state.dailyClaim"><button class="vb-button vb-button-primary" :disabled="busy||!state.todayClaimable" @click="claim">{{state.todayClaimable?'领取今日积分':'明日可领'}}</button><p>每天可领 {{state.dailyClaim}} 分，按北京时间计算。当天未领不补发。</p></div>
       <div v-else><p>每月自动发放 {{points(state.monthlyGrant)}} 分</p><small v-if="!state.membershipEndsAt||state.nextGrantAt<state.membershipEndsAt">下次发放 {{time(state.nextGrantAt)}}（北京时间）</small><p v-if="state.membershipEndsAt">当前会员有效至 {{time(state.membershipEndsAt)}}（北京时间）</p></div>
     </section>
     <p v-if="state" class="vb-data-note">调用失败自动退回积分；已到账积分可累计。标准版与高级版按北京时间自然月，在首次访问或 AI 请求时发放；每月每档一次，会员到期后暂停发放。</p>
-    <div v-if="state?.tier==='basic'" class="vb-data-note"><p>每日可领 {{state.dailyClaim}} 分，可用于 {{Math.floor(state.dailyClaim/CREDIT_COSTS.chat)}} 次文字问答 或 {{Math.floor(state.dailyClaim/CREDIT_COSTS.photo)}} 次照片识别<template v-if="state.dailyClaim>=CREDIT_COSTS.plan"> 或 {{Math.floor(state.dailyClaim/CREDIT_COSTS.plan)}} 次膳食方案</template><template v-else>；膳食方案需累计积分或升级</template>。{{state.todayClaimable?'今日可领取。':'今日已领取。'}}</p><p>当前余额可负担 <span v-for="(cost,kind) in CREDIT_COSTS" :key="kind" class="vb-credit-price">{{Math.floor((balance??state.balance)/cost)}} 次{{CREDIT_FEATURES[kind]}}</span>，以上次数共享同一余额。</p></div>
+    <div v-if="state?.tier==='basic'" class="vb-data-note"><p>每日可领 {{state.dailyClaim}} 分，可用于 {{Math.floor(state.dailyClaim/CREDIT_COSTS.chat)}} 次文字问答 或 {{Math.floor(state.dailyClaim/CREDIT_COSTS.photo)}} 次照片识别<template v-if="state.dailyClaim>=CREDIT_COSTS.plan"> 或 {{Math.floor(state.dailyClaim/CREDIT_COSTS.plan)}} 次膳食方案</template><template v-else>；膳食方案需累计积分或升级</template>。{{state.todayClaimable?'今日可领取。':'今日已领取。'}}</p><p>当前积分可用 <span v-for="(cost,kind) in CREDIT_COSTS" :key="kind" class="vb-credit-price">{{Math.floor((balance??state.balance)/cost)}} 次{{CREDIT_FEATURES[kind]}}</span>，各项功能共用积分余额。</p></div>
     <p v-if="state?.judgeDemo" class="vb-data-note"><span>评委演示积分 · 每月可领 {{points(state.judgeDemo.amount)}} 分，按北京时间计算，免费领取。</span> <button type="button" class="vb-button vb-button-soft" :disabled="busy||!state.judgeDemo.claimable" @click="claimJudgeDemo">{{state.judgeDemo.claimable?'领取评委演示积分':'本月已领'}}</button></p>
     <p class="vb-data-note"><span v-for="(cost,kind) in CREDIT_COSTS" :key="kind" class="vb-credit-price">{{CREDIT_FEATURES[kind]}} {{cost}} 分/次</span></p>
     <div class="vb-membership-grid" role="radiogroup" aria-label="选择会员档位">

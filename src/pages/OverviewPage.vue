@@ -182,11 +182,11 @@ function toggleEnergyDemo() {
 const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
 </script>
 <template>
-  <div class="vb-page-title"><div><p class="vb-eyebrow">{{ date }}</p><h1>你的营养工作台</h1><p>维衡 AI：每个数字有来源、每条 AI 建议需你确认的营养管理工具</p><div class="vb-overview-highlights" aria-label="产品亮点"><a class="vb-pill" href="/about#reference-title" @click.prevent="$emit('navigate','about','reference-title')">3,395 条目 · 2,227 条核验来源</a><a class="vb-pill" href="/about#about-project-heading" @click.prevent="$emit('navigate','about','about-project-heading')">AI 回答逐条引用</a><a class="vb-pill" href="/about#about-safety-heading" @click.prevent="$emit('navigate','about','about-safety-heading')">照片识别先确认再出数</a></div></div><div class="vb-page-actions"><button class="vb-button vb-button-primary" @click="$emit('navigate','diary')"><AppIcon name="plus" :size="17" />记录饮食</button><button class="vb-button vb-button-soft" @click="$emit('navigate','assessment')">查看营养分析</button><button class="vb-button vb-button-quiet" @click="$emit('navigate','mealplan')">安排下一餐</button></div></div>
+  <div class="vb-page-title"><div><p class="vb-eyebrow">{{ date }}</p><h1>你的营养工作台</h1><p>记录每天吃了什么，查看营养摄入，安排下一餐。</p><div class="vb-overview-highlights" aria-label="产品亮点"><a class="vb-pill" href="/about#reference-title" @click.prevent="$emit('navigate','about','reference-title')">3,395 种食物与菜品</a><a class="vb-pill" href="/about#about-project-heading" @click.prevent="$emit('navigate','about','about-project-heading')">AI 营养问答</a><a class="vb-pill" href="/about#about-safety-heading" @click.prevent="$emit('navigate','about','about-safety-heading')">拍照识别食物</a></div></div><div class="vb-page-actions"><button class="vb-button vb-button-primary" @click="$emit('navigate','diary')"><AppIcon name="plus" :size="17" />记录饮食</button><button class="vb-button vb-button-soft" @click="$emit('navigate','assessment')">查看营养分析</button><button class="vb-button vb-button-quiet" @click="$emit('navigate','mealplan')">安排下一餐</button></div></div>
   <section class="vb-glass vb-profile-strip vb-overview-profile-strip" aria-label="你的身体档案">
     <div v-if="isExample" class="vb-overview-preview-note" role="note"><p>示例档案 175cm · 65kg · 男 · 轻度活动（活动系数 1.375），用于预览；填写后即为你的数据</p><button type="button" class="vb-button vb-button-soft" @click="$emit('navigate','profile')">填写我的档案</button></div>
     <span class="vb-profile-symbol" aria-hidden="true">{{ displayProfile.sex === 'male' ? '♂' : displayProfile.sex === 'female' ? '♀' : '·' }}</span>
-    <DataHint class="vb-profile-title" :text="profileHint" aria-label="身体档案参数"><span class="vb-overview-profile-name"><strong>{{ isExample?'示例身体档案':'你的身体档案' }}</strong><span v-if="showPresetNotice" class="vb-profile-preset-notice" role="note">当前为预设档案，点击铅笔填写你的身体数据。</span></span><small>{{ displayProfile.sex === 'male' ? '男性' : displayProfile.sex === 'female' ? '女性' : '性别未填写' }} · {{ getAgeBand(displayProfile.age) }}</small></DataHint>
+    <DataHint class="vb-profile-title" :text="profileHint" aria-label="身体档案参数"><span class="vb-overview-profile-name"><strong>{{ isExample?'示例身体档案':'你的身体档案' }}</strong><span v-if="showPresetNotice" class="vb-profile-preset-notice" role="note">正在展示示例档案，点铅笔填写个人信息。</span></span><small>{{ displayProfile.sex === 'male' ? '男性' : displayProfile.sex === 'female' ? '女性' : '性别未填写' }} · {{ getAgeBand(displayProfile.age) }}</small></DataHint>
     <DataHint as="dl" :text="profileHint" align="end" aria-label="年龄、身高、体重和活动水平">
       <div><dt>年龄</dt><dd>{{ profileValue(displayProfile.age, '岁') }}</dd></div>
       <div><dt>身高</dt><dd>{{ profileValue(displayProfile.height, 'cm') }}</dd></div>
@@ -197,7 +197,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
   </section>
   <OverviewDataCards v-model:date="overviewDate" :profile="profile" :records="records||[]" :reports="reports||[]" @navigate="$emit('navigate',$event)" />
   <div class="vb-overview-reference-pair" aria-label="三大营养素与微量营养素参考">
-  <section class="vb-overview-macro-carousel"><div class="vb-section-heading vb-reference-heading"><div><h2>三大营养素，合理分配</h2><p>{{ isExample ? '示例档案 · 每日膳食搭配参考' : '按每日能量需求换算的一种膳食搭配参考' }}</p></div></div>
+  <section class="vb-overview-macro-carousel"><div class="vb-section-heading vb-reference-heading"><div><h2>三大营养素分配</h2><p>{{ isExample ? '示例档案 · 每日膳食搭配参考' : '根据每日能量需求换算各类营养素的份量' }}</p></div></div>
     <MacroCarousel :items="macroCards" label="三大营养素每日参考" />
     <details class="vb-carousel-tables"><summary>查看完整表格</summary><table><caption class="vb-sr-only">三大营养素每日参考完整表格</caption><thead><tr><th scope="col">营养素</th><th scope="col">每日克数</th><th scope="col">供能占比</th><th scope="col">食物来源</th></tr></thead><tbody><tr v-for="macro in macroChartRows" :key="macro.id"><th scope="row">{{ macro.name }}</th><td>{{ macro.grams==null?'—':grams(macro.grams) }} g</td><td>{{ macro.percent==null?'—':macro.percent+'%' }}</td><td>{{ macro.foods }}</td></tr></tbody></table><p class="vb-section-note">{{ macroStructureNote }}</p><p class="vb-section-note">{{ nutrition ? nutrition.macroNote : calculationNotice }}</p></details>
   </section>
@@ -247,8 +247,8 @@ const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', w
   <p v-if="nutrition?.notice" class="vb-inline-note" role="note"><AppIcon name="info" :size="16" />{{ nutrition.notice }}</p>
   <p v-if="nutrition && nutrition.formulaOutsideStudy" class="vb-inline-note"><AppIcon name="info" :size="16" />你的年龄超出原公式研究的 19–78 岁范围，能量数值仅作粗略参考。</p>
   <section v-if="!nutrition" class="vb-glass vb-plan-context"><div><h2>计算状态</h2><p>{{ calculationNotice }} 你仍可记录饮食、浏览食物和安排下一餐。</p></div><button class="vb-button vb-button-quiet" @click="$emit('edit')">补充身体档案</button></section>
-  <section class="vb-glass vb-record-prompt"><span class="vb-icon-badge"><AppIcon name="list" /></span><div><h3>把记录，放进今天的生活</h3><p>{{ recordCount ? `已记录 ${recordCount} 天饮食，继续发现适合自己的搭配。` : '从记下一顿饭开始，回顾食物的多样性。' }}</p></div><button class="vb-text-button" @click="$emit('navigate','assessment')">查看饮食回顾<AppIcon name="arrow" :size="17" /></button></section>
-  <SourcesNote v-if="nutrition" />
+  <section class="vb-glass vb-record-prompt"><span class="vb-icon-badge"><AppIcon name="list" /></span><div><h3>每日饮食回顾</h3><p>{{ recordCount ? `已记录 ${recordCount} 天饮食，看看最近的搭配。` : '记下一餐后，就能查看食物搭配。' }}</p></div><button class="vb-text-button" @click="$emit('navigate','assessment')">查看饮食回顾<AppIcon name="arrow" :size="17" /></button></section>
+  <SourcesNote v-if="nutrition" hidden />
 </template>
 <style scoped>
 .vb-overview-highlights{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vb-overview-highlights a{text-decoration:none}.vb-overview-highlights a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

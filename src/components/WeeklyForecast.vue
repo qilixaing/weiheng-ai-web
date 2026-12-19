@@ -9,7 +9,7 @@ const labels={energy:'能量 kcal',protein:'蛋白质 g',carbs:'碳水 g',fat:'�
 <template>
 <section class="vb-glass weekly">
  <h2>我的饮食趋势 · 近 8 周</h2>
- <p>截至昨天，按连续 7 天分组，从左到右显示记录日均值。每周至少 4 天有完整数值才绘制，空缺不补零。</p>
+ <p>统计到昨天，每 7 天为一周。每周至少有 4 天数据完整时，才显示这几天的平均值。</p>
  <div class="metrics">
   <article v-for="m in metrics" :key="m.key">
    <strong>{{labels[m.key]}}</strong>

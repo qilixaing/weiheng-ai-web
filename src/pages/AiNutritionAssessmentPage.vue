@@ -37,7 +37,7 @@ function openReport(date: string, id: string): void {
     <div>
 
       <h1>营养摄入分析</h1>
-      <p>摄入汇总、饮食结构和 AI 报告使用下方所选的同一饮食日期。未记录不计为 0。</p>
+      <p>选择日期，查看当天的营养摄入、食物搭配和 AI 报告。</p>
     </div>
     <button class="vb-button vb-button-primary" @click="emit('recordDate', selectedDate)">
       <AppIcon name="plus" :size="17" />添加饮食记录
