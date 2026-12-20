@@ -1,5 +1,5 @@
-import { U as q, V as F, _ as S, W as H, X as J } from "./useThemeTransition-yYeCoE14.js";
-import { a as h, d as z, k as L } from "./main-B296ojj3.js";
+import { U as q, V as F, _ as S, W as H, X as J } from "./useThemeTransition-D2C-6K9F.js";
+import { a as h, d as z, k as L } from "./main-C6uaCtx1.js";
 import { w as M, h as Q, x as W, o as r, l as N, P as X, d as y, i as w, e as a, p as k, t as m, j as T, u as $, r as s, Q as Z, R as G, a as K } from "./vue-runtime-CH3j657A.js";
 async function Y() {
   try {
@@ -72,7 +72,7 @@ const ee = ["data-theme"], te = { class: "vb-main" }, ae = { class: "vb-topbar" 
           if (await L(), g) return;
           n.value = !0, O(), P.value && (p.value = !0);
         }
-        const e = await V(import("./App-Bxx18E_4.js").then((o) => o.A), 3e4);
+        const e = await V(import("./App-Dc91PYSc.js").then((o) => o.A), 3e4);
         !g && t === f && (i.value = Z(e.default));
       } catch {
         !g && t === f && (d.value = n.value ? "部分功能暂未载入，首页仍可查看。" : "账号连接暂未完成，首页仍可查看，已有数据会保留。");

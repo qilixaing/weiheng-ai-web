@@ -1,9 +1,9 @@
 import { r as E, a as K, b as Dt, w as pe, o as s, d as o, e, F, f as H, n as Zt, g as Se, h as Le, i as L, j as $, k as ze, t as l, l as be, m as le, v as ke, p as P, u as h, q as We, s as Je, x as Ne, y as Qe, z as It, T as qs, A as At, B as Qn, C as Fe, D as gt, E as za, G as La, H as ys, I as Bs, J as qa, K as Ba, L as Dn, M as Va, N as Ja, O as ks } from "./vue-runtime-CH3j657A.js";
-import { v as at, t as Re, F as re, c as en, r as ut, m as Vs, n as Ga, a as Bn, b as Xt, A as Zn, d as Js, e as ot, f as Gs, g as Qt, M as ht, h as es, i as hn, j as ts, _ as G, p as Ha, s as Hs, k as Gt, l as ws, N as Wa, o as Ct, q as tt, L as Ka, u as Ya, w as Pe, C as jn, G as Ws, x as Vn, y as rt, z as Cn, B as Xa, D as Ks, E as Qa, H as Nn, P as Rn, R as Za, I as Tn, J as eo, K as $s, O as Pt, Q as Ys, S as ns, T as ss, U as to, V as no, W as so, X as ao } from "./useThemeTransition-yYeCoE14.js";
-import { a as Ve, t as Xs, b as oo, c as we, s as lo, d as Be, e as io, f as ro, g as uo, h as co, i as vo, j as Bt } from "./main-B296ojj3.js";
-import { i as Ut, l as mo, a as Jn, b as po, c as fo, r as bo } from "./localDatabase-C6Tm8EfS.js";
-import { _ as as, a as go } from "./IntakeAnalysis-htG8xTK3.js";
-import { deleteAccountImage as ho, fetchAccountImage as yo, uploadAccountImage as ko } from "./accountMedia-DuSMdNWN.js";
+import { v as at, t as Re, F as re, c as en, r as ut, m as Vs, n as Ga, a as Bn, b as Xt, A as Zn, d as Js, e as ot, f as Gs, g as Qt, M as ht, h as es, i as hn, j as ts, _ as G, p as Ha, s as Hs, k as Gt, l as ws, N as Wa, o as Ct, q as tt, L as Ka, u as Ya, w as Pe, C as jn, G as Ws, x as Vn, y as rt, z as Cn, B as Xa, D as Ks, E as Qa, H as Nn, P as Rn, R as Za, I as Tn, J as eo, K as $s, O as Pt, Q as Ys, S as ns, T as ss, U as to, V as no, W as so, X as ao } from "./useThemeTransition-D2C-6K9F.js";
+import { a as Ve, t as Xs, b as oo, c as we, s as lo, d as Be, e as io, f as ro, g as uo, h as co, i as vo, j as Bt } from "./main-C6uaCtx1.js";
+import { i as Ut, l as mo, a as Jn, b as po, c as fo, r as bo } from "./localDatabase-BkIXdUtQ.js";
+import { _ as as, a as go } from "./IntakeAnalysis-DC9eYkhn.js";
+import { deleteAccountImage as ho, fetchAccountImage as yo, uploadAccountImage as ko } from "./accountMedia-Cfnldgwh.js";
 function wo(t, a) {
   if (!a || !at(a.date) || a.date > Re() || !["breakfast", "lunch", "dinner", "snack", "unspecified"].includes(a.meal) || !Array.isArray(a.items) || !a.items.length || a.items.length > 12 || !/^[a-f0-9-]{36}$/i.test(a.confirmationId || "")) throw Error("请核对语音记录的日期、餐次和食物。");
   if (t && t.date !== a.date) throw Error("记录日期已变化，请重新确认。");
@@ -8964,7 +8964,7 @@ const nk = ["data-theme"], sk = ["inert"], ak = { class: "vb-breadcrumb" }, ok =
     initialEditor: Boolean
   },
   setup(t) {
-    const a = Ja(() => import("./BackendPage-BBN4bNpt.js")), { state: n, theme: i, nutrition: d, records: r, storageError: u, updateProfile: c, saveRecord: m, addVoiceToDraft: v, clearDraftAfterSave: p, addToDraft: g, addPlanToDraft: C, toggleHabit: f } = _n(), { toggleTheme: y } = to(i), { reports: b, reportStorageError: k, loadReports: w, latestReport: _, isStale: R, generateReport: x } = is();
+    const a = Ja(() => import("./BackendPage-CnnDPb0I.js")), { state: n, theme: i, nutrition: d, records: r, storageError: u, updateProfile: c, saveRecord: m, addVoiceToDraft: v, clearDraftAfterSave: p, addToDraft: g, addPlanToDraft: C, toggleHabit: f } = _n(), { toggleTheme: y } = to(i), { reports: b, reportStorageError: k, loadReports: w, latestReport: _, isStale: R, generateReport: x } = is();
     w();
     const I = t, U = K(() => n.flags.includes("孕期或哺乳期") ? { ...n.profile, physiologicalStage: "special" } : n.profile || {}), j = { overview: "/", dietAssistant: "/chat", diary: "/diary", mealplan: "/plan", assessment: "/analysis", food: "/foods", profile: "/profile", about: "/about", membership: "/membership", backend: "/backend" }, q = E(location.pathname === "/" ? I.initialPage ?? Ze() : Ze()), de = E(I.initialEditor), ce = E(!1), X = E(!1), W = E(null), ne = E(null), fe = E(null), Ae = E(Re()), te = E(!1), Ge = E(null), se = E(null);
     ek(Ge, se, q);
