@@ -32,7 +32,7 @@ onBeforeUnmount(()=>{stop();media?.removeEventListener('change',motion);document
  <section ref="root" class="vb-liquid-carousel" role="region" aria-roledescription="carousel" :aria-label="label" :class="{'is-reduced':reduced}" @mouseenter="enter" @mouseleave="leave" @focusin="focusIn" @focusout="focusOut" @keydown.left.prevent="go(active-1)" @keydown.right.prevent="go(active+1)" @keydown.esc="bubble=null" @click="!$event.target.closest('.lc-metric')&&(bubble=null)" @touchstart.passive="touched" @touchend.passive="swiped">
   <div class="lc-stage" :class="direction<0?'lc-backward':'lc-forward'">
    <article v-for="{item,index} in visible" :key="item.id" class="lc-card" :class="{'is-active':index===active,'is-before':index===(active-1+items.length)%items.length}" :aria-hidden="index===active?'false':'true'" :inert="index!==active" role="group" aria-roledescription="slide" :aria-label="`${index+1} / ${items.length} ${item.name}`">
-    <header class="lc-heading"><span class="lc-icon"><AppIcon :name="item.icon||'leaf'" :size="22" /></span><h3>{{ item.name }}</h3><span v-if="item.rows" class="lc-count">{{ item.count }} 项</span><span v-else class="lc-kicker">{{ item.badge||'每日参考' }}</span></header>
+    <header class="lc-heading"><span class="lc-icon"><AppIcon :name="item.icon||'leaf'" :size="22" /></span><h3>{{ item.name }}</h3><span v-if="item.badge" class="lc-kicker">{{ item.badge }}</span></header>
     <slot :item="item" :index="index">
     <template v-if="!item.rows">
      <div class="lc-macro-body">

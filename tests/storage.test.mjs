@@ -43,13 +43,24 @@ test('failed save retains current photo and confirmed recognition',()=>{
  finally{failWrite=false;}
 });
 
-test('voice write requires confirmation call, is idempotent, and failed storage keeps both record and draft unchanged',()=>{
+test('voice selection only changes the draft and is idempotent across retries',()=>{
  const store=useLocalNutrition(),date='2026-11-29',confirmationId='22222222-2222-4222-8222-222222222222';
  store.saveRecord({date,entries:[{id:'base',foodId:'banana',grams:100}]});const draft=store.ensureDraft(date);draft.entries.push({id:'pending',name:'未保存',grams:20});
  const input={confirmationId,date,meal:'lunch',items:[{name:'鸡腿',grams:100,estimated:true}]};
  assert.equal(store.state.records.find(x=>x.date===date).entries.length,1);
- failWrite=true;assert.equal(store.saveVoiceRecord(input).ok,false);failWrite=false;
+ failWrite=true;assert.equal(store.addVoiceToDraft(input).ok,false);failWrite=false;
  assert.equal(store.state.records.find(x=>x.date===date).entries.length,1);assert.equal(draft.entries.length,2);
- assert.equal(store.saveVoiceRecord(input).ok,true);assert.equal(store.state.records.find(x=>x.date===date).entries.length,2);assert.equal(draft.entries.find(x=>x.id==='pending').name,'未保存');
- assert.equal(store.saveVoiceRecord(input).duplicate,true);assert.equal(store.state.records.find(x=>x.date===date).entries.length,2);
+ assert.equal(store.addVoiceToDraft(input).ok,true);
+ assert.equal(store.addVoiceToDraft(input).duplicate,true);
+ assert.deepEqual(store.state.drafts[date].entries.slice(1).map(x=>x.name),['未保存','鸡腿']);
+ assert.equal(store.state.records.find(x=>x.date===date).entries.length,1);
+});
+
+test('meal defaults follow the diary clock and spoken meals take precedence',async()=>{
+ const {mealForCurrentTime}=await import('../src/lib/foodNutrition.js');
+ const {parseVoiceMeal}=await import('../src/lib/voiceMeal.js');
+ for(const [minute,expected] of [[299,'snack'],[300,'breakfast'],[599,'breakfast'],[600,'lunch'],[840,'lunch'],[841,'snack'],[960,'dinner'],[1260,'dinner'],[1261,'snack']])
+  assert.equal(mealForCurrentTime(new Date(2026,0,1,0,minute)),expected);
+ assert.equal(parseVoiceMeal('晚上加餐吃了一个鸡蛋').meal,'snack');
+ assert.equal(parseVoiceMeal('早餐吃了一个鸡蛋').meal,'breakfast');
 });

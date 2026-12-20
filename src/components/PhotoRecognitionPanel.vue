@@ -132,9 +132,8 @@ function estimateText(item){const values=item.aiEstimate?.values;if(!values)retu
 </script>
 <template>
   <section class="vb-glass vb-photo-card">
-    <div class="vb-aside-heading"><div><h2>这一餐的照片</h2><p>拍照识别这一餐的食物。</p></div><span class="vb-photo-badge"><AppIcon name="camera" :size="16" /></span></div>
-    <p class="vb-photo-disclosure">选择照片后自动识别食物、估算重量，并补估缺失营养。压缩照片会经后端发送给维衡 AI。{{ accountUser ? '最新一张饮食照片与草稿识别结果按账号同步。' : '照片与识别结果保存在当前浏览器。' }}</p>
-    <CreditCostHint kind="photo" /><small class="vb-data-note">一次识别包含食物、重量、营养补估及保存后的首次 AI 营养报告，只计费一次；报告失败可重试，不重复扣分。游客免费次数按当前浏览器累计。</small>
+    <div class="vb-aside-heading"><div><h2>这一餐的照片</h2></div><span class="vb-photo-badge"><AppIcon name="camera" :size="16" /></span></div>
+    <CreditCostHint kind="photo" compact />
     <DiaryPhotoPicker :model-value="photo" @update:model-value="updatePhoto" @selected="selected" />
     <p v-if="localError" class="vb-feature-error" role="alert">{{ localError }}</p>
     <div v-if="recognition?.status==='pending'" class="vb-ai-progress" role="status">
@@ -189,4 +188,8 @@ function estimateText(item){const values=item.aiEstimate?.values;if(!values)retu
 
 <style scoped>
 .vb-recognition-name{display:grid;gap:6px;margin:8px 0;font-size:12px;color:var(--vb-muted)}
+</style>
+
+<style scoped>
+.vb-credit-hint{display:flex;margin:10px 0 14px;font-variant-numeric:tabular-nums}
 </style>

@@ -1,4 +1,5 @@
 <script setup>
+import DecisionTrace from './DecisionTrace.vue';
 import {replan} from "../lib/replan.js";
 import { onBeforeUnmount, computed, ref, reactive, watch } from 'vue';
 import { FOOD_BY_ID } from '../data/catalogue.js';
@@ -56,9 +57,9 @@ async function verify(){
  checking.value=true;
  try{
   const choice=await replan({raw:props.conditions,targets,votes:enabled.value?feedback.value:{},history:history.value,
-   missing:missing.value,signal:job.signal,log:line=>{if(controller===job)trace.value.push(line);}});
+   missing:missing.value,signal:job.signal,log:(resultSummary,detail)=>{if(controller===job)trace.value.push({...detail,resultSummary});}});
   if(controller===job)verified.value=choice;
- }catch(e){if(controller===job)trace.value.push(e.message);}
+ }catch(e){if(controller===job)trace.value.push({label:'规划中止',resultSummary:e.message,failed:true});}
  finally{if(controller===job)checking.value=false;}
 }
 let batch;
@@ -79,7 +80,7 @@ function confirm(choice){
 <section class="meal-search">
  <details class="vb-campus-candidates" :open="conditions.availableFoods.length>0">
   <summary>本地组合比选 · 不消耗积分</summary>
-  <p>在上方添加能买到的食物。按整份组合，每组最多 8 项，先筛回避项、预算与下方数值，再按食物多样性和偏好排序。其他文字目标留给 AI 处理。</p>
+  <p>每组最多 8 项，按预算、忌口和营养条件筛选。</p>
   <button type="button" class="vb-text-button" :disabled="busy" @click="emit('choose')">＋ 添加食物与价格</button>
   <div class="limits" @keydown.enter.prevent>
    <label v-for="[field,label] in [['minEnergy','最低能量 kcal'],['maxEnergy','最高能量 kcal'],['protein','最低蛋白质 g']]" :key="field">{{label}}
@@ -93,11 +94,12 @@ function confirm(choice){
    <p v-if="!missing.length&&!trace.length&&!options.best.length">{{options.stats.over?'符合营养条件的已标价组合最低 '+options.lowest.toFixed(2)+' 元，超过预算。请补充更便宜的备选。':'没有可核实的组合，请补充备选食物或核对目标。'}}</p>
    <details>
     <summary>自动调量、售罄替换与 MCP 复核</summary>
-    <p>勾选临时售罄的食物。整份无解且设有能量上限时，会尝试将单项减至 75% 或 50%，仍按整份计价。仅向本站提交候选目录 ID 和克数，最多依次验证三组，不放宽预算与忌口。</p>
+    <p>勾选售罄项，必要时调整单项份量，仍按整份计价。</p>
     <label v-for="food in conditions.availableFoods" :key="food.foodId" class="row"><input type="checkbox" v-model="missing" :value="food.foodId" />{{food.name}} 已售罄</label>
     <button type="button" class="vb-button vb-button-quiet" :disabled="checking||busy||saving" @click="verify">{{checking?'正在复核…':'重新规划并复核'}}</button>
-    <ol aria-live="polite"><li v-for="(line,n) in trace" :key="n">{{line}}</li></ol>
    </details>
+   <p v-if="trace.length && !checking && !verified" role="alert">{{trace[trace.length-1].resultSummary}}</p>
+   <DecisionTrace v-if="checking || trace.length" title="规划与复核过程" :steps="trace" :busy="checking" :blocked="!checking && !verified" />
    <article v-for="(choice,i) in verified?[verified]:missing.length||trace.length?[]:options.best" :key="i">
     <strong>{{verified?'MCP 已复核':i?'备选 '+i:'首选'}} · {{choice.price===null?'价格待核对':choice.price.toFixed(2)+' 元'}}</strong>
     <p>{{choice.items.map(x=>x.name+' '+x.grams+' g').join('、')}}</p>

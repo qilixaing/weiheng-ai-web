@@ -627,7 +627,7 @@ function recordVoiceDraft():void{
  voiceDraftBefore.value='';voiceDraftAfter.value=draft.value;voiceRecordTranscript.value=draft.value;
  emit('propose-voice-record',{transcript:draft.value,date:date.value,actor:currentActor(),onSaved:voiceRecordSaved,onClose:()=>{voiceRecordTranscript.value='';}});
 }
-function voiceRecordSaved():void{if(draft.value===voiceDraftAfter.value)draft.value=voiceDraftBefore.value;voiceRecordTranscript.value='';voiceState.value.message='语音食物已保存，可在饮食记录中查看。';notice.value='已确认写入饮食日记。';}
+function voiceRecordSaved():void{if(draft.value===voiceDraftAfter.value)draft.value=voiceDraftBefore.value;voiceRecordTranscript.value='';voiceState.value.message='';notice.value='';}
 const voiceState=ref({phase:'idle',interim:'',message:'',error:false});
 const voiceBusy=computed(()=>voiceState.value.phase!=='idle');
 const voiceInput=createSpeechInput({host:window,onState:value=>{voiceState.value=value;},onTranscript:text=>{
@@ -866,7 +866,7 @@ function clearLocalHistory(): void {
             </div>
           </div>
         </div>
-        <p id="vb-voice-help" class="vb-sr-only">停止后上传录音至本站服务器识别，不保存录音；文字核对后可点击“识别食物”，确认后才写入日记。</p>
+        <p id="vb-voice-help" class="vb-sr-only">停止后上传录音至本站服务器识别，不保存录音；文字核对后可点击“识别食物”，加入已选食物后，需在饮食记录中保存。</p>
         <p v-if="voiceState.interim||(voiceState.message&&(voiceState.error||voiceBusy))" class="vb-voice-status" :class="{'is-error':voiceState.error}" :role="voiceState.error?'alert':'status'" aria-live="polite">{{voiceState.interim||voiceState.message}}</p>
         <p v-if="accountUser && chatSyncStatus === 'error'" class="vb-simple-notice" role="alert">聊天同步暂时失败，本机记录已保留，将自动重试。</p>
         <p v-if="storageError || notice" class="vb-simple-notice" :role="storageError ? 'alert' : 'status'">{{ storageError || notice }}</p>
@@ -880,7 +880,7 @@ function clearLocalHistory(): void {
           <details class="vb-simple-privacy">
             <summary><AppIcon name="lock" :size="12" />隐私与使用说明</summary>
             <div class="vb-simple-privacy-panel">
-              <p>语音在停止录音后上传至本站服务器识别，不保存录音。文字核对后可点击“识别食物”，确认后才写入日记。</p>
+              <p>语音在停止录音后上传至本站服务器识别，不保存录音。文字核对后可点击“识别食物”，加入已选食物后，需在饮食记录中保存。</p>
               <p>附件支持 JPG、PNG、WebP、PDF、DOCX 和常见文本文件，每条消息最多 3 个。照片每张最多 8 MB，文件每个最多 10 MB、24,000 字；PDF 最多 40 页，仅提取可读文字，扫描件请改发截图。</p>
               <p>发送前，附件只在当前浏览器读取。点击发送后，压缩照片、提取的文件文字和问题会发送给维衡 AI。登录后，已发送的聊天照片和文字对话按账号同步，聊天文件文字附件留在原浏览器。</p>
               <p>点击发送时，会携带你当前浏览器中最新保存的身体档案（性别、年龄、身高、体重、活动水平），以及所选日期的食物名称、克数、餐次、程序计算的营养汇总与每日目标，供 维衡 AI 回答相关问题。修改档案后，下次提问会使用新数据；未填写的档案不会被猜测或补全。饮食记录中的照片、备注、健康标记和偏好备注不会自动发送。</p>

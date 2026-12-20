@@ -1,5 +1,5 @@
-import { o as D, l as R, M as T, N as F, g as P, u as w, w as Z, k as X, _ as z, X as q, t as O, v as Q, Y as ee, a as U, Z as te, $ as ae, a0 as ne, a1 as le } from "./useThemeTransition-Bwof6bv5.js";
-import { A as se, o as l, d as s, g as S, e, t, u as A, F as C, f as M, n as V, p as N, j as g, a as x, J as ie, l as J, y as ue, i as B, O as oe, G as re, H as W, r as G } from "./vue-runtime-DKvuWrwv.js";
+import { o as D, l as R, M as T, N as F, g as O, u as w, w as Z, k as q, _ as z, Y as J, t as P, v as Q, Z as ee, a as U, $ as te, a0 as ae, a1 as ne, a2 as le } from "./useThemeTransition-yYeCoE14.js";
+import { A as se, o as l, d as s, g as S, e, t, u as A, F as C, f as M, n as V, p as N, j as g, a as x, J as ie, l as K, y as ue, i as B, P as oe, G as re, H as W, r as G } from "./vue-runtime-CH3j657A.js";
 const de = ["aria-label"], ce = {
   class: "vb-intake-chart-axis vb-intake-chart-axis-left",
   "aria-hidden": "true"
@@ -27,7 +27,7 @@ const de = ["aria-label"], ce = {
     estimating: { type: Boolean, default: !1 }
   },
   setup(u) {
-    const y = u, c = x(() => y.summary || P(y.entries)), _ = (r) => {
+    const y = u, c = x(() => y.summary || O(y.entries)), _ = (r) => {
       const i = r?.range ? w(r.range) : r?.value;
       return i == null || !Number.isFinite(Number(i)) ? null : Number(i);
     }, p = (r) => r === null ? "暂无数据" : r.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), v = (r) => {
@@ -138,10 +138,10 @@ const de = ["aria-label"], ce = {
 }), Me = {
   class: "vb-daily-chart",
   "aria-labelledby": "vb-daily-chart-title"
-}, De = { class: "vb-daily-chart__heading" }, Ee = { class: "vb-daily-chart__summary" }, Se = { key: 0 }, Re = { class: "vb-daily-chart__select" }, Be = ["value"], Ve = ["value"], je = ["aria-label"], Fe = ["aria-label"], Te = { class: "vb-daily-chart__date" }, ze = ["datetime"], Oe = {
+}, De = { class: "vb-daily-chart__heading" }, Ee = { class: "vb-daily-chart__summary" }, Se = { key: 0 }, Re = { class: "vb-daily-chart__select" }, Be = ["value"], Ve = ["value"], je = ["aria-label"], Fe = ["aria-label"], Te = { class: "vb-daily-chart__date" }, ze = ["datetime"], Pe = {
   class: "vb-daily-chart__track",
   "aria-hidden": "true"
-}, Le = { class: "vb-daily-chart__value" }, Pe = { key: 0 }, we = {
+}, Le = { class: "vb-daily-chart__value" }, Oe = { key: 0 }, we = {
   key: 1,
   class: "vb-daily-chart__empty"
 }, Ue = {
@@ -219,7 +219,7 @@ const de = ["aria-label"], ce = {
             }, t(d.date.slice(5)), 9, ze),
             e("small", null, t(d.status), 1)
           ]),
-          e("div", Oe, [
+          e("div", Pe, [
             d.value !== null ? (l(), s("span", {
               key: 0,
               class: S(["vb-daily-chart__bar", `is-${d.kind}`]),
@@ -228,14 +228,14 @@ const de = ["aria-label"], ce = {
           ]),
           e("strong", Le, [
             N(t(d.label), 1),
-            d.value !== null ? (l(), s("small", Pe, t(p.value.unit), 1)) : g("", !0)
+            d.value !== null ? (l(), s("small", Oe, t(p.value.unit), 1)) : g("", !0)
           ])
         ], 8, Fe))), 128))
       ], 8, je)) : (l(), s("p", we, "这 7 天没有可展示的 " + t(p.value.name) + "数值；未记录或未知的数据不会按 0 绘制。", 1)),
       m[4] || (m[4] = ie('<div class="vb-daily-chart__legend" aria-label="图表数据标记" data-v-f73036ef><span data-v-f73036ef><i class="is-known" data-v-f73036ef></i>数据库完整</span><span data-v-f73036ef><i class="is-estimated" data-v-f73036ef></i>含 AI 估算</span><span data-v-f73036ef><i class="is-partial" data-v-f73036ef></i>已知小计</span></div><p class="vb-daily-chart__note" data-v-f73036ef>柱形长度按近 7 天的最高值显示，缺少数据的日期留空。</p>', 2))
     ]));
   }
-}, We = /* @__PURE__ */ Z(Ue, [["__scopeId", "data-v-f73036ef"]]), K = (u) => typeof u == "number" && Number.isFinite(u) && u >= 0, H = (u) => u?.range ? w(u.range) : K(u?.value) ? u.value : null, L = (u, y) => u === null ? "暂无数据" : `${D(u)} ${y}`;
+}, We = /* @__PURE__ */ Z(Ue, [["__scopeId", "data-v-f73036ef"]]), X = (u) => typeof u == "number" && Number.isFinite(u) && u >= 0, H = (u) => u?.range ? w(u.range) : X(u?.value) ? u.value : null, L = (u, y) => u === null ? "暂无数据" : `${D(u)} ${y}`;
 function Ge(u, y) {
   const c = y === "维生素" ? [
     { id: "b-vitamins", name: "B 族维生素", ids: ["b1", "b2", "b6", "b12", "folate"] },
@@ -250,22 +250,22 @@ function Ge(u, y) {
   return v.length && p.push({ id: "remaining", name: "其他" + y, items: v, collapsible: !0 }), p;
 }
 function He(u, y = []) {
-  const c = X.flatMap(([_, p]) => {
+  const c = q.flatMap(([_, p]) => {
     const v = y.filter((o) => (o.meal || "unspecified") === _);
-    return v.length ? [{ name: p, totals: P(v).totals }] : [];
+    return v.length ? [{ name: p, totals: O(v).totals }] : [];
   });
   return u.map((_) => {
-    const p = H(_), v = _.reference, o = K(v?.value) && v.value > 0 && v.unit === _.unit && _.id !== "vitaminE" && !v.kind?.startsWith("年龄组"), n = p !== null && o && typeof _.ratio == "number" && Number.isFinite(_.ratio) ? "compare" : p === null && o ? "reference" : "meals", m = n === "meals" ? c.map((I) => ({ label: I.name, value: H(I.totals[_.id]), unit: _.unit, kind: I.totals[_.id]?.range ? "estimate" : "intake" })) : [{ label: _.range ? "已记录（含 AI 估算）" : "已记录摄入", value: p, unit: _.unit, kind: _.range ? "estimate" : "intake" }, { label: `每日参考 · ${v.kind}`, value: v.value, unit: v.unit, kind: "reference" }], d = Math.max(0, ...m.filter((I) => I.value !== null).map((I) => I.value)), h = m.map((I) => ({ ...I, text: L(I.value, I.unit), width: I.value === null ? null : d > 0 ? I.value / d * 100 : 0 })), r = n === "compare" ? "同一指标、同一单位对照；参考量不代表达标线或健康评分。" : n === "reference" ? "当前仅有每日参考量；尚无摄入数值，不按 0 计算。" : v && !o ? "单位或参考口径不同，按餐次展示已记录摄入，不计算参考占比。" : "按餐次展示已有数值；不据此判断全天是否充足。", i = p === null ? "暂无数据" : _.range ? "含 AI 估算" : _.complete ? "已记录合计" : "已知小计", a = n === "meals" ? [
+    const p = H(_), v = _.reference, o = X(v?.value) && v.value > 0 && v.unit === _.unit && _.id !== "vitaminE" && !v.kind?.startsWith("年龄组"), n = p !== null && o && typeof _.ratio == "number" && Number.isFinite(_.ratio) ? "compare" : p === null && o ? "reference" : "meals", m = n === "meals" ? c.map((I) => ({ label: I.name, value: H(I.totals[_.id]), unit: _.unit, kind: I.totals[_.id]?.range ? "estimate" : "intake" })) : [{ label: _.range ? "已记录（含 AI 估算）" : "已记录摄入", value: p, unit: _.unit, kind: _.range ? "estimate" : "intake" }, { label: `每日参考 · ${v.kind}`, value: v.value, unit: v.unit, kind: "reference" }], d = Math.max(0, ...m.filter((I) => I.value !== null).map((I) => I.value)), h = m.map((I) => ({ ...I, text: L(I.value, I.unit), width: I.value === null ? null : d > 0 ? I.value / d * 100 : 0 })), r = n === "compare" ? "同一指标、同一单位对照；参考量不代表达标线或健康评分。" : n === "reference" ? "当前仅有每日参考量；尚无摄入数值，不按 0 计算。" : v && !o ? "单位或参考口径不同，按餐次展示已记录摄入，不计算参考占比。" : "按餐次展示已有数值；不据此判断全天是否充足。", i = p === null ? "暂无数据" : _.range ? "含 AI 估算" : _.complete ? "已记录合计" : "已知小计", a = n === "meals" ? [
       { label: _.range ? "摄入（含 AI 估算）" : "已记录摄入", value: p, text: R(_) + (p === null ? "" : " " + _.unit), width: null, kind: _.range ? "estimate" : "intake" },
       { label: "每日参考", value: v?.value ?? null, text: v ? L(v.value, v.unit) : "暂无适用参考", width: null, kind: "reference" }
     ] : h;
     return { ..._, value: p, mode: n, status: i, note: r, comparisonBars: a, comparisonNote: n === "meals" ? v && !o ? "口径不同，不作长度对比。" : v ? "数据不完整，不计算参考占比。" : "暂无可比参考，仅展示已记录数值。" : "", bars: h, maximum: d, valueText: R(_), accessible: [`${_.name}：${L(p, _.unit)}${p === null ? "" : "，" + i}`, h.length ? h.map((I) => `${I.label} ${I.text}`).join("；") : null, r].filter(Boolean).join("。") };
   });
 }
-const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
+const qe = ["aria-label"], Je = { class: "vb-nutrient-groups" }, Ke = {
   key: 0,
   class: "vb-nutrient-group__summary"
-}, Ke = { class: "vb-nutrient-group__heading" }, Ye = { class: "vb-nutrient-group__action" }, Ze = { class: "vb-nutrient-group__preview" }, Qe = ["data-comparison"], et = { class: "vb-nutrient-comparison__heading" }, tt = { key: 0 }, at = ["title"], nt = { class: "vb-nutrient-comparison__label" }, lt = { key: 1 }, st = { class: "vb-nutrient-comparison__value" }, it = {
+}, Xe = { class: "vb-nutrient-group__heading" }, Ye = { class: "vb-nutrient-group__action" }, Ze = { class: "vb-nutrient-group__preview" }, Qe = ["data-comparison"], et = { class: "vb-nutrient-comparison__heading" }, tt = { key: 0 }, at = ["title"], nt = { class: "vb-nutrient-comparison__label" }, lt = { key: 1 }, st = { class: "vb-nutrient-comparison__value" }, it = {
   key: 0,
   class: "vb-nutrient-comparison__note"
 }, ut = { class: "vb-nutrient-charts__grid" }, ot = ["data-nutrient"], rt = { class: "vb-nutrient-chart-card__heading" }, dt = { class: "vb-icon-badge" }, ct = {
@@ -306,15 +306,15 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
           N("含 AI 估算")
         ])
       ], -1)),
-      e("div", qe, [
-        (l(!0), s(C, null, M(_.value, ($) => (l(), J(oe($.collapsible ? "details" : "div"), {
+      e("div", Je, [
+        (l(!0), s(C, null, M(_.value, ($) => (l(), K(oe($.collapsible ? "details" : "div"), {
           key: u.section + "-" + $.id,
           class: S({ "vb-glass vb-nutrient-group": $.collapsible }),
           "data-nutrient-group": $.id
         }, {
           default: ue(() => [
-            $.collapsible ? (l(), s("summary", Je, [
-              e("span", Ke, [
+            $.collapsible ? (l(), s("summary", Ke, [
+              e("span", Xe, [
                 e("strong", null, t($.name), 1),
                 e("span", null, t($.items.length) + " 项 · 已有数值 " + t($.items.filter((n) => n.value !== null).length) + " 项", 1),
                 e("span", Ye, [
@@ -421,7 +421,7 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
                 e("details", ht, [
                   o[4] || (o[4] = e("summary", null, "查看数值与依据", -1)),
                   e("p", null, t(n.known) + " 项数据库值，" + t(n.estimatedCount || 0) + " 项 AI 估算。", 1),
-                  e("p", null, t(A(q)(n)), 1),
+                  e("p", null, t(A(J)(n)), 1),
                   n.missing?.length ? (l(), s("p", kt, "未提供该指标的食物：" + t(n.missing.join("、")), 1)) : g("", !0),
                   n.reference ? (l(), s("p", $t, t(n.reference.source || n.reference.note || n.reference.kind) + "；" + t(n.reference.kind) + " · " + t(A(D)(n.reference.value)) + " " + t(n.reference.unit), 1)) : g("", !0)
                 ])
@@ -431,7 +431,7 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
           _: 2
         }, 1032, ["class", "data-nutrient-group"]))), 128))
       ])
-    ], 8, Xe));
+    ], 8, qe));
   }
 }, At = { class: "vb-glass vb-intake-analysis" }, It = { class: "vb-section-heading" }, Nt = { class: "vb-date-input" }, Ct = ["value", "max"], Mt = { class: "vb-data-note" }, Dt = {
   key: 0,
@@ -441,13 +441,13 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
 }, Et = {
   class: "vb-analysis-tabs",
   "aria-label": "营养指标分组"
-}, St = ["aria-pressed", "onClick"], Rt = { class: "vb-nutrient-full-table" }, Bt = { class: "vb-analysis-table-wrap" }, Vt = { class: "vb-analysis-table" }, jt = { key: 0 }, Ft = { key: 0 }, Tt = { key: 0 }, zt = { key: 1 }, Ot = {
+}, St = ["aria-pressed", "onClick"], Rt = { class: "vb-nutrient-full-table" }, Bt = { class: "vb-analysis-table-wrap" }, Vt = { class: "vb-analysis-table" }, jt = { key: 0 }, Ft = { key: 0 }, Tt = { key: 0 }, zt = { key: 1 }, Pt = {
   key: 2,
   class: "vb-data-note"
 }, Lt = {
   __name: "IntakeAnalysis",
   props: /* @__PURE__ */ W({ records: { type: Array, default: () => [] }, reports: { type: Array, default: () => [] }, profile: Object, compact: Boolean }, {
-    date: { type: String, default: O },
+    date: { type: String, default: P },
     dateModifiers: {}
   }),
   emits: /* @__PURE__ */ W(["navigate"], ["update:date"]),
@@ -455,9 +455,9 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
     const y = u, c = x(() => le(y.profile)), _ = x(() => c.value === ee), p = re(u, "date"), v = G("主要营养"), o = G("energy");
     function $(k) {
       const f = k.target;
-      Q(f.value) && f.value <= O() ? p.value = f.value : f.value = p.value;
+      Q(f.value) && f.value <= P() ? p.value = f.value : f.value = p.value;
     }
-    const n = x(() => y.records.find((k) => k.date === p.value)), m = x(() => n.value ? y.reports.find((k) => k.date === p.value && k.status === "complete" && k.recordVersion === U(n.value)) : null), d = x(() => n.value && y.reports.some((k) => k.date === p.value && k.status === "pending" && k.recordVersion === U(n.value))), h = x(() => te(n.value, y.reports)), r = x(() => P(h.value)), i = x(() => [...new Set(h.value.map((k) => k.meal))].map((k) => X.find((f) => f[0] === k)?.[1]).join("、")), a = x(() => ae(h.value, c.value).filter((k) => k.section === v.value)), E = x(() => ne(y.records, p.value, 7, y.reports)), I = x(() => E.value.filter((k) => k.recorded)), j = x(() => I.value.filter((k) => k.totals[o.value].complete && !k.totals[o.value].range)), Y = x(() => j.value.length ? j.value.reduce((k, f) => k + f.totals[o.value].value, 0) / j.value.length : null);
+    const n = x(() => y.records.find((k) => k.date === p.value)), m = x(() => n.value ? y.reports.find((k) => k.date === p.value && k.status === "complete" && k.recordVersion === U(n.value)) : null), d = x(() => n.value && y.reports.some((k) => k.date === p.value && k.status === "pending" && k.recordVersion === U(n.value))), h = x(() => te(n.value, y.reports)), r = x(() => O(h.value)), i = x(() => [...new Set(h.value.map((k) => k.meal))].map((k) => q.find((f) => f[0] === k)?.[1]).join("、")), a = x(() => ae(h.value, c.value).filter((k) => k.section === v.value)), E = x(() => ne(y.records, p.value, 7, y.reports)), I = x(() => E.value.filter((k) => k.recorded)), j = x(() => I.value.filter((k) => k.totals[o.value].complete && !k.totals[o.value].range)), Y = x(() => j.value.length ? j.value.reduce((k, f) => k + f.totals[o.value].value, 0) / j.value.length : null);
     return (k, f) => (l(), s("section", At, [
       e("div", It, [
         e("div", null, [
@@ -470,13 +470,13 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
             value: p.value,
             onChange: $,
             type: "date",
-            max: A(O)(),
+            max: A(P)(),
             "aria-label": "营养摄入日期"
           }, null, 40, Ct)
         ])
       ]),
       e("p", Mt, t(h.value.length ? `${h.value.length}项食物 · ${i.value} · ${r.value.knownEnergyCount}/${h.value.length}项有热量数据${m.value ? "（已合并AI估算）" : ""}` : "当天还没有饮食记录。"), 1),
-      h.value.length && u.compact ? (l(), J(Ce, {
+      h.value.length && u.compact ? (l(), K(Ce, {
         key: 0,
         entries: h.value,
         estimating: d.value,
@@ -497,7 +497,7 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
             key: b,
             class: "vb-button vb-button-quiet",
             "aria-pressed": v.value === b,
-            onClick: (Pt) => v.value = b
+            onClick: (Ot) => v.value = b
           }, t(b), 9, St)), 64))
         ]),
         B(xt, {
@@ -535,7 +535,7 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
                     e("details", null, [
                       f[5] || (f[5] = e("summary", null, "查看依据", -1)),
                       e("p", null, t(b.known) + "项数据库值，" + t(b.estimatedCount || 0) + "项AI估算。", 1),
-                      e("p", null, t(A(q)(b)), 1),
+                      e("p", null, t(A(J)(b)), 1),
                       b.missing.length ? (l(), s("p", Tt, "缺失：" + t(b.missing.join("、")), 1)) : g("", !0),
                       b.reference ? (l(), s("p", zt, t(b.reference.source || b.reference.note || b.reference.kind) + "；" + t(b.reference.kind), 1)) : g("", !0)
                     ])
@@ -571,7 +571,7 @@ const Xe = ["aria-label"], qe = { class: "vb-nutrient-groups" }, Je = {
           "onUpdate:metric": f[1] || (f[1] = (b) => o.value = b)
         }, null, 8, ["trend", "metric", "end-date", "days", "complete-days", "mean"])
       ], 64)),
-      u.compact ? g("", !0) : (l(), s("p", Ot, "仅分析已记录食物，不作营养缺乏诊断。"))
+      u.compact ? g("", !0) : (l(), s("p", Pt, "仅分析已记录食物，不作营养缺乏诊断。"))
     ]));
   }
 }, Wt = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({

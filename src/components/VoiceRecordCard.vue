@@ -3,7 +3,7 @@ import {ref,computed,onBeforeUnmount} from 'vue';
 import ModalShell from './ModalShell.vue';
 import AppIcon from './AppIcon.vue';
 import {parseVoiceMeal} from '../lib/voiceMeal.js';
-import {MEALS,todayDate,validDate} from '../lib/foodNutrition.js';
+import {MEALS,mealForCurrentTime,todayDate,validDate} from '../lib/foodNutrition.js';
 import {ensureFoodDetails} from '../data/catalogue.js';
 import {voiceFoodOptions} from '../lib/voiceFoodMatch.js';
 import {currentActor} from '../lib/storageScope.js';
@@ -12,7 +12,7 @@ const emit=defineEmits(['close','confirm','saved']);
 const text=ref(props.transcript||''),parsedText=ref(''),day=ref(props.date||todayDate()),meal=ref('unspecified'),items=ref([]),warning=ref(''),error=ref(''),busy=ref(false);
 const actor=currentActor(),confirmationId=crypto.randomUUID();
 let disposed=false;onBeforeUnmount(()=>{disposed=true;});
-function parse(){const result=parseVoiceMeal(text.value);items.value=result.items;meal.value=result.meal;warning.value=result.warning;parsedText.value=text.value;error.value='';}
+function parse(){const result=parseVoiceMeal(text.value);items.value=result.items;meal.value=result.meal==='unspecified'?mealForCurrentTime():result.meal;warning.value=result.warning;parsedText.value=text.value;error.value='';}
 parse();
 const transcriptChanged=computed(()=>text.value!==parsedText.value);
 const ready=computed(()=>!transcriptChanged.value&&validDate(day.value)&&day.value<=todayDate()&&items.value.length>0&&items.value.every(item=>item.name.trim()&&Number(item.grams)>=0.1&&Number(item.grams)<=5000));
@@ -25,14 +25,14 @@ async function confirm(){
   if(disposed)return;
   if(currentActor()!==actor)throw Error('账号已切换，请重新确认语音记录。');
   emit('confirm',{confirmationId,actor,date:day.value,meal:meal.value,items:selected,onResult:result=>{
-   busy.value=false;if(result.ok)emit('saved');else error.value=result.error||'保存未完成，请保留此卡后重试。';
+   busy.value=false;if(result.ok)emit('saved');else error.value=result.error||'添加未完成，请保留此卡后重试。';
   }});
  }catch(e){busy.value=false;error.value=e.message||'未能读取食物详情，请重试。';}
 }
 </script>
 <template>
- <ModalShell title="语音待确认记录" wide @close="$emit('close')">
-  <p class="vb-voice-card-intro">确认后写入日记。按个或碗填写时，可调整换算后的重量。未匹配食物时，营养成分显示为未知。</p>
+ <ModalShell title="识别食物" wide @close="$emit('close')">
+  <p class="vb-voice-card-intro">加入已选食物后，可在饮食记录中调整并保存。</p>
   <label class="vb-voice-transcript">识别原文<textarea v-model="text" maxlength="1200" rows="2" :disabled="busy" aria-label="修正语音识别原文" /></label>
   <button type="button" class="vb-text-button" :disabled="busy" @click="parse">按修正文字重新解析</button>
   <p v-if="transcriptChanged" role="status">识别原文已修改，请先重新解析后确认，避免写入旧候选。</p>
@@ -48,7 +48,7 @@ async function confirm(){
   </div>
   <button type="button" class="vb-text-button" :disabled="busy||items.length>=12" @click="items.push({name:'',foodId:'',grams:null,estimated:true,basis:'手动补充，请核对可食部克数。'})">＋ 补充食物</button>
   <p v-if="error" class="vb-feature-error" role="alert">{{error}}</p>
-  <div class="vb-voice-card-actions"><button type="button" class="vb-button vb-button-quiet" :disabled="busy" @click="$emit('close')">仅保留文字</button><button type="button" class="vb-button vb-button-primary" :disabled="busy||!ready" @click="confirm">{{busy?'正在保存…':'确认写入日记'}}</button></div>
+  <div class="vb-voice-card-actions"><button type="button" class="vb-button vb-button-quiet" :disabled="busy" @click="$emit('close')">仅保留文字</button><button type="button" class="vb-button vb-button-primary" :disabled="busy||!ready" @click="confirm">{{busy?'正在添加…':'加入已选食物'}}</button></div>
  </ModalShell>
 </template>
 <style scoped>

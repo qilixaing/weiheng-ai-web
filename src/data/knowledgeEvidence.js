@@ -4,12 +4,22 @@ import { DIET_PRINCIPLES, REFERENCE_TERMS } from './referenceRegistry.js';
 // This is a local index of source scope and limitations, not a copy of the books.
 const row = (id, referenceId, title, terms, summary, scope) => ({ id, referenceId, title, terms, summary, scope });
 
+const practice = [
+ '可从谷薯、蔬果、鱼禽蛋肉、奶和豆类中选择不同种类搭配。',
+ '结合日常活动安排进食，避免过度节食。',
+ '主食可在谷物、杂豆和薯类之间搭配，不默认相同重量热量相同。',
+ '一般膳食指南按周给出蛋类 300～350 克，蛋的大小不同，不能直接换成固定个数。',
+ '尽量少选高盐食品。一般成年人每日食盐不超过 5 克，食盐和钠的克数不可混用。',
+ '保持规律进餐，避免暴饮暴食。此条没有给出个人加餐量。',
+];
+
 export const KNOWLEDGE_EVIDENCE = [
+ row('calcium-foods','nih-calcium','非乳类钙来源',['乳糖不耐受','食物补钙','含钙食物','钙的食物来源','高钙食物'],'不喝奶时，钙来源可包括强化钙的豆饮、部分豆腐和西兰花。强化情况需查看产品标签，并避开个人过敏食物。','食物选择，不推算具体含量或补充剂用量'),
  row('diet-principles','guidelines-2022','平衡膳食八准则',['膳食指南','膳食搭配','营养搭配','合理搭配','均衡饮食','健康饮食','下一餐','一周食谱'],`公开八条膳食准则的本地整理：${DIET_PRINCIPLES.join('；')}。这些是一般搭配原则，不是个体治疗处方。`,'一般膳食搭配'),
  ...DIET_PRINCIPLES.map((principle, index) => row(`diet-rule-${index + 1}`,'guidelines-2022',`膳食准则 ${index + 1}`,[
   ['食物多样','合理搭配','饮食多样'],['吃动平衡','健康体重','活动饮食'],['蔬果','奶类','全谷','大豆'],['鱼禽蛋','瘦肉','蛋白质食物'],
   ['盐油糖','控盐','控油','饮酒'],['规律进餐','足量饮水','按时吃饭'],['食品标签','会烹会选','看配料'],['分餐','减少浪费','餐食浪费'],
- ][index],`公开膳食准则第 ${index + 1} 条：${principle}。本地整理，不是个体治疗处方。`,'一般膳食搭配')),
+ ][index],`公开膳食准则第 ${index + 1} 条：${principle}。${practice[index] || "一般膳食原则。"}`,'一般膳食搭配')),
  row('diet-public-scope','guidelines-2022','公开指南范围',['膳食指南版本','2022指南','指南全文'],'本地接入的是中国居民膳食指南 2022 版公开的八条准则摘要，未接入整本书或受限图示。','资料范围'),
  row('diet-populations','guidelines-2022','不同人群的指南',['不同人群膳食','儿童膳食指南','老年人膳食指南'],'具体人群需使用相应指南；八条公开准则仅作为一般搭配参考。','人群适用边界'),
  row('diet-not-treatment','guidelines-2022','搭配不是治疗处方',['治疗饮食','医疗膳食','饮食治病'],'公开膳食准则是一般搭配原则，不能当成个体治疗处方。','健康边界'),

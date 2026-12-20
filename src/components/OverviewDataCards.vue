@@ -10,8 +10,8 @@ const props=defineProps({profile:Object,records:{type:Array,default:()=>[]},repo
 defineEmits(['navigate']);
 const date=defineModel('date',{type:String,default:todayDate});
 const model=computed(()=>overviewDashboard(props.profile,props.records,props.reports,date.value));
-const leftSlides=computed(()=>[{id:'energy',name:model.value.preview?'每日能量参考':'已记录能量',icon:'flame',badge:model.value.preview?'参考预览':'真实记录'},{id:'macros',name:model.value.preview?'每日搭配参考':'营养摄入对照',icon:'bowl',badge:model.value.preview?'参考预览':'真实记录'}]);
-const rightSlides=computed(()=>[{id:'body',name:'基础代谢与每日需求',icon:'activity',badge:'档案估算'},{id:'mix',name:'能量如何分配',icon:'leaf',badge:'配比参考'},{id:'trend',name:'近 7 日摄入变化',icon:'chart',badge:trendDemo.value?'模拟数据':'真实记录'}]);
+const leftSlides=computed(()=>[{id:'energy',name:model.value.preview?'每日能量参考':'已记录能量',icon:'flame',badge:model.value.preview?'参考预览':''},{id:'macros',name:model.value.preview?'每日搭配参考':'营养摄入对照',icon:'bowl',badge:model.value.preview?'参考预览':''}]);
+const rightSlides=computed(()=>[{id:'body',name:'基础代谢与每日需求',icon:'activity'},{id:'mix',name:'能量如何分配',icon:'leaf'},{id:'trend',name:'近 7 日摄入变化',icon:'chart',badge:trendDemo.value?'模拟数据':''}]);
 const number=n=>n==null?'待匹配':typeof n==='number'?formatNutrient(n):n;
 const fraction=(n,total)=>typeof n==='number'&&Number.isFinite(n)&&typeof total==='number'&&total>0?Math.max(0,Math.min(100,n/total*100)):0;
 const colors=['var(--vb-chart-protein,#478c71)','var(--vb-chart-fat,#aaa17d)','var(--vb-chart-carbs,#859eae)'];
@@ -42,7 +42,7 @@ function changeDate(event){if(validDate(event.target.value)&&event.target.value<
 </script>
 <template>
  <section class="vb-overview-data-pair" aria-label="营养摄入与能量参考动态图表">
-  <div class="od-panel"><div class="od-panel-heading"><div><p>当日饮食</p><h2>营养摄入</h2></div><label class="od-date">日期<input type="date" :value="date" :max="todayDate()" aria-label="轮换图表日期" @change="changeDate" /></label></div>
+  <div class="od-panel"><div class="od-panel-heading"><div><h2>营养摄入</h2></div><label class="od-date">日期<input type="date" :value="date" :max="todayDate()" aria-label="轮换图表日期" @change="changeDate" /></label></div>
    <MacroCarousel :items="leftSlides" label="营养摄入动态图表"><template #default="{item}">
     <p class="od-status">{{ model.status }}</p>
     <template v-if="item.id==='energy'"><DataHint class="od-ring-layout" :text="energyHint" aria-label="能量与三大营养素数值"><div class="od-ring" :style="{'--od-ring':ring}" role="img" :aria-label="`${item.name} ${number(model.energy)} 千卡，${model.status}`"><div><strong class="lc-breathe"><MotionNumber :value="model.energy" /></strong><span>kcal / {{ model.preview?'每日参考':'已记录' }}</span></div></div><dl class="od-ring-legend"><div v-for="(m,i) in model.macros" :key="m.id"><dt><i :style="{background:colors[i]}" />{{ m.name }}</dt><dd>{{ number(m.value) }} <small>g</small></dd></div></dl></DataHint></template>
@@ -50,7 +50,7 @@ function changeDate(event){if(validDate(event.target.value)&&event.target.value<
    </template></MacroCarousel>
    <button type="button" class="od-link" @click="$emit('navigate','diary')">{{ model.preview?'记下第一餐，切换真实摄入':'继续记录这一餐' }}<AppIcon name="arrow" :size="16" /></button>
   </div>
-  <div class="od-panel"><div class="od-panel-heading"><div><p>每日需求</p><h2>能量参考</h2></div><span class="od-context">{{ model.displayProfile.height }} cm · {{ model.displayProfile.weight }} kg</span></div>
+  <div class="od-panel"><div class="od-panel-heading"><div><h2>能量参考</h2></div><span class="od-context">{{ model.displayProfile.height }} cm · {{ model.displayProfile.weight }} kg</span></div>
    <MacroCarousel :items="rightSlides" label="能量参考动态图表"><template #default="{item}">
     <template v-if="item.id==='body'"><p class="od-status">{{ model.nutrition?.activity?.label||'待匹配活动水平' }} · {{ model.nutrition?.bmrLabel||'适用档案参考' }}</p><div class="od-body-chart" role="img" :aria-label="bodyRows.map(row=>`${row.name} ${number(row.value)} 千卡`).join('；')"><DataHint v-for="(row,index) in bodyRows" :key="row.name" class="od-column" :align="index?'end':'start'" :text="`${row.name}：${number(row.value)} kcal / 天\n${row.kind}\n来源：${model.nutrition?.bmrLabel||'适用档案参考'} · ${model.nutrition?.activity?.label||'待匹配'}`"><strong class="lc-breathe"><MotionNumber :value="row.value" /> <small>kcal</small></strong><span class="od-column-track"><i :style="{height:fraction(row.value,model.nutrition?.tdee)+'%',background:row.color}" /></span><b>{{ row.name }}</b><small>{{ row.kind }}</small></DataHint></div></template>
     <template v-else-if="item.id==='mix'"><p class="od-status">{{ number(model.nutrition?.tdee) }} kcal / 天 · 每日能量分配</p><div class="od-horizontal-chart" role="img" aria-label="每日参考能量的三大营养素分配"><DataHint v-for="(m,i) in model.macros" :key="m.id" class="od-bar-row" :text="macroHint(m,true)"><div><span>{{ m.name }}</span><strong>{{ m.percent==null?'—':m.percent+'%' }}</strong></div><span class="od-track"><i :style="{background:colors[i],width:(Number(m.percent)||0)+'%'}" /></span><small>{{ number(m.target) }} g / 天</small></DataHint></div></template>

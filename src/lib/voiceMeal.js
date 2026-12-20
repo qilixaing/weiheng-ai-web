@@ -15,7 +15,7 @@ export function spokenNumber(text){
  for(const char of text){if(char in digits)current=digits[char];else if({十:10,百:100,千:1000}[char]){total+=(current||1)*{十:10,百:100,千:1000}[char];current=0;}else return NaN;}
  return total+current;
 }
-function foodText(value){return value.replace(/^(?:帮我记录|记录一下|记录|我|今天|昨天|早上|中午|晚上|早餐|早饭|午餐|午饭|晚餐|晚饭|加餐|吃了|吃过|吃|喝了|喝|还有|再加|加了|了|和|的|是|I\s+ate|I\s+had|of)\s*/gi,'').trim().replace(/[。.!！?？]+$/,'').trim();}
+function foodText(value){return value.replace(/^(?:帮我记录|记录一下|记录|我|今天|昨天|早上|中午|晚上|早餐|早饭|午餐|午饭|晚餐|晚饭|加餐|夜宵|宵夜|吃了|吃过|吃|喝了|喝|还有|再加|加了|了|和|的|是|I\s+ate|I\s+had|of)\s*/gi,'').trim().replace(/[。.!！?？]+$/,'').trim();}
 const greetingWords='hello|hi|hey|你好|您好|哈喽|哈啰|哈罗|嗨|嘿|大家好|早上好|晚上好|谢谢|thank\\s+you|thanks';
 const greetingPrefix=new RegExp('^(?:(?:'+greetingWords+')(?=$|[\\s,，、。.!！:：;；]|'+greetingWords+'|我|今天|记录|帮我|吃|喝)[\\s,，、。.!！:：;；]*)+','i');
 function stripGreeting(value){
@@ -38,7 +38,7 @@ function portion(name,number,unit){
 }
 export function parseVoiceMeal(value){
  const text=String(value||'').trim().slice(0,1200),items=[],warnings=[];
- const meal=/早餐|早饭|早上/.test(text)?'breakfast':/午饭|午餐|中午/.test(text)?'lunch':/晚饭|晚餐|晚上/.test(text)?'dinner':'unspecified';
+ const meal=/加餐|夜宵|宵夜/.test(text)?'snack':/早餐|早饭|早上/.test(text)?'breakfast':/午饭|午餐|中午/.test(text)?'lunch':/晚饭|晚餐|晚上/.test(text)?'dinner':'unspecified';
  if(/[?？]|多少|怎么|如何|够不够|(?:不要|别|不)记录|删除|修改|改成|明天|计划|安排|准备|\b(?:what|how|tomorrow)\b/i.test(text))return{items:[],meal,warning:''};
  if(/昨天|前天/.test(text))warnings.push('原文提到过去日期，请核对卡片日期。');
  // English count expressions are made explicit without changing the named food.

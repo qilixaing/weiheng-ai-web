@@ -299,3 +299,41 @@
  .vb-app.vb-app.vb-app :is(.vb-feature-dialog,.vb-simple-options-panel,.vb-simple-quick-panel,.vb-recent-menu,.vb-history-panel,.vb-intake-analysis .vb-nutrient-chart-card){background:var(--vb-liquid-fallback)!important}
  .vb-app.vb-app.vb-app nav.vb-mobile-tabs.vb-refracting{background:var(--vb-navigation-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* Inline links and disclosures share a flat treatment under the glass cards. */
+.vb-app.vb-app :is(
+ .vb-overview-reference-pair .vb-carousel-tables > summary,
+ .vb-overview-reference-pair .vb-reference-toggle,
+ .vb-overview-data-details > summary,
+ .vb-record-prompt > .vb-text-button,
+ .vb-account-dialog .vb-account-policy-toggle,
+ .vb-account-dialog form + .vb-text-button
+){
+ background:none !important;
+ box-shadow:none !important;
+ border:0;
+ border-radius:0;
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+ color:var(--vb-accent);
+ text-underline-offset:3px;
+}
+.vb-app.vb-app :is(.vb-overview-reference-pair .vb-carousel-tables > summary,
+ .vb-overview-reference-pair .vb-reference-toggle,.vb-overview-data-details > summary){
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ width:100%;
+ min-height:44px;
+ padding:0 4px;
+ gap:6px;
+ font:inherit;
+ font-size:13px;
+ font-weight:550;
+ text-decoration:none;
+ list-style:none;
+}
+.vb-app .vb-overview-reference-pair .vb-carousel-tables > summary::before{margin:0}
+.vb-app.vb-app :is(.vb-overview-reference-pair summary,.vb-reference-toggle,
+ .vb-overview-data-details > summary,.vb-record-prompt > .vb-text-button,
+ .vb-account-dialog form + .vb-text-button):hover{text-decoration:underline}

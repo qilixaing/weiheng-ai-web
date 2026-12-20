@@ -28,7 +28,7 @@ import {useStickyTopbar} from './composables/useStickyTopbar.js';
 import {refreshCredits} from './lib/creditClient';
 
 const BackendPage=defineAsyncComponent(()=>import('./pages/BackendPage.vue'));
-const {state,theme,nutrition,records,storageError,updateProfile,saveRecord,saveVoiceRecord,clearDraftAfterSave,addToDraft,addPlanToDraft,toggleHabit}=useLocalNutrition();
+const {state,theme,nutrition,records,storageError,updateProfile,saveRecord,addVoiceToDraft,clearDraftAfterSave,addToDraft,addPlanToDraft,toggleHabit}=useLocalNutrition();
 const {toggleTheme}=useThemeTransition(theme);
 const {reports,reportStorageError,loadReports,latestReport,isStale,generateReport}=useAiReports();loadReports();
 const launch=defineProps({
@@ -79,9 +79,9 @@ function closeVoiceRecord(){voiceRecordCard.value?.onClose?.();voiceRecordCard.v
 function savedVoiceRecord(){const pending=voiceRecordCard.value;voiceRecordCard.value=null;pending?.onSaved?.();}
 function confirmVoiceRecord(payload){
  if(payload.actor!==currentActor()){payload.onResult?.({ok:false,error:'账号已切换，请重新确认记录。'});return;}
- const result=saveVoiceRecord(payload);
- if(result.ok){diaryDate.value=payload.date;if(!result.duplicate)captureTrialEvent(currentActor(),'record',{recordDate:payload.date});notify(result.duplicate?'这次语音已经记录，无需重复保存。':'语音记录已写入日记。');}
+ const result=addVoiceToDraft(payload);
  payload.onResult?.(result);
+ if(result.ok){diaryDate.value=payload.date;navigate('diary');notify('已加入已选食物，请核对后保存。');}
 }
 function saved(draft){if(saving.value)return;saving.value=true;try{const result=saveRecord(draft);if(!result.ok){notify(result.error);return;}captureTrialEvent(currentActor(),'record',{recordDate:result.record.date});diaryDate.value=result.record.date;clearDraftAfterSave(result.record.date,result.record);notify('饮食记录已保存，正在生成 AI 分析');void analyze(result.record);}finally{saving.value=false;}}
 function openAnalysis(date,id){reportDate.value=date;reportId.value=id||'';analysisError.value='';}
@@ -109,7 +109,7 @@ onBeforeUnmount(()=>{clearTimeout(toastTimer);window.removeEventListener('focus'
  <div class="vb-app" :class="{'is-diary':active==='diary','is-chat':active==='dietAssistant','is-admin':active==='backend'}" :data-theme="theme">
   <div :inert="accountOpen||wizardOpen||detailFood||reportDate||helpOpen||undefined">
    <AppSidebar v-if="active!=='backend'" :active="active" @navigate="navigate" @help="helpOpen=true" />
-   <div ref="mainShell" class="vb-main"><header v-if="active!=='backend'" ref="topbar" class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{ titles[active] }}</span><div class="vb-topbar-actions"><span class="vb-local-chip"><i class="vb-status-dot" />{{ storageLabel }}</span><button class="vb-account-trigger vb-topbar-help" aria-label="使用帮助" @click="helpOpen=true">帮助</button><button class="vb-account-trigger vb-topbar-membership" @click="navigate('membership')">会员</button><button v-if="accountUser?.role==='judge'" class="vb-account-trigger" @click="navigate('backend')">后端管理</button><button class="vb-account-trigger vb-topbar-account" @click="openAccount">{{ accountUser ? '已登录' : '登录' }}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
+   <div ref="mainShell" class="vb-main"><header v-if="active!=='backend'" ref="topbar" class="vb-topbar"><span class="vb-breadcrumb"><span>营养工作台</span><i>/</i>{{ titles[active] }}</span><div class="vb-topbar-actions"><span v-if="accountSyncStatus==='error'" class="vb-local-chip"><i class="vb-status-dot" />{{ storageLabel }}</span><button class="vb-account-trigger vb-topbar-help" aria-label="使用帮助" @click="helpOpen=true">帮助</button><button class="vb-account-trigger vb-topbar-membership" @click="navigate('membership')">会员</button><button v-if="accountUser?.role==='judge'" class="vb-account-trigger" @click="navigate('backend')">后端管理</button><button class="vb-account-trigger vb-topbar-account" @click="openAccount">{{ accountUser ? '已登录' : '登录' }}</button><button class="vb-theme-button" :aria-label="theme==='light'?'切换至深色模式':'切换至浅色模式'" @click="toggleTheme"><AppIcon :name="theme==='light'?'moon':'sun'" :size="19" /></button><button class="vb-avatar" aria-label="查看个人档案" @click="navigate('profile')"><AppIcon name="person" :size="18" /></button></div></header>
     <main ref="content" class="vb-content" tabindex="-1"><p v-if="storageError||reportStorageError" class="vb-storage-error" role="alert">{{ storageError||reportStorageError }}</p><template v-if="true">
      <!-- Keep the chat page mounted while navigating so an in-flight SSE request survives route changes. -->
      <AiDietAssistantPage v-show="active==='dietAssistant'" :active="active==='dietAssistant'" :records="state.records" :targets="nutrition" :profile="effectiveProfile" :initial-date="diaryDate" @propose-voice-record="proposeVoiceRecord" @cancel-voice-record="closeVoiceRecord" />
