@@ -2,6 +2,25 @@
 
 Vue 3 + Vite 营养管理应用，配套 Node.js 服务端。食物目录、营养计算、饮食草稿和历史报告以本地存储为主；使用 DeepSeek 功能时，界面会说明实际发送的数据。
 
+## 技术架构
+
+- **前端**：Vue 3 + Vite 单页应用。页面组件在 `src/components`，营养换算、膳食重规划、周趋势和检索逻辑在 `src/lib`，状态按页面本地保存，游客数据只存浏览器。
+- **后端**：Node.js 原生 HTTP 服务（`server.mjs` 与 `server/` 目录），托管前端构建产物和 `/api` 路由；SQLite 存储账号、饮食记录、会员与审计数据。
+- **AI 生成层**：DeepSeek 文本与视觉模型，服务端调用，聊天与报告通过 SSE 流式返回。
+- **RAG 检索层**：`src/lib/nutritionKnowledge.js` 对 62 条项目整理并核对的公开资料摘要做分词评分检索，命中结果连同标题、版本和原始来源链接展示在回答下方；无关问题返回空结果，不联网补搜。
+- **受约束 Agent 层**：膳食规划通过 Function Calling 只注册检索、详情、营养计算、目标比较四个只读工具，最多四轮调用、最长 90 秒，工具参数与方案由服务端重新校验。
+- **MCP 复核层**：`server/mcp-server.mjs` 以 JSON-RPC 暴露同一套只读工具，作为独立通道对 AI 方案的换算结果背对背复算，过程可在界面追溯。
+- **语音**：本地 sherpa-onnx SenseVoice 模型在服务端转写中英文语音，音频不出本机。
+- **部署**：静态构建 + 单进程 Node 服务，线上经 Nginx 反代 weihengai.top；`.env` 集中管理密钥与评委白名单，不入仓库。
+
+~~~text
+server.mjs / server/        Node 服务、AI 调用、MCP 服务端、会员与审计
+src/components / src/lib    页面组件与营养计算、检索、重规划逻辑
+src/data/                   食物目录、照片绑定、RAG 摘要与来源注册表
+tests/                      307 项回归测试（npm test）
+docs/                       各项实测报告与评审说明
+~~~
+
 ## 启动
 
 需要 Node.js 22.17 或更新版本。
